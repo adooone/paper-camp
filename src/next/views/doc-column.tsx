@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import { DocMarkdown } from '../docs/doc-markdown';
 import { DocSheet } from '../docs/doc-sheet';
 import styles from '../docs/docs.module.css';
@@ -9,8 +9,11 @@ import { SCREEN_PATHS } from '../shell/screens';
 import { EmptyState } from '../ui/empty-state';
 import { SkeletonRows } from '../ui/skeleton-rows';
 
-export const DocPage = () => {
-  const { doc: name } = useParams({ strict: false }) as { doc?: string };
+interface DocColumnProps {
+  name: string;
+}
+
+export const DocColumn = ({ name }: DocColumnProps) => {
   const screen = useDocsScreen();
   const navigate = useNavigate();
   const file = screen.docs.find((candidate) => candidate.name === name);

@@ -11,6 +11,10 @@
   padding: 0 16px 24px;
 }
 
+.column {
+  display: contents;
+}
+
 .list {
   display: flex;
   flex-direction: column;
@@ -86,4 +90,25 @@
 
 .grow {
   flex: 1 1 auto;
+}
+
+@media (min-width: 1024px) {
+  .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    padding: 8px 16px 24px;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .list {
+    gap: 4px;
+  }
 }

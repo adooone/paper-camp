@@ -1,0 +1,36 @@
+.chalk {
+  --next-ground: var(--pui-chalk-bg);
+  --next-base: var(--pui-chalk-surface);
+  --next-surface: var(--pui-chalk-surface);
+  --next-elevated: var(--pui-chalk-light);
+  --next-input: var(--pui-chalk-bg);
+  --next-ink: var(--pui-chalk-text);
+  --next-ink-soft: var(--pui-chalk-chalk);
+  --next-ink-faint: var(--pui-chalk-muted);
+  --next-sketch-ink: var(--pui-chalk-chalk);
+  --next-canvas-700: var(--pui-chalk-muted);
+  --next-control-edge: rgba(var(--pui-chalk-border-base), 0.4);
+  --next-stroke: rgba(var(--pui-chalk-border-base), 0.28);
+  --next-stroke-soft: rgba(var(--pui-chalk-border-base), 0.18);
+  --next-stroke-muted: rgba(var(--pui-chalk-border-base), 0.28);
+  --next-stroke-strong: rgba(var(--pui-chalk-border-base), 0.4);
+  --next-danger: var(--pui-chalk-fail-text);
+  --next-good: var(--pui-chalk-pass-text);
+  --next-accent-blue: rgba(var(--pui-chalk-border-base), 0.5);
+  --next-accent-blue-dark: var(--pui-chalk-chalk);
+  --next-wash-blue: var(--pui-chalk-toggle-active);
+  --next-accent-green: color-mix(in srgb, var(--pui-chalk-pass-text) 45%, transparent);
+  --next-accent-green-dark: var(--pui-chalk-pass-text);
+  --next-wash-green: var(--pui-chalk-pass-fill);
+  --next-accent-rose: color-mix(in srgb, var(--pui-chalk-fail-text) 45%, transparent);
+  --next-accent-rose-dark: var(--pui-chalk-fail-text);
+  --next-wash-rose: var(--pui-chalk-fail-fill);
+  --next-accent-amber: color-mix(in srgb, var(--pui-chalk-running-text) 45%, transparent);
+  --next-accent-amber-dark: var(--pui-chalk-running-text);
+  --next-wash-amber: var(--pui-chalk-running-fill);
+  --next-accent-slate: rgba(var(--pui-chalk-border-base), 0.28);
+  --next-accent-slate-dark: var(--pui-chalk-muted);
+  --next-wash-slate: var(--pui-chalk-light);
+
+  color: var(--next-ink);
+}

@@ -50,8 +50,50 @@
   color: var(--next-ink-faint);
 }
 
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.itemBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 16px 68px;
+}
+
+.itemHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.itemActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.addThought {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 @media (min-width: 1024px) {
   .content {
-    max-width: 760px;
+    gap: 12px;
+    padding: 8px 8px 16px 16px;
+  }
+
+  .group {
+    gap: 4px;
+  }
+
+  .itemBody {
+    max-width: 860px;
+    padding: 8px 16px 24px 8px;
   }
 }

@@ -1,4 +1,5 @@
 import { type AnimationEvent, type ReactNode, useEffect, useState } from 'react';
+import { chalkSurface } from './chalk-surface';
 import styles from './sheet.module.css';
 
 interface SheetProps {
@@ -7,10 +8,11 @@ interface SheetProps {
   children: ReactNode;
   label?: string;
   chalk?: boolean;
+  drawer?: boolean;
 }
 
-// folk-ui's Drawer slides from the side; the phone's sheet rises from the bottom over a fading scrim.
-export function Sheet({ visible, onRequestClose, children, label, chalk }: SheetProps) {
+// folk-ui's Drawer slides from the side; the phone's sheet rises from the bottom and a wide screen gets a dialog.
+export function Sheet({ visible, onRequestClose, children, label, chalk, drawer }: SheetProps) {
   const [mounted, setMounted] = useState(visible);
 
   useEffect(() => {
@@ -32,8 +34,13 @@ export function Sheet({ visible, onRequestClose, children, label, chalk }: Sheet
     if (!visible && event.target === event.currentTarget) setMounted(false);
   };
 
+  const panel = [styles.panel, chalk && `${styles.chalk} ${chalkSurface}`, drawer && styles.drawer];
   return (
-    <div className={visible ? styles.overlay : `${styles.overlay} ${styles.closing}`}>
+    <div
+      className={[styles.overlay, !visible && styles.closing, drawer && styles.side]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <button
         type="button"
         aria-label="Close"
@@ -45,7 +52,7 @@ export function Sheet({ visible, onRequestClose, children, label, chalk }: Sheet
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className={chalk ? `${styles.panel} ${styles.chalk}` : styles.panel}
+        className={panel.filter(Boolean).join(' ')}
         onAnimationEnd={onAnimationEnd}
       >
         {children}

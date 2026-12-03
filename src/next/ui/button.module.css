@@ -2,11 +2,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 18px;
+  padding: var(--next-control-pad, 10px 18px);
   border-radius: var(--next-radius-md);
   border: 1.5px solid transparent;
   cursor: pointer;
   transition:
+    background-color 150ms ease-out,
     opacity 150ms ease-out,
     transform 150ms ease-out;
 }
@@ -41,10 +42,24 @@
 
 .secondary {
   background-color: var(--next-elevated);
-  border-color: var(--next-sketch-ink);
+  border-color: var(--next-control-edge);
 }
 
 .ghost {
   background-color: transparent;
-  padding: 6px 10px;
+  padding: var(--next-ghost-pad, 6px 10px);
+}
+
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--next-kraft) 86%, var(--next-elevated));
+  }
+
+  .secondary:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--next-elevated) 88%, var(--next-ink));
+  }
+
+  .ghost:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--next-ink) 8%, transparent);
+  }
 }

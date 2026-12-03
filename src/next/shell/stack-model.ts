@@ -1,4 +1,5 @@
 import { draftPrSecretsMissing, versionLine } from '@/app/components/stack-panel/ci-group';
+import type { ServiceAction } from '@/app/components/stack-panel/services-group';
 import { formatLastRun } from '@/app/components/stack-panel/shared';
 import type { DeskDiff } from '@/app/features/settings/helpers';
 import type { BatchRunState } from '@/core/batch-run';
@@ -60,6 +61,19 @@ export const taskTarget = (task: AgentTaskState): string =>
 
 export const noticeTarget = (entry: TaskLogEntry): string =>
   `${SCREEN_PATHS.log}/${encodeURIComponent(`task:${entry.id}`)}`;
+
+export const SERVICE_TONE_MEANING: Record<ServiceTone, StampMeaning> = {
+  muted: 'idle',
+  running: 'parked',
+  pass: 'done',
+  fail: 'failed',
+};
+
+export const SERVICE_ACTION_LABEL: Record<ServiceAction, string> = {
+  start: 'Start',
+  stop: 'Stop',
+  restart: 'Restart',
+};
 
 const PAUSE_LABELS: Record<string, string> = {
   'capacity-ceiling': 'waiting for the 5h reset',

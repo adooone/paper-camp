@@ -67,3 +67,56 @@
     transform: translateY(480px);
   }
 }
+
+@media (min-width: 1024px) {
+  .overlay {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .panel {
+    width: min(520px, 100%);
+    max-height: 86dvh;
+    padding: 20px 20px 0;
+    overflow-y: auto;
+    border: 1px solid var(--next-stroke-strong);
+    border-radius: var(--next-radius-xl);
+    animation: dialog-in 160ms ease-out both;
+  }
+
+  .chalk {
+    padding: 16px 0 0;
+  }
+
+  .closing .panel {
+    animation: dialog-out 120ms ease-in both;
+  }
+
+  .side {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .drawer {
+    width: 360px;
+    height: 100%;
+    max-height: none;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

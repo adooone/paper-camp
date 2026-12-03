@@ -244,6 +244,20 @@
   text-decoration: none;
 }
 
+.mono.lineLink {
+  color: var(--pui-chalk-muted);
+}
+
+@media (hover: hover) {
+  .open:hover .title,
+  .open:hover .lineName,
+  .lineLink:hover,
+  .lineLink:hover .lineName {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
 .dot {
   flex-shrink: 0;
   width: 8px;
@@ -267,10 +281,23 @@
   background-color: var(--pui-chalk-muted);
 }
 
-.service {
+.lineActions {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 60px;
+  min-height: 28px;
+}
+
+.word {
+  flex: 0 1 auto;
+  min-width: 40px;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .empty {

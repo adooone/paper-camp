@@ -1,11 +1,4 @@
-import {
-  Button,
-  EmptyState,
-  type FactItem,
-  FactsGrid,
-  Stamp,
-  type StampVariant,
-} from '@dendelion/folk-ui';
+import { Button, EmptyState, FactsGrid, Stamp, type StampVariant } from '@dendelion/folk-ui';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useCallback, useEffect } from 'react';
 import { ServiceActionButtons } from '@/app/components/stack-panel/services-group';
@@ -15,7 +8,7 @@ import { useAppStore } from '@/app/stores/app-store';
 import { type ServiceTone, serviceStatus } from '@/core/service-status';
 import type { ServiceState } from '@/types/index';
 import { pageClass } from './activity-entry-page';
-import { formatFullTimestamp } from './helpers';
+import { serviceFacts } from './helpers';
 import { useLiveLines } from './hooks/use-live-lines';
 import { LogOutputPane } from './views';
 
@@ -24,18 +17,6 @@ const STAMP_VARIANT: Record<ServiceTone, StampVariant> = {
   running: 'warning',
   pass: 'success',
   fail: 'error',
-};
-
-export const serviceFacts = (service: ServiceState): FactItem[] => {
-  const facts: FactItem[] = [{ label: 'Command', value: service.cmd }];
-  if (service.pid !== null) facts.push({ label: 'PID', value: String(service.pid) });
-  if (service.startedAt) {
-    facts.push({ label: 'Started', value: formatFullTimestamp(service.startedAt) });
-  }
-  if (service.hasHealthcheck) facts.push({ label: 'Health', value: service.health });
-  if (service.exitCode !== null)
-    facts.push({ label: 'Last exit', value: String(service.exitCode) });
-  return facts;
 };
 
 const ServiceSwitcher = ({ services, active }: { services: ServiceState[]; active: string }) => {

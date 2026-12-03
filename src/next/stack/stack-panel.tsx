@@ -2,6 +2,7 @@ import { Spinner } from '@dendelion/folk-ui';
 import { useStackPanel } from '@/app/hooks/use-stack-panel';
 import type { StackDockState } from '../hooks/use-stack-dock';
 import { Button } from '../ui/button';
+import { chalkSurface } from '../ui/chalk-surface';
 import { Sheet } from '../ui/sheet';
 import { AgentSection } from './agent-section';
 import { DeskSection } from './desk-section';
@@ -13,7 +14,7 @@ function StackBody({ onClose }: { onClose?: () => void }) {
     <>
       {onClose ? (
         <div className={styles.head}>
-          <Button label="Close" variant="secondary" size="xs" onPress={onClose} />
+          <Button label="Close" variant="ghost" size="xs" onPress={onClose} />
         </div>
       ) : null}
       <div className={styles.scroll}>
@@ -30,7 +31,11 @@ export function StackPanel({ dock }: { dock: StackDockState }) {
   return (
     <>
       {dock.docked ? (
-        <aside ref={panelRef} aria-label="Stack" className={`${styles.dock} ${styles.board}`}>
+        <aside
+          ref={panelRef}
+          aria-label="Stack"
+          className={`${styles.dock} ${styles.board} ${chalkSurface}`}
+        >
           <StackBody />
         </aside>
       ) : (
@@ -45,7 +50,7 @@ export function StackPanel({ dock }: { dock: StackDockState }) {
               {agentActive ? <Spinner size="small" label="Agent running" /> : 'S'}
             </button>
           )}
-          <Sheet visible={dock.open} onRequestClose={dock.hide} chalk label="Stack">
+          <Sheet visible={dock.open} onRequestClose={dock.hide} chalk drawer label="Stack">
             <StackBody onClose={dock.hide} />
           </Sheet>
         </>

@@ -4,12 +4,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { HubMachine, HubProjectRow } from '@/app/services/hub-machines';
 import type { AgentTaskState, CiReleaseState } from '@/types/index';
+import { navGroups } from './nav-groups';
 import { switcherItems } from './project-items';
 import { ProjectSwitcher } from './project-switcher';
 import { attentionTitle, formatElapsed, newestLine, runDetail } from './projects-copy';
 import { relativeDay, releaseLine, repoProgress } from './repo-status';
 import { RepoStatusCard } from './repo-status-card';
-import { docPath, SCREEN_PATHS, screenOf, tabOf, WIDE_QUERY } from './screens';
+import { docPath, entityPath, SCREEN_PATHS, screenOf, tabOf, WIDE_QUERY } from './screens';
 import { TitleRow } from './title-row';
 import { VersionStamp } from './version-stamp';
 
@@ -56,6 +57,18 @@ describe('screens', () => {
     expect(tabOf('settings')).toBe('settings');
   });
 
+  it.each([
+    [{ id: 'IDEA-7' }, '/ideas/IDEA-7'],
+    [
+      { id: 'TICKET-2', kind: 'ticket' as const, parent: 'IDEA-7' },
+      '/ideas/IDEA-7/tickets/TICKET-2',
+    ],
+    [{ id: 'TICKET-2', kind: 'ticket' as const }, '/ideas/TICKET-2'],
+    [{ id: 'IDEA-9', kind: 'ticket' as const, parent: 'IDEA-7' }, '/ideas/IDEA-9'],
+  ])('addresses %o', (entity, path) => {
+    expect(entityPath(entity)).toBe(path);
+  });
+
   it('keeps the island width rule at the same breakpoint as the stylesheet', () => {
     const css = readFileSync(new URL('./shell.module.css', import.meta.url), 'utf8');
     expect(WIDE_QUERY).toBe('(min-width: 1024px)');
@@ -80,14 +93,26 @@ describe('TitleRow', () => {
     );
   });
 
-  it('puts the island at the right, taking the place of the stamp', () => {
-    const withIsland = render(
-      <TitleRow title="Log" stamp="3 unread" onOpenSwitcher={noop} island={<nav>island</nav>} />,
+  it('shows a stamp at the right', () => {
+    expect(render(<TitleRow title="Log" stamp="3 unread" onOpenSwitcher={noop} />)).toContain(
+      '3 unread',
     );
-    expect(withIsland).toContain('<nav>island</nav>');
-    expect(withIsland).not.toContain('3 unread');
-    const withStamp = render(<TitleRow title="Log" stamp="3 unread" onOpenSwitcher={noop} />);
-    expect(withStamp).toContain('3 unread');
+  });
+});
+
+describe('navGroups', () => {
+  it('lists every screen exactly once, under its own path', () => {
+    const items = navGroups({ review: 0, unread: 0 }).flatMap((group) => group.items);
+    expect(items.map((item) => item.screen).sort()).toEqual(Object.keys(SCREEN_PATHS).sort());
+    for (const item of items) expect(item.path).toBe(SCREEN_PATHS[item.screen]);
+    expect(items[0].label).toBe('Overview');
+  });
+
+  it('counts ideas in review and unread log entries, and hides a zero', () => {
+    const items = navGroups({ review: 2, unread: 0 }).flatMap((group) => group.items);
+    expect(items.filter((item) => item.count).map((item) => [item.screen, item.count])).toEqual([
+      ['ideas', 2],
+    ]);
   });
 });
 

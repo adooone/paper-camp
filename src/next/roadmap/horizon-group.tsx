@@ -1,20 +1,29 @@
 import { useState } from 'react';
-import type { ResolvedRoadmapHorizon } from '@/types/index';
+import type { ResolvedRoadmapHorizon, ResolvedRoadmapItem } from '@/types/index';
 import { horizonSummary, rollupFigure } from '../shell/roadmap-model';
 import { Hand } from '../ui/hand';
-import { ListLabel } from '../ui/list';
+import { ListLabel, Rows } from '../ui/list';
 import { Stamp } from '../ui/stamp';
 import { ItemRow } from './item-row';
 import styles from './roadmap.module.css';
 
 interface HorizonGroupProps {
   horizon: ResolvedRoadmapHorizon;
+  selected?: string;
+  onOpen: (name: string) => void;
 }
 
-export function HorizonGroup({ horizon }: HorizonGroupProps) {
+export function HorizonGroup({ horizon, selected, onOpen }: HorizonGroupProps) {
   const [shippedOpen, setShippedOpen] = useState(false);
   const open = horizon.items.filter((item) => item.state !== 'shipped');
   const shipped = horizon.items.filter((item) => item.state === 'shipped');
+  const rows = (items: ResolvedRoadmapItem[]) => (
+    <Rows>
+      {items.map((item) => (
+        <ItemRow key={item.name} item={item} selected={item.name === selected} onOpen={onOpen} />
+      ))}
+    </Rows>
+  );
   return (
     <div className={styles.group}>
       <ListLabel trailing={<Stamp meaning="idle">{rollupFigure(horizon.rollup)}</Stamp>}>
@@ -37,9 +46,7 @@ export function HorizonGroup({ horizon }: HorizonGroupProps) {
           </Hand>
         </div>
       ) : null}
-      {open.map((item) => (
-        <ItemRow key={item.name} item={item} />
-      ))}
+      {open.length > 0 ? rows(open) : null}
       {shipped.length > 0 ? (
         <>
           <ListLabel
@@ -48,7 +55,7 @@ export function HorizonGroup({ horizon }: HorizonGroupProps) {
           >
             {shippedOpen ? 'Shipped ▾' : 'Shipped ▸'}
           </ListLabel>
-          {shippedOpen ? shipped.map((item) => <ItemRow key={item.name} item={item} />) : null}
+          {shippedOpen ? rows(shipped) : null}
         </>
       ) : null}
     </div>

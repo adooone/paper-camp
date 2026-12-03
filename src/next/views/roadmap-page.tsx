@@ -1,17 +1,25 @@
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { useProjectName } from '../hooks/use-project-name';
 import { useRoadmapScreen } from '../hooks/use-roadmap-screen';
 import { HorizonGroup } from '../roadmap/horizon-group';
 import { ItemRow } from '../roadmap/item-row';
+import { ItemView } from '../roadmap/item-view';
 import styles from '../roadmap/roadmap.module.css';
 import { BackHeader } from '../shell/back-header';
-import { goalLine, ideaStatusStamp, matchesSearch, openUnfiled } from '../shell/roadmap-model';
-import { SCREEN_PATHS } from '../shell/screens';
+import {
+  findItem,
+  goalLine,
+  ideaStatusStamp,
+  matchesSearch,
+  openUnfiled,
+} from '../shell/roadmap-model';
+import { ideaPath, roadmapItemPath, SCREEN_PATHS } from '../shell/screens';
 import { Button } from '../ui/button';
 import { EmptyState } from '../ui/empty-state';
 import { Hand } from '../ui/hand';
-import { ListLabel, ListRow } from '../ui/list';
+import { ListLabel, ListRow, Rows } from '../ui/list';
 import { SkeletonRows } from '../ui/skeleton-rows';
+import { Split } from '../ui/split';
 import { Stamp } from '../ui/stamp';
 
 export const RoadmapPage = () => {
@@ -26,10 +34,13 @@ export const RoadmapPage = () => {
     })) ?? [];
   const concerns = roadmap?.standingConcerns.filter((item) => matchesSearch(item, screen.search));
   const unfiled = roadmap ? openUnfiled(roadmap.unfiled) : [];
-  const openIdea = (id: string) => () =>
-    void navigate({ to: `${SCREEN_PATHS.ideas}/${encodeURIComponent(id)}` });
+  const { item: itemName } = useParams({ strict: false }) as { item?: string };
+  const place = roadmap && itemName ? findItem(roadmap, itemName) : null;
+  const openIdea = (id: string) => void navigate({ to: ideaPath(id) });
+  const openItem = (name: string) => void navigate({ to: roadmapItemPath(name) });
+  const toList = () => void navigate({ to: SCREEN_PATHS.roadmap });
 
-  return (
+  const list = (
     <div className={styles.page}>
       <BackHeader
         onBack={() => void navigate({ to: SCREEN_PATHS.projects })}
@@ -71,14 +82,26 @@ export const RoadmapPage = () => {
               className={styles.search}
             />
             {horizons.map((horizon) => (
-              <HorizonGroup key={horizon.title} horizon={horizon} />
+              <HorizonGroup
+                key={horizon.title}
+                horizon={horizon}
+                selected={itemName}
+                onOpen={openItem}
+              />
             ))}
             {concerns && concerns.length > 0 ? (
               <div className={styles.group}>
                 <ListLabel>Standing concerns</ListLabel>
-                {concerns.map((item) => (
-                  <ItemRow key={item.name} item={item} />
-                ))}
+                <Rows>
+                  {concerns.map((item) => (
+                    <ItemRow
+                      key={item.name}
+                      item={item}
+                      selected={item.name === itemName}
+                      onOpen={openItem}
+                    />
+                  ))}
+                </Rows>
               </div>
             ) : null}
             {unfiled.length > 0 ? (
@@ -91,24 +114,59 @@ export const RoadmapPage = () => {
                     Ideas with no subject on the map.
                   </Hand>
                 </div>
-                {unfiled.map((entity) => {
-                  const stamp = ideaStatusStamp(entity.status);
-                  return (
-                    <ListRow
-                      key={entity.id}
-                      title={entity.title}
-                      eyebrow={entity.id}
-                      trailing={<Stamp meaning={stamp.meaning}>{stamp.label}</Stamp>}
-                      accessibilityLabel={`Open ${entity.id}`}
-                      onPress={openIdea(entity.id)}
-                    />
-                  );
-                })}
+                <Rows>
+                  {unfiled.map((entity) => {
+                    const stamp = ideaStatusStamp(entity.status);
+                    return (
+                      <ListRow
+                        key={entity.id}
+                        title={entity.title}
+                        eyebrow={entity.id}
+                        trailing={<Stamp meaning={stamp.meaning}>{stamp.label}</Stamp>}
+                        accessibilityLabel={`Open ${entity.id}`}
+                        onPress={() => openIdea(entity.id)}
+                      />
+                    );
+                  })}
+                </Rows>
               </div>
             ) : null}
           </>
         ) : null}
       </div>
     </div>
+  );
+
+  const detail = place ? (
+    <ItemView
+      key={place.item.name}
+      place={place}
+      otherHorizons={(roadmap?.horizons ?? [])
+        .map((horizon) => horizon.title)
+        .filter((title) => title !== place.horizonTitle)}
+      onBack={toList}
+      onOpenIdea={openIdea}
+      onRenamed={(name) => void navigate({ to: roadmapItemPath(name), replace: true })}
+      onRemoved={toList}
+    />
+  ) : itemName && screen.load === 'loading' ? (
+    <SkeletonRows />
+  ) : (
+    <EmptyState
+      title={itemName ? "Couldn't find that item" : 'Pick an item'}
+      line={itemName ? 'It is no longer on the roadmap.' : 'Its ideas and thoughts open here.'}
+      actionLabel={itemName ? 'Back to the roadmap' : undefined}
+      onAction={itemName ? toList : undefined}
+    />
+  );
+
+  return (
+    <Split
+      listLabel="Roadmap"
+      detailLabel="Roadmap item"
+      list={list}
+      detail={detail}
+      detailOpen={Boolean(itemName)}
+    />
   );
 };

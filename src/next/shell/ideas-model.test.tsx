@@ -2,7 +2,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { WorklistEntry } from '@/types/index';
 import { IdeaColumn } from '../views/idea-column';
-import { ideaGroups, isFoldable, progressOf, statusOf, tabCounts } from './ideas-model';
+import {
+  boardTickets,
+  ideaGroups,
+  isFoldable,
+  progressOf,
+  statusOf,
+  tabCounts,
+} from './ideas-model';
 
 const entry = (
   id: string,
@@ -29,6 +36,32 @@ const entries = [
   entry('IDEA-5', 'dropped'),
   entry('IDEA-6', 'planned', 0, 4),
 ];
+
+describe('boardTickets', () => {
+  const ticket = (id: string, parent: string, order?: number): WorklistEntry => ({
+    ...entry(id, 'planned'),
+    kind: 'ticket',
+    parent,
+    order,
+  });
+
+  it("lists only the board's own tickets, in run order, unranked last", () => {
+    const rows = [
+      ticket('TICKET-1', 'IDEA-1'),
+      ticket('TICKET-2', 'IDEA-1', 2),
+      ticket('TICKET-3', 'IDEA-9', 1),
+      { ...entry('IDEA-5', 'planned'), kind: 'fix' as const, parent: 'IDEA-1' },
+      ticket('TICKET-4', 'IDEA-1', 1),
+      ticket('TICKET-5', 'IDEA-1'),
+    ];
+    expect(boardTickets(rows, 'IDEA-1').map((row) => row.id)).toEqual([
+      'TICKET-4',
+      'TICKET-2',
+      'TICKET-1',
+      'TICKET-5',
+    ]);
+  });
+});
 
 describe('ideaGroups', () => {
   it('orders the To Do groups in progress, planned, then ideas', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ServiceState } from '@/types/index';
-import { serviceFacts } from './service-page';
+import { serviceFacts } from './helpers';
 
 const service = (overrides: Partial<ServiceState> = {}): ServiceState => ({
   name: 'app',

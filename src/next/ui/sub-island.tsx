@@ -26,7 +26,10 @@ export function SubIsland({
   docked = true,
 }: SubIslandProps) {
   const sheet = (
-    <div className={styles.sheet} style={{ paddingBottom: bottomSpace + ISLAND_GAP }}>
+    <div
+      className={docked ? styles.sheet : styles.inline}
+      style={docked ? { paddingBottom: bottomSpace + ISLAND_GAP } : undefined}
+    >
       <div className={styles.row} role="tablist">
         {segments.map((segment) => {
           const active = segment.id === current;

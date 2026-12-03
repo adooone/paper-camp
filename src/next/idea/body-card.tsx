@@ -1,8 +1,24 @@
 import { useState } from 'react';
+import { DocMarkdown } from '../docs/doc-markdown';
 import { bodyPreview } from '../shell/idea-model';
 import { Hand } from '../ui/hand';
 import { KraftCard } from '../ui/kraft-card';
 import styles from './idea.module.css';
+
+export function FullBody({ body }: { body: string }) {
+  const text = body.trim();
+  return (
+    <KraftCard>
+      {text ? (
+        <DocMarkdown>{text}</DocMarkdown>
+      ) : (
+        <Hand size="base" color="inkSoft">
+          No body.
+        </Hand>
+      )}
+    </KraftCard>
+  );
+}
 
 export function BodyCard({ body }: { body: string }) {
   const [expanded, setExpanded] = useState(false);

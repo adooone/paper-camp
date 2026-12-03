@@ -44,3 +44,19 @@
 .segmentActive {
   background-color: var(--next-stroke-soft);
 }
+
+.inline {
+  padding: 3px;
+  border: 1px solid var(--next-stroke);
+  border-radius: var(--next-radius-full);
+  background-color: var(--next-input);
+}
+
+.inline .row {
+  height: 28px;
+}
+
+.inline .segment {
+  flex: 1 1 auto;
+  padding: 0 10px;
+}

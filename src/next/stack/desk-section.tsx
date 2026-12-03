@@ -1,99 +1,78 @@
-import { useToast } from '@dendelion/folk-ui';
+import { RefreshIcon, RunIcon, StopIcon } from '@dendelion/folk-ui';
 import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { type ServiceAction, serviceActions } from '@/app/components/stack-panel/services-group';
 import { formatLastRun } from '@/app/components/stack-panel/shared';
 import { useCiRelease } from '@/app/hooks/use-ci-release';
 import { type DeskDiscoveryState, useDeskDiscovery } from '@/app/hooks/use-desk-discovery';
-import { useServicesClient } from '@/app/hooks/use-services-client';
+import { type ServicesClient, useServicesClient } from '@/app/hooks/use-services-client';
 import { serviceStatus } from '@/core/service-status';
 import type { ServiceState } from '@/types/index';
-import { SCREEN_PATHS } from '../shell/screens';
-import { ciView, deskChangeLines } from '../shell/stack-model';
+import { useServiceAction } from '../hooks/use-service-action';
+import { SCREEN_PATHS, servicePath } from '../shell/screens';
+import { ciView, deskChangeLines, SERVICE_ACTION_LABEL } from '../shell/stack-model';
 import { Button } from '../ui/button';
+import { IconButton } from '../ui/icon-button';
 import { Sheet } from '../ui/sheet';
 import { ChalkCard, ChalkLabel, ToneDot } from './chalk';
 import styles from './stack.module.css';
 
-const ACTION_LABELS: Record<ServiceAction, string> = {
-  start: 'Start',
-  stop: 'Stop',
-  restart: 'Restart',
+const ACTION_ICONS: Record<ServiceAction, ReactNode> = {
+  start: <RunIcon />,
+  stop: <StopIcon />,
+  restart: <RefreshIcon />,
 };
 
-function ServiceRow({
-  service,
-  run,
-}: {
-  service: ServiceState;
-  run: (service: ServiceState, action: ServiceAction) => Promise<void>;
-}) {
-  const [busy, setBusy] = useState(false);
+function ServiceRow({ service, client }: { service: ServiceState; client: ServicesClient }) {
+  const navigate = useNavigate();
+  const { busy, act } = useServiceAction(client, service.name);
   const { word, tone } = serviceStatus(service);
-  const act = async (action: ServiceAction) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await run(service, action);
-    } finally {
-      setBusy(false);
-    }
-  };
   return (
-    <div className={styles.service}>
-      <div className={styles.line}>
+    <div className={styles.line}>
+      <button
+        type="button"
+        aria-label={`Open ${service.name}`}
+        onClick={() => void navigate({ to: servicePath(service.name) })}
+        className={`${styles.line} ${styles.open}`}
+      >
         <ToneDot tone={tone} label={word} />
         <span className={styles.lineName}>{service.name}</span>
-        {service.port ? (
-          <a
-            href={`http://localhost:${service.port}`}
-            target="_blank"
-            rel="noreferrer"
-            className={`${styles.mono} ${styles.lineLink}`}
-          >
-            :{service.port}
-          </a>
-        ) : null}
-        <span className={styles.mono}>{word}</span>
-      </div>
-      <div className={styles.actions}>
+      </button>
+      {service.port ? (
+        <a
+          href={`http://localhost:${service.port}`}
+          target="_blank"
+          rel="noreferrer"
+          className={`${styles.mono} ${styles.lineLink}`}
+        >
+          :{service.port}
+        </a>
+      ) : null}
+      <span className={`${styles.mono} ${styles.word}`}>{word}</span>
+      <span className={styles.lineActions}>
         {serviceActions(service).map((action) => (
-          <Button
+          <IconButton
             key={action}
-            label={busy ? 'Working…' : ACTION_LABELS[action]}
-            accessibilityLabel={`${ACTION_LABELS[action]} ${service.name}`}
-            variant="secondary"
-            size="xs"
+            icon={ACTION_ICONS[action]}
+            label={`${SERVICE_ACTION_LABEL[action]} ${service.name}`}
             disabled={busy}
             onPress={() => act(action)}
           />
         ))}
-      </div>
+      </span>
     </div>
   );
 }
 
 function ServicesBlock() {
   const client = useServicesClient();
-  const { toast } = useToast();
-  const run = async (service: ServiceState, action: ServiceAction) => {
-    try {
-      await client[action](service.name);
-    } catch (error) {
-      toast({
-        title: `Failed to ${action} service`,
-        description: (error as Error).message,
-        variant: 'error',
-      });
-    }
-  };
   return (
     <section className={styles.section} aria-label="Services">
       <ChalkLabel>Services</ChalkLabel>
       <ChalkCard>
         {client.services.length > 0 ? (
           client.services.map((service) => (
-            <ServiceRow key={service.name} service={service} run={run} />
+            <ServiceRow key={service.name} service={service} client={client} />
           ))
         ) : (
           <span className={styles.muted}>No services declared.</span>

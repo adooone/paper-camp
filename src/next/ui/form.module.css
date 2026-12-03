@@ -1,0 +1,83 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.field {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--next-stroke-strong);
+  border-radius: var(--next-radius-md);
+  outline: 0;
+  background-color: var(--next-input);
+  color: var(--next-ink);
+  font-family: var(--next-font-body);
+  font-size: var(--next-text-base);
+}
+
+.field:focus-visible {
+  border-color: var(--next-sketch-ink);
+}
+
+.field:disabled {
+  opacity: 0.6;
+}
+
+.field::placeholder {
+  color: var(--next-ink-faint);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chip {
+  padding: 6px 12px;
+  border: 1.5px solid var(--next-kraft);
+  border-radius: var(--next-radius-full);
+  background-color: var(--next-elevated);
+  color: var(--next-ink);
+  font-family: var(--next-font-body);
+  font-size: var(--next-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 150ms ease-out;
+}
+
+.chip:active {
+  opacity: 0.85;
+}
+
+.chip:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--next-sketch-ink);
+  outline-offset: 2px;
+}
+
+.chipActive {
+  border-color: var(--next-slab-edge);
+  background-color: var(--next-kraft);
+}

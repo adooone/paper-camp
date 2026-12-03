@@ -1,0 +1,36 @@
+.button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--next-control-edge);
+  border-radius: var(--next-radius-md);
+  background-color: var(--next-elevated);
+  color: var(--next-ink);
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--next-sketch-ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--next-elevated) 85%, var(--next-ink));
+  }
+}

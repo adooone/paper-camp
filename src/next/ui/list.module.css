@@ -44,8 +44,15 @@
   gap: 2px;
 }
 
+.rowTitle,
+.rowEyebrow,
+.rowDetail {
+  min-width: 0;
+}
+
 .rowSide {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
 }
@@ -56,7 +63,9 @@
   text-align: left;
   color: inherit;
   cursor: pointer;
-  transition: opacity 150ms ease-out;
+  transition:
+    background-color 150ms ease-out,
+    opacity 150ms ease-out;
 }
 
 .pressable:active {
@@ -68,8 +77,106 @@
   outline-offset: 2px;
 }
 
-.list {
+.list,
+.rows {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+@media (min-width: 1024px) {
+  .label {
+    min-height: 32px;
+    padding: 2px 4px;
+  }
+
+  .row {
+    container-type: inline-size;
+    padding: 6px 12px;
+  }
+
+  .rowShort,
+  .rowTall {
+    min-height: 38px;
+  }
+
+  .rowTitle {
+    --next-text-md: var(--next-text-sm);
+    --next-text-base: var(--next-text-sm);
+  }
+
+  .rowDetail {
+    --next-text-sm: var(--next-text-xs);
+  }
+
+  .rows {
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--next-stroke-strong);
+    border-radius: var(--next-radius-md);
+    background-color: var(--next-surface);
+  }
+
+  .rows > .row {
+    border-width: 0 0 1px;
+    border-color: var(--next-stroke-soft);
+    border-radius: 0;
+  }
+
+  .rows > .row:last-child {
+    border-bottom-width: 0;
+  }
+
+  .rows > .pressable:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .rows > .rowSelected {
+    background-color: color-mix(in srgb, var(--next-kraft) 35%, var(--next-surface));
+  }
+}
+
+@media (min-width: 1024px) and (hover: hover) {
+  .pressable.row:not(.rowSelected):hover {
+    background-color: color-mix(in srgb, var(--next-kraft) 14%, var(--next-surface));
+  }
+}
+
+@container (min-width: 480px) {
+  .rowMain {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 0 10px;
+  }
+
+  .rowEyebrow {
+    flex: 0 0 auto;
+    min-width: 72px;
+  }
+
+  .rowTitle {
+    flex: 1 1 200px;
+  }
+
+  .rowTitle > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rowDetail {
+    flex: 1 0 100%;
+  }
+
+  .rowDetailText {
+    flex: 0 1 auto;
+    max-width: 50%;
+    overflow: hidden;
+  }
+
+  .rowDetailText > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

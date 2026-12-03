@@ -1,13 +1,15 @@
 import { useNavigate } from '@tanstack/react-router';
+import { useMediaQuery } from '@/app/hooks/use-media-query';
 import { useNow } from '../hooks/use-now';
 import { useProjectsScreen } from '../hooks/use-projects-screen';
 import { attentionMeaning, attentionTitle, newestLine, runDetail } from '../shell/projects-copy';
 import { RepoStatusCard } from '../shell/repo-status-card';
-import { SCREEN_PATHS } from '../shell/screens';
+import { SCREEN_PATHS, WIDE_QUERY } from '../shell/screens';
 import { VersionStamp } from '../shell/version-stamp';
 import { Hand } from '../ui/hand';
 import { List, ListLabel, ListRow } from '../ui/list';
 import { Stamp } from '../ui/stamp';
+import { OverviewPage } from './overview-page';
 import styles from './projects-page.module.css';
 
 const Chevron = () => (
@@ -16,7 +18,7 @@ const Chevron = () => (
   </Hand>
 );
 
-export const ProjectsPage = () => {
+const ProjectsList = () => {
   const screen = useProjectsScreen();
   const navigate = useNavigate();
   const now = useNow(1000);
@@ -142,3 +144,5 @@ export const ProjectsPage = () => {
     </div>
   );
 };
+
+export const ProjectsPage = () => (useMediaQuery(WIDE_QUERY) ? <OverviewPage /> : <ProjectsList />);

@@ -1,6 +1,7 @@
 .root {
   --next-stack-width: 288px;
   --next-stack-pad: 16px;
+  --next-sidebar-width: 208px;
 }
 
 .frame {
@@ -15,18 +16,19 @@
 }
 
 @media (min-width: 1024px) {
+  .root {
+    --next-control-pad: 5px 12px;
+    --next-ghost-pad: 3px 8px;
+  }
+
   .frame {
     max-width: none;
     margin: 0;
-    padding: 0 8px;
+    padding: 0 8px 0 calc(var(--next-sidebar-width) + 8px);
   }
 
   .body {
-    max-width: 720px;
-    padding-bottom: 24px;
-  }
-
-  .bodySplit {
+    min-width: 0;
     padding-bottom: 24px;
   }
 }

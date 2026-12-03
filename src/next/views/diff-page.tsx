@@ -7,6 +7,7 @@ import { BackHeader } from '../shell/back-header';
 import { diffSummary } from '../shell/diff-model';
 import { SCREEN_PATHS } from '../shell/screens';
 import { Button } from '../ui/button';
+import { chalkSurface } from '../ui/chalk-surface';
 import { EmptyState } from '../ui/empty-state';
 import { Hand } from '../ui/hand';
 import { SkeletonRows } from '../ui/skeleton-rows';
@@ -60,7 +61,7 @@ export const DiffPage = () => {
                 disabled={screen.bulkPending}
               />
             </div>
-            <div className={styles.board}>
+            <div className={`${styles.board} ${chalkSurface}`}>
               {screen.files.map((entry) => (
                 <FileDiff
                   key={entry.path}

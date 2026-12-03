@@ -15,7 +15,7 @@ interface ButtonProps {
 }
 
 const labelColor: Record<ButtonVariant, HandColor> = {
-  primary: 'sketchInk',
+  primary: 'onKraft',
   secondary: 'sketchInk',
   ghost: 'inkSoft',
 };

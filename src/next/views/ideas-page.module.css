@@ -1,17 +1,8 @@
-.split {
-  display: flex;
-  flex-direction: column;
-}
-
 .listColumn {
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 16px 16px 68px;
-}
-
-.detailColumn {
-  min-width: 0;
 }
 
 .group {
@@ -30,14 +21,12 @@
 }
 
 @media (min-width: 1024px) {
-  .split {
-    display: grid;
-    grid-template-columns: 400px minmax(0, 1fr);
-    align-items: start;
-    gap: 16px;
+  .listColumn {
+    gap: 12px;
+    padding: 8px 8px 16px 16px;
   }
 
-  .listColumn {
-    padding-bottom: 16px;
+  .group {
+    gap: 4px;
   }
 }

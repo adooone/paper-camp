@@ -10,11 +10,13 @@ interface HeadCardProps {
   idea: EntityDetailEntry;
   status: PlanStatus;
   activeIndex: number | null;
+  onOpenBoard?: (boardId: string) => void;
 }
 
-export function HeadCard({ idea, status, activeIndex }: HeadCardProps) {
+export function HeadCard({ idea, status, activeIndex, onOpenBoard }: HeadCardProps) {
   const done = idea.phases.filter((phase) => phase.done).length;
   const active = activeIndex == null ? undefined : idea.phases[activeIndex];
+  const boardId = idea.kind === 'ticket' ? idea.idea : undefined;
   return (
     <KraftCard className={styles.headCard}>
       <div className={styles.headTop}>
@@ -29,6 +31,19 @@ export function HeadCard({ idea, status, activeIndex }: HeadCardProps) {
       <Hand as="h2" size="xl" bold>
         {idea.title}
       </Hand>
+      {boardId && onOpenBoard ? (
+        <button
+          type="button"
+          aria-label={`Open board ${boardId}`}
+          onClick={() => onOpenBoard(boardId)}
+          className={styles.boardLink}
+        >
+          <Stamp meaning="running">ticket</Stamp>
+          <Hand size="sm" color="inkSoft">
+            On board {boardId}
+          </Hand>
+        </button>
+      ) : null}
       <Hand size="md" color="inkSoft">
         {formatProgress(done, idea.phases.length)}
       </Hand>

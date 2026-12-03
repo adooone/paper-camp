@@ -47,6 +47,25 @@
   gap: 4px;
 }
 
+.boardLink {
+  display: flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.boardLink:focus-visible {
+  outline: 2px solid var(--next-sketch-ink);
+  outline-offset: 2px;
+}
+
 .bodyButton {
   display: block;
   width: 100%;
@@ -159,7 +178,27 @@
 }
 
 @media (min-width: 1024px) {
+  .columnWide {
+    max-width: 860px;
+    padding: 8px 16px 24px 8px;
+  }
+
   .actionBar {
-    bottom: 0;
+    position: static;
+    padding: 0;
+  }
+
+  .actionBar > * {
+    flex: 0 0 auto;
+  }
+
+  .phaseRow {
+    min-height: 38px;
+    padding: 6px 12px;
+  }
+
+  .phaseBox {
+    width: 18px;
+    height: 18px;
   }
 }

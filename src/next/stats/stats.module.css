@@ -70,3 +70,10 @@
 .footer {
   padding: 0 4px;
 }
+
+@media (min-width: 1024px) {
+  .content {
+    gap: 12px;
+    padding: 8px 16px 24px;
+  }
+}

@@ -26,6 +26,7 @@ export const DeskSetupPage = () => {
       <BackHeader
         onBack={() => void navigate({ to: SCREEN_PATHS.settings })}
         label={projectName ?? 'Desk'}
+        keepWide
       />
       {config === undefined ? <SkeletonRows /> : null}
       {config === null ? (

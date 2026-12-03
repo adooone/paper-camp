@@ -23,7 +23,7 @@ import { VersionStamp } from '../shell/version-stamp';
 import { Button } from '../ui/button';
 import { EmptyState } from '../ui/empty-state';
 import { Hand } from '../ui/hand';
-import { ListLabel, ListRow } from '../ui/list';
+import { ListLabel, ListRow, Rows } from '../ui/list';
 import { SkeletonRows } from '../ui/skeleton-rows';
 import { Stamp } from '../ui/stamp';
 import { Switch } from '../ui/switch';
@@ -43,7 +43,7 @@ export const SettingsPage = () => {
   const stamp = pushStamp(screen.permission);
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.columns}`}>
       <AppearanceSection />
 
       <div className={styles.list}>
@@ -71,8 +71,9 @@ export const SettingsPage = () => {
             />
           </div>
         ) : null}
-        {screen.kinds
-          ? NOTIFICATION_SETTING_KINDS.map((kind) => (
+        {screen.kinds ? (
+          <Rows>
+            {NOTIFICATION_SETTING_KINDS.map((kind) => (
               <ListRow
                 key={kind}
                 title={NOTIFICATION_KIND_LABELS[kind].title}
@@ -86,8 +87,9 @@ export const SettingsPage = () => {
                   />
                 }
               />
-            ))
-          : null}
+            ))}
+          </Rows>
+        ) : null}
         {screen.saveError ? (
           <div className={styles.note}>
             <Hand size="sm" color="danger">
@@ -100,16 +102,18 @@ export const SettingsPage = () => {
       {screen.agents ? (
         <div className={styles.list}>
           <ListLabel>Agents · {label}</ListLabel>
-          {AGENT_ROLES.map((role) => (
-            <ListRow
-              key={role}
-              title={AGENT_ROLE_LABELS[role].title}
-              detail={describeAgent(screen.agents?.[role] ?? { agent: 'claude-code' })}
-              trailing={<Chevron />}
-              accessibilityLabel={`Change the ${AGENT_ROLE_LABELS[role].title} agent`}
-              onPress={() => setEditing(role)}
-            />
-          ))}
+          <Rows>
+            {AGENT_ROLES.map((role) => (
+              <ListRow
+                key={role}
+                title={AGENT_ROLE_LABELS[role].title}
+                detail={describeAgent(screen.agents?.[role] ?? { agent: 'claude-code' })}
+                trailing={<Chevron />}
+                accessibilityLabel={`Change the ${AGENT_ROLE_LABELS[role].title} agent`}
+                onPress={() => setEditing(role)}
+              />
+            ))}
+          </Rows>
         </div>
       ) : null}
 
@@ -126,23 +130,27 @@ export const SettingsPage = () => {
 
       <div className={styles.list}>
         <ListLabel>Machines</ListLabel>
-        {screen.machines.map((machine) => (
-          <ListRow
-            key={machine.url}
-            title={machine.host}
-            detail={daemonDetail(machine.version)}
-            trailing={
-              machine.pairedHere ? (
-                <Button
-                  label="Unpair"
-                  variant="ghost"
-                  size="sm"
-                  onPress={() => setUnpairing(machine)}
-                />
-              ) : undefined
-            }
-          />
-        ))}
+        {screen.machines.length > 0 ? (
+          <Rows>
+            {screen.machines.map((machine) => (
+              <ListRow
+                key={machine.url}
+                title={machine.host}
+                detail={daemonDetail(machine.version)}
+                trailing={
+                  machine.pairedHere ? (
+                    <Button
+                      label="Unpair"
+                      variant="ghost"
+                      size="sm"
+                      onPress={() => setUnpairing(machine)}
+                    />
+                  ) : undefined
+                }
+              />
+            ))}
+          </Rows>
+        ) : null}
         {screen.machines.length === 0 ? (
           <div className={styles.note}>
             <Hand size="sm" color="inkSoft">
@@ -159,15 +167,17 @@ export const SettingsPage = () => {
 
       <div className={styles.list}>
         <ListLabel>Desk pages</ListLabel>
-        {DESK_PAGES.map((page) => (
-          <ListRow
-            key={page.path}
-            title={page.label}
-            detail={page.detail}
-            trailing={<Chevron glyph="↗" />}
-            onPress={() => openDesk(page.path)}
-          />
-        ))}
+        <Rows>
+          {DESK_PAGES.map((page) => (
+            <ListRow
+              key={page.path}
+              title={page.label}
+              detail={page.detail}
+              trailing={<Chevron glyph="↗" />}
+              onPress={() => openDesk(page.path)}
+            />
+          ))}
+        </Rows>
       </div>
 
       <div className={styles.list}>

@@ -8,6 +8,7 @@ import { fetchServices, restartService, startService, stopService } from '../ser
 
 export interface ServicesClient {
   services: ServiceState[];
+  loading: boolean;
   start: (name: string) => Promise<void>;
   stop: (name: string) => Promise<void>;
   restart: (name: string) => Promise<void>;
@@ -30,7 +31,7 @@ async function restart(name: string): Promise<void> {
 
 export function useServicesClient(): ServicesClient {
   const { runtimeUrl } = useRuntimeConnection();
-  const { data } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: servicesQueryKey(runtimeUrl),
     queryFn: fetchServices,
   });
@@ -41,5 +42,5 @@ export function useServicesClient(): ServicesClient {
     });
   }, []);
 
-  return { services: data ?? [], start, stop, restart };
+  return { services: data ?? [], loading: isPending, start, stop, restart };
 }

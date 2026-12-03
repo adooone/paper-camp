@@ -207,10 +207,16 @@
 
 @media (min-width: 1024px) {
   .chat {
-    margin-bottom: 0;
+    max-width: 860px;
+    min-height: calc(100dvh - 84px);
+    margin: 0 auto;
   }
 
   .composer {
-    padding-bottom: 12px;
+    bottom: 16px;
+    margin: 0 16px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--next-stroke);
+    border-radius: var(--next-radius-xl);
   }
 }

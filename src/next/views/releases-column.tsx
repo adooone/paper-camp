@@ -30,7 +30,7 @@ function ReleaseSheet({ version }: { version: string }) {
   );
 }
 
-export const ReleasesPage = () => {
+export const ReleasesColumn = () => {
   const screen = useDocsScreen();
   const navigate = useNavigate();
   const [shown, setShown] = useState(RELEASES_PAGE_SIZE);

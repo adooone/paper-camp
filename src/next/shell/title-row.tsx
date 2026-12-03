@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { Hand } from '../ui/hand';
 import { Stamp } from '../ui/stamp';
 import styles from './title-row.module.css';
@@ -8,10 +7,9 @@ interface TitleRowProps {
   projectName?: string;
   onOpenSwitcher: () => void;
   stamp?: string;
-  island?: ReactNode;
 }
 
-export function TitleRow({ title, projectName, onOpenSwitcher, stamp, island }: TitleRowProps) {
+export function TitleRow({ title, projectName, onOpenSwitcher, stamp }: TitleRowProps) {
   return (
     <header className={styles.row}>
       <div className={styles.titleWrap}>
@@ -32,8 +30,7 @@ export function TitleRow({ title, projectName, onOpenSwitcher, stamp, island }: 
           </button>
         ) : null}
       </div>
-      {island ? <div className={styles.island}>{island}</div> : null}
-      {!island && stamp ? (
+      {stamp ? (
         <div className={styles.right}>
           <Stamp meaning="running">{stamp}</Stamp>
         </div>

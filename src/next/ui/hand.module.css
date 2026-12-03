@@ -79,6 +79,10 @@
   color: var(--next-sketch-ink);
 }
 
+.onKraft {
+  color: var(--next-on-kraft);
+}
+
 .canvas700 {
   color: var(--next-canvas-700);
 }

@@ -1,7 +1,8 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useIdeaScreen } from '../hooks/use-idea-screen';
 import { IdeaView } from '../idea/idea-view';
-import { SCREEN_PATHS } from '../shell/screens';
+import { TicketsSection } from '../idea/tickets-section';
+import { entityPath, ideaPath, SCREEN_PATHS } from '../shell/screens';
 import { EmptyState } from '../ui/empty-state';
 import { SkeletonRows } from '../ui/skeleton-rows';
 
@@ -25,7 +26,23 @@ function IdeaScreen({ ideaId, onBack }: { ideaId: string; onBack?: () => void })
       />
     );
   }
-  return <IdeaView screen={screen} onBack={onBack} onDiscuss={discuss} />;
+  return (
+    <IdeaView
+      screen={screen}
+      onBack={onBack}
+      onDiscuss={discuss}
+      wide={!onBack}
+      onOpenBoard={(boardId) => void navigate({ to: ideaPath(boardId) })}
+      tickets={
+        screen.idea?.kind === 'board' ? (
+          <TicketsSection
+            boardId={ideaId}
+            onOpen={(ticket) => void navigate({ to: entityPath(ticket) })}
+          />
+        ) : undefined
+      }
+    />
+  );
 }
 
 export function IdeaColumn({ ideaId, onBack }: IdeaColumnProps) {

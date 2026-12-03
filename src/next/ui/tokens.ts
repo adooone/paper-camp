@@ -55,6 +55,8 @@ export const tokenVars = {
   '--next-stroke-muted': colors.sketchStrokeMuted,
   '--next-stroke-strong': colors.sketchStroke,
   '--next-sketch-ink': colors.sketchInk,
+  '--next-control-edge': colors.sketchInk,
+  '--next-on-kraft': colors.sketchInk,
   '--next-canvas-700': colors.canvas700,
   '--next-danger': colors.accentRoseDark,
   '--next-good': colors.accentGreenDark,

@@ -1,5 +1,8 @@
+import { formatFactDate } from '@/app/features/roadmap/helpers';
 import type {
   PlanStatus,
+  ResolvedIdea,
+  ResolvedRoadmap,
   ResolvedRoadmapHorizon,
   ResolvedRoadmapItem,
   RoadmapItemRef,
@@ -54,6 +57,53 @@ export const itemDetail = (item: ResolvedRoadmapItem): string => {
   }
   return parts.join(' · ');
 };
+
+export interface RoadmapItemPlace {
+  item: ResolvedRoadmapItem;
+  horizonTitle: string | null;
+}
+
+/** A standing concern has no horizon, and the roadmap file can't address edits to it. */
+export const findItem = (roadmap: ResolvedRoadmap, name: string): RoadmapItemPlace | null => {
+  for (const horizon of roadmap.horizons) {
+    const item = horizon.items.find((candidate) => candidate.name === name);
+    if (item) return { item, horizonTitle: horizon.title };
+  }
+  const item = roadmap.standingConcerns.find((candidate) => candidate.name === name);
+  return item ? { item, horizonTitle: null } : null;
+};
+
+const isClosed = (idea: ResolvedIdea): boolean =>
+  idea.status === 'done' || idea.status === 'dropped';
+
+export const openIdeas = (item: ResolvedRoadmapItem): ResolvedIdea[] =>
+  item.ideas
+    .filter((idea) => !isClosed(idea))
+    .sort((a, b) => Number(b.status === 'in-progress') - Number(a.status === 'in-progress'));
+
+export const closedIdeas = (item: ResolvedRoadmapItem): ResolvedIdea[] =>
+  item.ideas.filter(isClosed);
+
+export const itemFacts = (place: RoadmapItemPlace): string => {
+  const created = place.item.ideas.map((idea) => idea.created).sort();
+  return [
+    place.horizonTitle,
+    created.length > 0 ? `since ${formatFactDate(created[0])}` : null,
+    created.length > 1 ? `last idea ${formatFactDate(created[created.length - 1])}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+};
+
+export const NO_SUBJECT = '';
+
+export const subjectChoices = (
+  subjects: readonly string[],
+  itemName: string,
+): { value: string; label: string }[] =>
+  [...new Set([itemName, ...subjects])]
+    .map((value) => ({ value, label: value }))
+    .concat({ value: NO_SUBJECT, label: 'No subject' });
 
 export const horizonSummary = (horizon: ResolvedRoadmapHorizon): string => {
   const notStarted = horizon.items.filter((item) => item.state === 'not-started').length;

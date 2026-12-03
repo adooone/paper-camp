@@ -1,7 +1,8 @@
+import type { FactItem } from '@dendelion/folk-ui';
 import type { ScopeRow } from '@/app/features/scope';
 import type { LogSort } from '@/core/run-filters';
 import { isClosedEntity } from '@/core/status';
-import type { EntityStatus, Issue, LogRow } from '@/types/index';
+import type { EntityStatus, Issue, LogRow, ServiceState } from '@/types/index';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -22,6 +23,18 @@ export const formatTime = (iso: string) => {
 export const formatFullTimestamp = (iso: string) => {
   const d = new Date(iso);
   return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+};
+
+export const serviceFacts = (service: ServiceState): FactItem[] => {
+  const facts: FactItem[] = [{ label: 'Command', value: service.cmd }];
+  if (service.pid !== null) facts.push({ label: 'PID', value: String(service.pid) });
+  if (service.startedAt) {
+    facts.push({ label: 'Started', value: formatFullTimestamp(service.startedAt) });
+  }
+  if (service.hasHealthcheck) facts.push({ label: 'Health', value: service.health });
+  if (service.exitCode !== null)
+    facts.push({ label: 'Last exit', value: String(service.exitCode) });
+  return facts;
 };
 
 export const summaryLine = (lines: string[]): string | undefined => {

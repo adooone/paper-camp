@@ -56,7 +56,7 @@ export function CapacityCard() {
         <Button
           label={refreshing ? 'Checking…' : 'Refresh'}
           accessibilityLabel="Refresh capacity"
-          variant="secondary"
+          variant="ghost"
           size="xs"
           onPress={refresh}
           disabled={refreshing}

@@ -164,14 +164,7 @@ export function EntryView({ row, screen, onBack, onOpenIdea, onDiscuss }: EntryV
         />
       ) : null}
       <Details row={row} live={live} onOpenIdea={onOpenIdea} />
-      {live ? (
-        <>
-          <Hand size="base" bold>
-            Output
-          </Hand>
-          <OutputBoard key={live.id} taskId={live.id} live />
-        </>
-      ) : null}
+      {live ? <OutputBoard key={live.id} taskId={live.id} live /> : null}
       {parked ? (
         <KraftCard>
           <Hand size="base" bold>

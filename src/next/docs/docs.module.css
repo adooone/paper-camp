@@ -91,6 +91,12 @@
 
 @media (min-width: 1024px) {
   .content {
+    gap: 12px;
     max-width: 820px;
+    padding: 8px 8px 24px 16px;
+  }
+
+  .group {
+    gap: 4px;
   }
 }

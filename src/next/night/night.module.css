@@ -78,6 +78,11 @@
 
 @media (min-width: 1024px) {
   .content {
-    max-width: 760px;
+    gap: 12px;
+    padding: 8px 16px 24px;
+  }
+
+  .group {
+    gap: 4px;
   }
 }

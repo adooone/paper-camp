@@ -1,8 +1,5 @@
-import { Card } from '@dendelion/folk-ui';
-import { useMemo } from 'react';
 import { useTaskOutput } from '@/app/features/activity/hooks/use-task-output';
-import { Hand } from '../ui/hand';
-import styles from './runs.module.css';
+import { LineBoard } from '../ui/line-board';
 
 interface OutputBoardProps {
   taskId: string;
@@ -10,26 +7,15 @@ interface OutputBoardProps {
 }
 
 export function OutputBoard({ taskId, live }: OutputBoardProps) {
-  const { lines } = useTaskOutput(taskId, live);
-  const keyed = useMemo(
-    () => (lines ?? []).map((line, index) => ({ line, key: `${index}-${line.length}` })),
-    [lines],
-  );
+  const { lines, failed, retry } = useTaskOutput(taskId, live);
   return (
-    <Card surface="chalkboard">
-      <div className={styles.board}>
-        {keyed.length === 0 ? (
-          <Hand size="base" className={styles.boardEmpty}>
-            No output yet.
-          </Hand>
-        ) : (
-          keyed.map(({ line, key }) => (
-            <span key={key} className={styles.boardLine}>
-              {line}
-            </span>
-          ))
-        )}
-      </div>
-    </Card>
+    <LineBoard
+      lines={lines}
+      failed={failed}
+      live={live}
+      label="Output"
+      empty="No output yet."
+      onRetry={retry}
+    />
   );
 }

@@ -62,24 +62,30 @@ export function ListRow({
     <>
       <span className={styles.rowMain}>
         {eyebrow ? (
-          <Hand size="xs" color="inkFaint">
-            {eyebrow}
-          </Hand>
+          <span className={styles.rowEyebrow}>
+            <Hand size="xs" color="inkFaint">
+              {eyebrow}
+            </Hand>
+          </span>
         ) : null}
-        {typeof title === 'string' ? (
-          <Hand size="md" bold color={muted ? 'inkSoft' : 'ink'}>
-            {title}
-          </Hand>
-        ) : (
-          title
-        )}
+        <span className={styles.rowTitle}>
+          {typeof title === 'string' ? (
+            <Hand size="md" bold color={muted ? 'inkSoft' : 'ink'}>
+              {title}
+            </Hand>
+          ) : (
+            title
+          )}
+        </span>
         {typeof detail === 'string' ? (
-          <Hand size="sm" color="inkSoft">
-            {detail}
-          </Hand>
-        ) : (
-          detail
-        )}
+          <span className={`${styles.rowDetail} ${styles.rowDetailText}`}>
+            <Hand size="sm" color="inkSoft">
+              {detail}
+            </Hand>
+          </span>
+        ) : detail ? (
+          <span className={styles.rowDetail}>{detail}</span>
+        ) : null}
       </span>
       {trailing ? <span className={styles.rowSide}>{trailing}</span> : null}
     </>
@@ -98,6 +104,11 @@ export function ListRow({
     );
   }
   return <div className={rowClass}>{body}</div>;
+}
+
+/** Rows that a wide screen joins into one ruled card; the phone keeps them apart. */
+export function Rows({ children }: { children: ReactNode }) {
+  return <div className={styles.rows}>{children}</div>;
 }
 
 export function List({ children }: { children: ReactNode }) {

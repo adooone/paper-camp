@@ -21,7 +21,7 @@ import { SCREEN_PATHS, WIDE_QUERY } from '../shell/screens';
 import { Button } from '../ui/button';
 import { EmptyState } from '../ui/empty-state';
 import { Hand } from '../ui/hand';
-import { ListLabel, ListRow } from '../ui/list';
+import { ListLabel, ListRow, Rows } from '../ui/list';
 import { SkeletonRows } from '../ui/skeleton-rows';
 import { Stamp } from '../ui/stamp';
 import { SubIsland } from '../ui/sub-island';
@@ -71,7 +71,7 @@ export const QueuePage = () => {
         onBack={() => void navigate({ to: SCREEN_PATHS.projects })}
         label={projectName ?? 'Run order'}
       />
-      {wide ? segments : null}
+      {wide ? <div className={styles.segments}>{segments}</div> : null}
       <div className={styles.content}>
         {screen.load === 'loading' ? <SkeletonRows /> : null}
         {preview && tab === 'queue' ? (
@@ -117,50 +117,52 @@ export const QueuePage = () => {
                 >
                   Run order
                 </ListLabel>
-                {order.map((item, index) => {
-                  const stamp = readinessStamp(item);
-                  return (
-                    <ListRow
-                      key={item.id}
-                      eyebrow={`${index + 1} · ${item.id}`}
-                      title={item.title}
-                      detail={
-                        <span className={styles.meta}>
-                          <Hand size="sm" color="inkSoft">
-                            {itemDetail(item)}
-                          </Hand>
-                          <Stamp meaning={stamp.meaning}>{stamp.label}</Stamp>
-                        </span>
-                      }
-                      trailing={
-                        <span className={styles.controls}>
-                          <Button
-                            label="↑"
-                            variant="ghost"
-                            size="sm"
-                            accessibilityLabel={`Move ${item.id} up`}
-                            disabled={screen.live || index === 0}
-                            onPress={() => void screen.move(item.id, -1)}
-                          />
-                          <Button
-                            label="↓"
-                            variant="ghost"
-                            size="sm"
-                            accessibilityLabel={`Move ${item.id} down`}
-                            disabled={screen.live || index === order.length - 1}
-                            onPress={() => void screen.move(item.id, 1)}
-                          />
-                          <Switch
-                            value={screen.picked.has(item.id)}
-                            label={`Run ${item.id}`}
-                            disabled={screen.live || !item.readiness.ready}
-                            onChange={() => screen.toggle(item.id)}
-                          />
-                        </span>
-                      }
-                    />
-                  );
-                })}
+                <Rows>
+                  {order.map((item, index) => {
+                    const stamp = readinessStamp(item);
+                    return (
+                      <ListRow
+                        key={item.id}
+                        eyebrow={`${index + 1} · ${item.id}`}
+                        title={item.title}
+                        detail={
+                          <span className={styles.meta}>
+                            <Hand size="sm" color="inkSoft">
+                              {itemDetail(item)}
+                            </Hand>
+                            <Stamp meaning={stamp.meaning}>{stamp.label}</Stamp>
+                          </span>
+                        }
+                        trailing={
+                          <span className={styles.controls}>
+                            <Button
+                              label="↑"
+                              variant="ghost"
+                              size="sm"
+                              accessibilityLabel={`Move ${item.id} up`}
+                              disabled={screen.live || index === 0}
+                              onPress={() => void screen.move(item.id, -1)}
+                            />
+                            <Button
+                              label="↓"
+                              variant="ghost"
+                              size="sm"
+                              accessibilityLabel={`Move ${item.id} down`}
+                              disabled={screen.live || index === order.length - 1}
+                              onPress={() => void screen.move(item.id, 1)}
+                            />
+                            <Switch
+                              value={screen.picked.has(item.id)}
+                              label={`Run ${item.id}`}
+                              disabled={screen.live || !item.readiness.ready}
+                              onChange={() => screen.toggle(item.id)}
+                            />
+                          </span>
+                        }
+                      />
+                    );
+                  })}
+                </Rows>
               </div>
             )}
           </>
@@ -182,26 +184,28 @@ export const QueuePage = () => {
             ) : (
               <div className={styles.group}>
                 <ListLabel>Not in the queue yet</ListLabel>
-                {backlog.map((item) => (
-                  <ListRow
-                    key={item.id}
-                    eyebrow={item.id}
-                    title={item.title}
-                    trailing={
-                      item.hasPhases ? (
-                        <Button
-                          label="Mark planned"
-                          variant="secondary"
-                          size="xs"
-                          disabled={screen.busy}
-                          onPress={() => void screen.markPlanned(item.id)}
-                        />
-                      ) : (
-                        <Stamp meaning="idle">needs a plan</Stamp>
-                      )
-                    }
-                  />
-                ))}
+                <Rows>
+                  {backlog.map((item) => (
+                    <ListRow
+                      key={item.id}
+                      eyebrow={item.id}
+                      title={item.title}
+                      trailing={
+                        item.hasPhases ? (
+                          <Button
+                            label="Mark planned"
+                            variant="secondary"
+                            size="xs"
+                            disabled={screen.busy}
+                            onPress={() => void screen.markPlanned(item.id)}
+                          />
+                        ) : (
+                          <Stamp meaning="idle">needs a plan</Stamp>
+                        )
+                      }
+                    />
+                  ))}
+                </Rows>
               </div>
             )}
           </>

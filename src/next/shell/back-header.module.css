@@ -26,3 +26,9 @@
 .spacer {
   min-width: 72px;
 }
+
+@media (min-width: 1024px) {
+  .phoneOnly {
+    display: none;
+  }
+}

@@ -214,3 +214,28 @@
   align-items: center;
   gap: 8px;
 }
+
+@media (min-width: 1024px) {
+  .page {
+    padding: 8px 16px 24px;
+  }
+
+  .columns {
+    display: block;
+    columns: 2 380px;
+    column-gap: 24px;
+  }
+
+  .columns > * {
+    break-inside: avoid;
+    margin-bottom: 20px;
+  }
+
+  .list {
+    gap: 4px;
+  }
+
+  .list > button {
+    align-self: flex-start;
+  }
+}

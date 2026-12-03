@@ -9,6 +9,7 @@ export type HandColor =
   | 'inkSoft'
   | 'inkFaint'
   | 'sketchInk'
+  | 'onKraft'
   | 'canvas700'
   | 'danger'
   | 'good';

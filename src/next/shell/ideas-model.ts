@@ -72,6 +72,9 @@ export const statusOf = (entry: { status?: EntityStatus }): PlanStatus =>
 export const progressOf = (entry: WorklistEntry): string | null =>
   entry.phasesTotal === 0 ? null : `${entry.phasesDone} / ${entry.phasesTotal} phases`;
 
+export const listEyebrow = (entry: WorklistEntry): string =>
+  [entry.id, progressOf(entry)].filter(Boolean).join(' · ');
+
 export const ideaGroups = (entries: readonly WorklistEntry[], tab: WorkTab): IdeaGroup[] =>
   STATUS_ORDER.filter((status) => TAB_STATUSES[tab].includes(status)).flatMap((status) => {
     const inGroup = entries.filter((entry) => statusOf(entry) === status);
@@ -88,5 +91,12 @@ export const tabCounts = (entries: readonly WorklistEntry[]): Record<WorkTab, nu
   }
   return counts;
 };
+
+const rankOf = (entry: WorklistEntry): number => entry.order ?? Number.POSITIVE_INFINITY;
+
+export const boardTickets = (entries: readonly WorklistEntry[], boardId: string): WorklistEntry[] =>
+  entries
+    .filter((entry) => entry.kind === 'ticket' && entry.parent === boardId)
+    .sort((a, b) => (rankOf(a) === rankOf(b) ? 0 : rankOf(a) - rankOf(b)));
 
 export const isFoldable = (status: PlanStatus): boolean => FOLDED_BY_DEFAULT.includes(status);

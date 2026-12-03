@@ -1,3 +1,5 @@
+import type { EntityKind } from '@/types/index';
+
 export type Screen =
   | 'projects'
   | 'ideas'
@@ -36,6 +38,30 @@ export const SCREEN_PATHS: Record<Screen, string> = {
 export const DESK_SETUP_PATH: string = '/settings/desk';
 
 export const RELEASES_PATH: string = '/docs/releases';
+
+export const ideaPath = (id: string): string => `${SCREEN_PATHS.ideas}/${encodeURIComponent(id)}`;
+
+export const ticketPath = (boardId: string, ticketId: string): string =>
+  `${ideaPath(boardId)}/tickets/${encodeURIComponent(ticketId)}`;
+
+interface EntityRef {
+  id: string;
+  kind?: EntityKind;
+  parent?: string;
+}
+
+/** An idea promoted onto a board keeps its own id, and so its own `/ideas/` address. */
+export const entityPath = ({ id, kind, parent }: EntityRef): string =>
+  kind === 'ticket' && parent && id.startsWith('TICKET-') ? ticketPath(parent, id) : ideaPath(id);
+
+export const roadmapItemPath = (name: string): string =>
+  `${SCREEN_PATHS.roadmap}/${encodeURIComponent(name)}`;
+
+export const runPath = (entryId: string): string =>
+  `${SCREEN_PATHS.log}/${encodeURIComponent(entryId)}`;
+
+export const servicePath = (name: string): string =>
+  `${SCREEN_PATHS.log}/services/${encodeURIComponent(name)}`;
 
 export const docPath = (name: string): string => `${SCREEN_PATHS.docs}/${encodeURIComponent(name)}`;
 
