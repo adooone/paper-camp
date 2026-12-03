@@ -258,7 +258,7 @@ export default defineConfig({
     // CJS entry directly. paper-camp only imports `react-dom/client`
     // itself, so the plain `react-dom` specifier was never optimized by
     // auto-discovery either; forcing both in fixes it for both import paths.
-    include: ['react-dom', 'react-dom/client'],
+    include: ['react/jsx-runtime', 'react-dom', 'react-dom/client'],
   },
   build: {
     outDir: 'dist/app',
