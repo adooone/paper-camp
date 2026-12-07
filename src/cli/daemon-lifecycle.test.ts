@@ -37,6 +37,7 @@ import {
   runStatus,
   runStop,
   runUpdate,
+  startFlagsHint,
 } from './daemon-lifecycle';
 
 describe('buildDaemonArgs', () => {
@@ -56,6 +57,16 @@ describe('buildDaemonArgs', () => {
 
   it('omits a flag left unset', () => {
     expect(buildDaemonArgs({ port: 5000 })).toEqual(['daemon', '-p', '5000']);
+  });
+});
+
+describe('startFlagsHint', () => {
+  it('names a flag the running daemon lacks and says how to apply it', () => {
+    expect(startFlagsHint({ tailnet: false, share: false }, { tailnet: true })).toBe(
+      'paper-camp: the running daemon was started without --tailnet — run `paper-camp stop`, then `paper-camp start --tailnet`',
+    );
+    expect(startFlagsHint({ tailnet: true, share: false }, { tailnet: true })).toBeNull();
+    expect(startFlagsHint({ tailnet: false, share: false }, {})).toBeNull();
   });
 });
 

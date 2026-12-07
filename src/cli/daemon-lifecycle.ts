@@ -37,6 +37,19 @@ export interface StartOptions {
 }
 
 const START_POLL_TIMEOUT_MS = 10_000;
+
+export function startFlagsHint(
+  running: Pick<DaemonState, 'tailnet' | 'share'>,
+  opts: StartOptions,
+): string | null {
+  const missing = [
+    opts.tailnet && !running.tailnet ? '--tailnet' : null,
+    opts.share && !running.share ? '--share' : null,
+  ].filter((flag): flag is string => flag !== null);
+  if (missing.length === 0) return null;
+  const flags = missing.join(' ');
+  return `paper-camp: the running daemon was started without ${flags} — run \`paper-camp stop\`, then \`paper-camp start ${flags}\``;
+}
 const START_POLL_INTERVAL_MS = 200;
 const BANNER_POLL_TIMEOUT_MS = 10_000;
 const STOP_GRACE_MS = 5_000;
@@ -118,7 +131,9 @@ export async function runStart(opts: StartOptions): Promise<boolean> {
   const running = await readRunningDaemonState(statePath);
   if (running) {
     console.log(formatDaemonStatusLine(running));
-    return true;
+    const hint = startFlagsHint(running, opts);
+    if (hint) console.error(hint);
+    return hint === null;
   }
 
   const entry = process.argv[1];
