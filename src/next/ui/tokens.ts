@@ -1,7 +1,7 @@
 import { colors, fontSize, radii } from '@dendelion/folk-ui/tokens';
 import type { CSSProperties } from 'react';
 
-const ground = '#ECEAE3';
+export const ground = '#ECEAE3';
 const kraft = '#C9B79C';
 const kraftDeep = '#B5A185';
 const slabEdge = '#9C8B6F';

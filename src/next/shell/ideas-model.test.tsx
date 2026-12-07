@@ -1,12 +1,12 @@
-import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { WorklistEntry } from '@/types/index';
-import { IdeaColumn } from '../views/idea-column';
 import {
   boardTickets,
+  firstFilledTab,
   ideaGroups,
   isFoldable,
   progressOf,
+  rowFacts,
   statusOf,
   tabCounts,
 } from './ideas-model';
@@ -102,8 +102,14 @@ describe('row copy', () => {
   });
 });
 
-describe('IdeaColumn', () => {
-  it('invites a pick when nothing is selected', () => {
-    expect(renderToStaticMarkup(<IdeaColumn ideaId={undefined} />)).toContain('Pick an idea');
+describe('wide list helpers', () => {
+  it('opens on the first tab with something in it', () => {
+    expect(firstFilledTab(null)).toBe('todo');
+    expect(firstFilledTab({ todo: 0, review: 2, done: 5 })).toBe('review');
+  });
+
+  it('joins progress and recency, dropping what is missing', () => {
+    expect(rowFacts(entry('IDEA-1', 'in-progress', 1, 3), '2d ago')).toBe('1 / 3 phases · 2d ago');
+    expect(rowFacts(entry('IDEA-2', 'idea'), 'today')).toBe('today');
   });
 });

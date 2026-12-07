@@ -4,14 +4,15 @@ import type { WorklistEntry } from '@/types/index';
 import { useIdeasScreen } from '../hooks/use-ideas-screen';
 import {
   isFoldable,
-  listEyebrow,
   progressOf,
+  rowFacts,
   STATUS_HEADING,
   TAB_EMPTY,
   TAB_LABEL,
   WORK_TABS,
   type WorkTab,
 } from '../shell/ideas-model';
+import { relativeDay } from '../shell/repo-status';
 import { entityPath, ideaPath, SCREEN_PATHS, WIDE_QUERY } from '../shell/screens';
 import { Button } from '../ui/button';
 import { EmptyState } from '../ui/empty-state';
@@ -58,10 +59,16 @@ export const IdeasPage = () => {
       {entries.map((entry) => (
         <ListRow
           key={entry.id}
-          eyebrow={wide ? listEyebrow(entry) : entry.id}
+          eyebrow={entry.id}
           title={entry.title}
           detail={wide ? undefined : (progressOf(entry) ?? undefined)}
-          selected={entry.id === ideaId}
+          trailing={
+            wide ? (
+              <Hand size="xs" color="inkFaint">
+                {rowFacts(entry, relativeDay(entry.updated ?? entry.created))}
+              </Hand>
+            ) : undefined
+          }
           accessibilityLabel={`Open ${entry.title}`}
           onPress={open(entry)}
         />
@@ -129,7 +136,7 @@ export const IdeasPage = () => {
       listLabel="Ideas"
       detailLabel="Idea"
       list={list}
-      detail={<IdeaColumn ideaId={ideaId} onBack={wide ? undefined : back} />}
+      detail={ideaId ? <IdeaColumn ideaId={ideaId} onBack={wide ? undefined : back} /> : null}
       detailOpen={Boolean(ideaId)}
     />
   );

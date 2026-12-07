@@ -7,9 +7,10 @@ import { Sheet } from '../ui/sheet';
 import { AgentSection } from './agent-section';
 import { DeskSection } from './desk-section';
 import styles from './stack.module.css';
+import { StackRail } from './stack-rail';
 import { VersionFooter } from './version-footer';
 
-function StackBody({ onClose }: { onClose?: () => void }) {
+function StackBody({ onClose, onCollapse }: { onClose?: () => void; onCollapse?: () => void }) {
   return (
     <>
       {onClose ? (
@@ -17,11 +18,22 @@ function StackBody({ onClose }: { onClose?: () => void }) {
           <Button label="Close" variant="ghost" size="xs" onPress={onClose} />
         </div>
       ) : null}
+      {onCollapse ? (
+        <button
+          type="button"
+          aria-label="Collapse the Stack"
+          title="Collapse the Stack"
+          onClick={onCollapse}
+          className={styles.collapse}
+        >
+          ›
+        </button>
+      ) : null}
       <div className={styles.scroll}>
         <AgentSection />
         <DeskSection />
       </div>
-      <VersionFooter />
+      {onCollapse ? null : <VersionFooter />}
     </>
   );
 }
@@ -36,7 +48,11 @@ export function StackPanel({ dock }: { dock: StackDockState }) {
           aria-label="Stack"
           className={`${styles.dock} ${styles.board} ${chalkSurface}`}
         >
-          <StackBody />
+          {dock.collapsed ? (
+            <StackRail agentActive={agentActive} onExpand={dock.toggleCollapsed} />
+          ) : (
+            <StackBody onCollapse={dock.toggleCollapsed} />
+          )}
         </aside>
       ) : (
         <>

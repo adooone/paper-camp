@@ -119,13 +119,7 @@ export const DocsPage = () => {
     </div>
   );
 
-  const detail = releases ? (
-    <ReleasesColumn />
-  ) : doc ? (
-    <DocColumn name={doc} />
-  ) : (
-    <EmptyState title="Pick a doc" line="It opens here." />
-  );
+  const detail = releases ? <ReleasesColumn /> : doc ? <DocColumn name={doc} /> : null;
 
   return (
     <Split

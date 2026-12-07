@@ -3,6 +3,7 @@ import type { BatchRunState } from '@/core/batch-run';
 import type { AgentTaskState, CiReleaseState, TaskLogEntry } from '@/types/index';
 import { SCREEN_PATHS } from './screens';
 import {
+  ciRailTone,
   ciView,
   deskChangeLines,
   noticeTarget,
@@ -175,5 +176,17 @@ describe('deskChangeLines', () => {
       '− check lint — pnpm lint',
       '+ ci o/r',
     ]);
+  });
+});
+
+describe('ciRailTone', () => {
+  it('shows the most urgent run and stays muted without one', () => {
+    const line = (tone: 'pass' | 'running' | 'fail' | 'muted') => ({ name: tone, tone });
+    const ready = (...tones: ('pass' | 'running' | 'fail' | 'muted')[]) =>
+      ({ kind: 'ready', lines: tones.map(line) }) as unknown as Parameters<typeof ciRailTone>[0];
+    expect(ciRailTone(ready('pass', 'fail', 'running'))).toBe('fail');
+    expect(ciRailTone(ready('pass', 'running'))).toBe('running');
+    expect(ciRailTone(ready())).toBe('muted');
+    expect(ciRailTone({ kind: 'none' })).toBe('muted');
   });
 });

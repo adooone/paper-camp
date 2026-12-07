@@ -46,6 +46,9 @@
 }
 
 .inline {
+  align-self: flex-start;
+  width: 100%;
+  max-width: 440px;
   padding: 3px;
   border: 1px solid var(--next-stroke);
   border-radius: var(--next-radius-full);

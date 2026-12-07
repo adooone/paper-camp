@@ -2,14 +2,9 @@ import type { LogRow, NightReportGroup, WorklistEntry } from '@/types/index';
 import { severityCounts } from './night-model';
 import { splitRows } from './run-model';
 
-export const RECENT_RUNS = 8;
-
-export const RECENT_COMMITS = 6;
-
 export interface OverviewWork {
   running: LogRow[];
   questions: LogRow[];
-  recent: LogRow[];
   inReview: WorklistEntry[];
   inProgress: WorklistEntry[];
 }
@@ -19,7 +14,6 @@ export function overviewWork(rows: LogRow[], worklist: readonly WorklistEntry[])
   return {
     running: feed.filter((row) => row.source.kind === 'running'),
     questions: waiting,
-    recent: feed.filter((row) => row.source.kind !== 'running').slice(0, RECENT_RUNS),
     inReview: worklist.filter((entry) => entry.status === 'review'),
     inProgress: worklist.filter((entry) => entry.status === 'in-progress'),
   };

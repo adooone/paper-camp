@@ -10,7 +10,16 @@ import { ProjectSwitcher } from './project-switcher';
 import { attentionTitle, formatElapsed, newestLine, runDetail } from './projects-copy';
 import { relativeDay, releaseLine, repoProgress } from './repo-status';
 import { RepoStatusCard } from './repo-status-card';
-import { docPath, entityPath, SCREEN_PATHS, screenOf, tabOf, WIDE_QUERY } from './screens';
+import {
+  crumbsOf,
+  docPath,
+  entityPath,
+  SCREEN_PATHS,
+  screenOf,
+  tabOf,
+  WIDE_QUERY,
+} from './screens';
+import { attentionItems, repoItems } from './status-bar-model';
 import { TitleRow } from './title-row';
 import { VersionStamp } from './version-stamp';
 
@@ -323,5 +332,43 @@ describe('Projects copy', () => {
   it('takes the newest non-blank output line', () => {
     expect(newestLine(task({ lines: ['a', ' b ', '  '] }))).toBe('b');
     expect(newestLine(task())).toBeUndefined();
+  });
+});
+
+describe('crumbsOf', () => {
+  it('is empty on a screen root and trails down to the open page', () => {
+    expect(crumbsOf('/ideas', 'Ideas')).toEqual([]);
+    expect(crumbsOf('/ideas/IDEA-3/tickets/TICKET-2', 'Ideas')).toEqual([
+      { label: 'Ideas', path: '/ideas' },
+      { label: 'IDEA-3', path: '/ideas/IDEA-3' },
+      { label: 'TICKET-2', path: '/ideas/IDEA-3/tickets/TICKET-2' },
+    ]);
+    expect(crumbsOf('/roadmap/Offline%20mode', 'Roadmap').at(-1)?.label).toBe('Offline mode');
+  });
+});
+
+describe('status bar items', () => {
+  const facts = {
+    gitBranch: 'main',
+    gitAhead: 2,
+    changedFileCount: 0,
+    failingCheckCount: 1,
+    agentNotSignedIn: false,
+    capabilityGapCount: 0,
+    unreadNotificationCount: 3,
+    unansweredChatQuestionCount: 0,
+  };
+
+  it('always names the branch and speaks up only when something is off', () => {
+    expect(repoItems(facts).map(({ id, label, tone }) => [id, label, tone])).toEqual([
+      ['branch', 'main ↑2', 'plain'],
+      ['changes', 'clean', 'quiet'],
+      ['failing', '1 failing', 'fail'],
+    ]);
+  });
+
+  it('lists what waits on the person', () => {
+    expect(attentionItems(facts).map(({ label }) => label)).toEqual(['3 unread']);
+    expect(attentionItems({ ...facts, unreadNotificationCount: 0 })).toEqual([]);
   });
 });

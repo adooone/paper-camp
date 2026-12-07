@@ -78,22 +78,24 @@ export function PhaseList({ idea, activeIndex, tail, liveKind }: PhaseListProps)
   return (
     <div className={styles.section}>
       <ListLabel>Phases</ListLabel>
-      {liveKind ? <LiveTaskRow kind={liveKind} tail={tail} /> : null}
       {idea.phases.length === 0 && !liveKind ? (
         <Hand size="sm" color="inkSoft">
           No phases yet.
         </Hand>
       ) : null}
-      {idea.phases.map((phase, index) => (
-        <PhaseRow
-          key={phase.text}
-          index={index}
-          text={phase.text}
-          done={phase.done}
-          active={index === activeIndex}
-          tail={tail}
-        />
-      ))}
+      <div className={styles.phaseRows}>
+        {liveKind ? <LiveTaskRow kind={liveKind} tail={tail} /> : null}
+        {idea.phases.map((phase, index) => (
+          <PhaseRow
+            key={phase.text}
+            index={index}
+            text={phase.text}
+            done={phase.done}
+            active={index === activeIndex}
+            tail={tail}
+          />
+        ))}
+      </div>
     </div>
   );
 }

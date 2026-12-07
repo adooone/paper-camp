@@ -14,6 +14,8 @@ import {
   type QueueTab,
   queueTotals,
   readinessStamp,
+  settledLine,
+  splitRunnable,
   totalsLine,
   unplannedIds,
 } from '../shell/queue-model';
@@ -39,7 +41,7 @@ export const QueuePage = () => {
   const wide = useMediaQuery(WIDE_QUERY);
   const [tab, setTab] = useState<QueueTab>('queue');
   const { preview } = screen;
-  const order = preview?.order ?? [];
+  const { runnable: order, settled } = splitRunnable(preview?.order ?? []);
   const backlog = preview?.backlog ?? [];
   const totals = queueTotals(order, screen.picked);
   const unplanned = unplannedIds(backlog);
@@ -102,9 +104,9 @@ export const QueuePage = () => {
                   ? 'A queue is running — controls are in the Stack.'
                   : totalsLine(totals)}
               </Hand>
-              <Stamp meaning={screen.needsSync || preview.git.dirty ? 'parked' : 'done'}>
-                {gitLevelCopy(preview.git.level)}
-              </Stamp>
+              {screen.needsSync || preview.git.dirty ? (
+                <Stamp meaning="parked">{gitLevelCopy(preview.git.level)}</Stamp>
+              ) : null}
             </div>
             {order.length === 0 ? (
               <EmptyState title={QUEUE_EMPTY.title} line={QUEUE_EMPTY.line} />
@@ -112,7 +114,9 @@ export const QueuePage = () => {
               <div className={styles.group}>
                 <ListLabel
                   trailing={
-                    <Stamp meaning="done">{`${preview.readyCount} of ${order.length} ready`}</Stamp>
+                    <Hand size="xs" color="inkSoft">
+                      {`${preview.readyCount} of ${order.length} ready`}
+                    </Hand>
                   }
                 >
                   Run order
@@ -130,7 +134,9 @@ export const QueuePage = () => {
                             <Hand size="sm" color="inkSoft">
                               {itemDetail(item)}
                             </Hand>
-                            <Stamp meaning={stamp.meaning}>{stamp.label}</Stamp>
+                            {item.readiness.ready ? null : (
+                              <Stamp meaning={stamp.meaning}>{stamp.label}</Stamp>
+                            )}
                           </span>
                         }
                         trailing={
@@ -165,6 +171,11 @@ export const QueuePage = () => {
                 </Rows>
               </div>
             )}
+            {settled.length > 0 ? (
+              <Hand size="xs" color="inkFaint">
+                {settledLine(settled)}
+              </Hand>
+            ) : null}
           </>
         ) : null}
         {preview && tab === 'backlog' ? (

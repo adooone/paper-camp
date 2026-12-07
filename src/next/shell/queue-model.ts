@@ -72,3 +72,14 @@ export const pruneToReady = (picked: ReadonlySet<string>, order: BatchPreviewIte
 
 export const unplannedIds = (backlog: BatchBacklogItem[]): string[] =>
   backlog.filter((item) => !item.hasPhases).map((item) => item.id);
+
+/** Ideas in the order with no phase left for an agent (review, or manual steps only) sit apart from the queue. */
+export const splitRunnable = (
+  order: readonly BatchPreviewItem[],
+): { runnable: BatchPreviewItem[]; settled: BatchPreviewItem[] } => ({
+  runnable: order.filter((item) => item.phaseCount > 0),
+  settled: order.filter((item) => item.phaseCount === 0),
+});
+
+export const settledLine = (settled: readonly BatchPreviewItem[]): string =>
+  `Nothing left for an agent in ${settled.map((item) => item.id).join(', ')}.`;

@@ -177,24 +177,79 @@
   flex: 1 1 auto;
 }
 
-@media (min-width: 1024px) {
-  .columnWide {
-    max-width: 860px;
-    padding: 8px 16px 24px 8px;
-  }
+.phaseRows,
+.threadRows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  align-items: start;
+  gap: 32px;
+  max-width: 1120px;
+  padding: 8px 16px 32px;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  max-width: 760px;
+}
+
+.ideaHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fullBody {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
   .actionBar {
     position: static;
     padding: 0;
   }
 
-  .actionBar > * {
+  .page .actionBar {
+    flex-direction: column;
+  }
+
+  .page .actionBar > * {
     flex: 0 0 auto;
   }
 
-  .phaseRow {
+  .phaseRows,
+  .threadRows {
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--next-stroke-strong);
+    border-radius: var(--next-radius-md);
+    background-color: var(--next-surface);
+  }
+
+  .phaseRows:empty {
+    display: none;
+  }
+
+  .phaseRows > .phaseRow,
+  .threadRows > .threadRow {
     min-height: 38px;
-    padding: 6px 12px;
+    padding: 7px 12px;
+    border-width: 0 0 1px;
+    border-color: var(--next-stroke-soft);
+    border-radius: 0;
+  }
+
+  .phaseRows > .phaseRow:last-child,
+  .threadRows > .threadRow:last-child {
+    border-bottom-width: 0;
   }
 
   .phaseBox {

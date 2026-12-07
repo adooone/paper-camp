@@ -9,20 +9,22 @@ import type {
 } from '@/types/index';
 import type { StampMeaning } from '../ui/stamp';
 
-export interface OutcomeChip {
-  id: LogRowOutcome;
-  label: string;
-  meaning: StampMeaning;
-}
+export type StatusFilter = 'all' | LogRowOutcome;
 
-export const OUTCOME_CHIPS: readonly OutcomeChip[] = [
-  { id: 'done', label: 'done', meaning: 'done' },
-  { id: 'error', label: 'failed', meaning: 'failed' },
-  { id: 'running', label: 'running', meaning: 'running' },
-  { id: 'open', label: 'open', meaning: 'parked' },
+export const STATUS_FILTERS: readonly { id: StatusFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'open', label: 'Waiting' },
+  { id: 'running', label: 'Running' },
+  { id: 'error', label: 'Failed' },
+  { id: 'done', label: 'Done' },
 ];
 
-const TYPE_IDS: readonly LogRowType[] = [
+const KIND_LABELS: Partial<Record<LogRowType, string>> = {
+  'run-all': 'run all',
+  'pr-review': 'PR review',
+};
+
+const KIND_IDS: readonly LogRowType[] = [
   'phase',
   'feedback',
   'run-all',
@@ -33,24 +35,24 @@ const TYPE_IDS: readonly LogRowType[] = [
   'question',
 ];
 
-export const TYPE_CHIPS: readonly { id: LogRowType; label: string }[] = TYPE_IDS.map((id) => ({
+export const KIND_OPTIONS: readonly { id: LogRowType; label: string }[] = KIND_IDS.map((id) => ({
   id,
-  label: id,
+  label: KIND_LABELS[id] ?? id,
 }));
 
 export interface LogFilterState {
-  outcomes: LogRowOutcome[];
-  types: LogRowType[];
+  status: StatusFilter;
+  kind: LogRowType | null;
 }
 
-export const EMPTY_FILTERS: LogFilterState = { outcomes: [], types: [] };
-
-export function toggled<T>(list: readonly T[], id: T): T[] {
-  return list.includes(id) ? list.filter((value) => value !== id) : [...list, id];
-}
+export const EMPTY_FILTERS: LogFilterState = { status: 'all', kind: null };
 
 export function applyFilters(rows: LogRow[], filters: LogFilterState): LogRow[] {
-  return filterLogRows(rows, { ...DEFAULT_LOG_FILTERS, ...filters });
+  return filterLogRows(rows, {
+    ...DEFAULT_LOG_FILTERS,
+    outcomes: filters.status === 'all' ? [] : [filters.status],
+    types: filters.kind ? [filters.kind] : [],
+  });
 }
 
 export function splitRows(rows: LogRow[]): { waiting: LogRow[]; feed: LogRow[] } {

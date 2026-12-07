@@ -5,7 +5,7 @@ import { useEntryScreen } from '../hooks/use-entry-screen';
 import { useProjectName } from '../hooks/use-project-name';
 import { useLogScreen } from '../hooks/use-runs-screen';
 import { EntryView } from '../runs/entry-view';
-import { LogChips } from '../runs/run-chips';
+import { LogFilters } from '../runs/run-filters';
 import { LogListRow } from '../runs/run-row';
 import { BackHeader } from '../shell/back-header';
 import { ideaPath, runPath, SCREEN_PATHS, WIDE_QUERY } from '../shell/screens';
@@ -62,11 +62,7 @@ export const LogPage = () => {
         onBack={() => void navigate({ to: SCREEN_PATHS.projects })}
         label={projectName ?? 'Log'}
       />
-      <LogChips
-        filters={screen.filters}
-        onToggleOutcome={screen.toggleOutcome}
-        onToggleType={screen.toggleType}
-      />
+      <LogFilters filters={screen.filters} onStatus={screen.setStatus} onKind={screen.setKind} />
       <div className={styles.rows}>
         {visible === 0 && screen.load === 'loading' ? <SkeletonRows /> : null}
         {visible === 0 && screen.load === 'unreachable' ? (
@@ -112,10 +108,10 @@ export const LogPage = () => {
     <SkeletonRows />
   ) : (
     <EmptyState
-      title={entryId ? "Couldn't find this entry" : 'Pick a run'}
-      line={entryId ? 'It is no longer in the log.' : 'Its details and output open here.'}
-      actionLabel={entryId && !wide ? 'Back to the log' : undefined}
-      onAction={entryId && !wide ? toList : undefined}
+      title="Couldn't find this entry"
+      line="It is no longer in the log."
+      actionLabel="Back to the log"
+      onAction={toList}
     />
   );
 

@@ -42,6 +42,7 @@ function Thread({ screen }: ChatViewProps) {
             message={message}
             delivery={id === screen.newestUserId ? (screen.delivery ?? undefined) : undefined}
             onRetry={screen.retryTurn}
+            onOpenIdea={screen.openIdea}
           />
         ),
       )}

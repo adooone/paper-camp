@@ -54,6 +54,7 @@ const screen = (
   draft: noop,
   stop: noop,
   transition: noop,
+  reload: async () => {},
   ...extra,
 });
 
@@ -171,6 +172,17 @@ describe('IdeaView', () => {
     expect(render(screen(idea(), { error: 'Run all stopped on a failed phase.' }))).toContain(
       'Run all stopped on a failed phase.',
     );
+  });
+
+  it('puts the panel beside a header and leaves status and actions to it on a wide screen', () => {
+    const html = renderToStaticMarkup(
+      <IdeaView screen={screen(idea())} onDiscuss={noop} aside={<aside>PANEL</aside>} />,
+    );
+    expect(html).toContain('IDEA-7 · feat');
+    expect(html.indexOf('Description')).toBeLessThan(html.indexOf('PANEL'));
+    expect(html).not.toContain('Status');
+    expect(html).not.toContain('Run next');
+    expect(html).not.toContain('Discuss in chat');
   });
 
   it('says so in the thread and body when they are empty', () => {

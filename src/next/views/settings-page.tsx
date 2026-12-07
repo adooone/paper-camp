@@ -1,7 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { HUB_DESK_PATH } from '@/app/services/desk-links';
-import { CLIENT_VERSION } from '@/app/services/version';
 import { type DefaultAgentKey, NOTIFICATION_SETTING_KINDS } from '@/types/index';
 import { type SettingsMachine, useSettingsScreen } from '../hooks/use-settings-screen';
 import { AgentSheet } from '../settings/agent-sheet';
@@ -13,7 +12,6 @@ import { DESK_SETUP_PATH } from '../shell/screens';
 import {
   AGENT_ROLE_LABELS,
   AGENT_ROLES,
-  DESK_PAGES,
   daemonDetail,
   describeAgent,
   NOTIFICATION_KIND_LABELS,
@@ -166,23 +164,13 @@ export const SettingsPage = () => {
       </div>
 
       <div className={styles.list}>
-        <ListLabel>Desk pages</ListLabel>
-        <Rows>
-          {DESK_PAGES.map((page) => (
-            <ListRow
-              key={page.path}
-              title={page.label}
-              detail={page.detail}
-              trailing={<Chevron glyph="↗" />}
-              onPress={() => openDesk(page.path)}
-            />
-          ))}
-        </Rows>
-      </div>
-
-      <div className={styles.list}>
         <ListLabel>About</ListLabel>
-        <ListRow title="Paper Camp desk" detail={`Version ${CLIENT_VERSION}`} />
+        <ListRow
+          title="Classic desk"
+          detail="The full desk, every page"
+          trailing={<Chevron glyph="↗" />}
+          onPress={() => openDesk('/')}
+        />
         <VersionStamp />
       </div>
 

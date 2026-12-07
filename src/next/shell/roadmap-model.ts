@@ -39,6 +39,10 @@ export const itemStateStamp = (item: ResolvedRoadmapItem): LabelledStamp => {
   return ITEM_STATE[item.state];
 };
 
+/** A row stamps only what is unusual: an item whose ideas all shipped but is not marked shipped yet. */
+export const itemExceptionStamp = (item: ResolvedRoadmapItem): LabelledStamp | null =>
+  item.state === 'in-progress' && item.readyToShip ? itemStateStamp(item) : null;
+
 export const ideaStatusStamp = (status: PlanStatus): LabelledStamp => IDEA_STATUS[status];
 
 export const rollupFigure = (rollup: RoadmapRollup): string =>
@@ -113,8 +117,15 @@ export const horizonSummary = (horizon: ResolvedRoadmapHorizon): string => {
 export const openUnfiled = (unfiled: RoadmapItemRef[]): RoadmapItemRef[] =>
   unfiled.filter((entity) => entity.status !== 'done' && entity.status !== 'dropped');
 
+export const plainInline = (markdown: string): string =>
+  markdown
+    .replace(/\[\[([^\]]+)\]\]/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/(\*\*|__|`)([\s\S]+?)\1/g, '$2')
+    .replace(/(^|[^\w*])[*_]([^*_\s][^*_]*?)[*_](?=[^\w*]|$)/g, '$1$2');
+
 export const goalLine = (goal: string): string => {
-  const trimmed = goal.trim();
+  const trimmed = plainInline(goal.trim()).replace(/\s+/g, ' ');
   const end = trimmed.search(/[.!?](\s|$)/);
   return end === -1 ? trimmed : trimmed.slice(0, end + 1);
 };

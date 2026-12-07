@@ -73,9 +73,11 @@ export const GitPage = () => {
               <div className={styles.list}>
                 <ListLabel
                   trailing={
-                    <Stamp meaning={hygieneStamp(repo.hygiene).meaning}>
-                      {hygieneStamp(repo.hygiene).label}
-                    </Stamp>
+                    hygieneStamp(repo.hygiene).meaning === 'done' ? undefined : (
+                      <Stamp meaning={hygieneStamp(repo.hygiene).meaning}>
+                        {hygieneStamp(repo.hygiene).label}
+                      </Stamp>
+                    )
                   }
                 >
                   Branch
@@ -84,7 +86,9 @@ export const GitPage = () => {
                   title={repo.branch || '(detached)'}
                   detail={describeSync(repo)}
                   trailing={
-                    <Stamp meaning={syncStamp(repo).meaning}>{syncStamp(repo).label}</Stamp>
+                    syncStamp(repo).meaning === 'done' ? undefined : (
+                      <Stamp meaning={syncStamp(repo).meaning}>{syncStamp(repo).label}</Stamp>
+                    )
                   }
                 />
                 <div className={styles.actions}>
@@ -177,8 +181,11 @@ export const GitPage = () => {
                       <ListRow
                         key={stash.index}
                         title={stash.message}
-                        eyebrow={`stash@{${stash.index}}`}
-                        trailing={stash.own ? <Stamp meaning="parked">daemon</Stamp> : undefined}
+                        eyebrow={
+                          stash.own
+                            ? `stash@{${stash.index}} · the daemon's`
+                            : `stash@{${stash.index}}`
+                        }
                       />
                     ))}
                   </Rows>

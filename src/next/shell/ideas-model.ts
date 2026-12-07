@@ -72,9 +72,6 @@ export const statusOf = (entry: { status?: EntityStatus }): PlanStatus =>
 export const progressOf = (entry: WorklistEntry): string | null =>
   entry.phasesTotal === 0 ? null : `${entry.phasesDone} / ${entry.phasesTotal} phases`;
 
-export const listEyebrow = (entry: WorklistEntry): string =>
-  [entry.id, progressOf(entry)].filter(Boolean).join(' · ');
-
 export const ideaGroups = (entries: readonly WorklistEntry[], tab: WorkTab): IdeaGroup[] =>
   STATUS_ORDER.filter((status) => TAB_STATUSES[tab].includes(status)).flatMap((status) => {
     const inGroup = entries.filter((entry) => statusOf(entry) === status);
@@ -91,6 +88,13 @@ export const tabCounts = (entries: readonly WorklistEntry[]): Record<WorkTab, nu
   }
   return counts;
 };
+
+/** The tab worth opening on: the first with something in it. */
+export const firstFilledTab = (counts: Record<WorkTab, number> | null): WorkTab =>
+  WORK_TABS.find((tab) => (counts?.[tab] ?? 0) > 0) ?? 'todo';
+
+export const rowFacts = (entry: WorklistEntry, updated: string): string =>
+  [progressOf(entry), updated].filter(Boolean).join(' · ');
 
 const rankOf = (entry: WorklistEntry): number => entry.order ?? Number.POSITIVE_INFINITY;
 

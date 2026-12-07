@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LogRow, NightReportGroup, WorklistEntry } from '@/types/index';
-import { findingsLine, overviewWork, RECENT_RUNS } from './overview-model';
+import { findingsLine, overviewWork } from './overview-model';
 
 const row = (id: string, kind: string, outcome: string): LogRow =>
   ({ id, outcome, source: { kind } }) as unknown as LogRow;
@@ -9,7 +9,7 @@ const entry = (id: string, status: string): WorklistEntry =>
   ({ id, status }) as unknown as WorklistEntry;
 
 describe('overviewWork', () => {
-  it('separates what runs, what waits and what ended', () => {
+  it('separates what runs from what waits', () => {
     const work = overviewWork(
       [
         row('q', 'question', 'open'),
@@ -21,14 +21,8 @@ describe('overviewWork', () => {
     );
     expect(work.questions.map(({ id }) => id)).toEqual(['q']);
     expect(work.running.map(({ id }) => id)).toEqual(['r']);
-    expect(work.recent.map(({ id }) => id)).toEqual(['d', 'f']);
     expect(work.inReview.map(({ id }) => id)).toEqual(['IDEA-1']);
     expect(work.inProgress.map(({ id }) => id)).toEqual(['IDEA-2']);
-  });
-
-  it('keeps only the newest runs', () => {
-    const rows = Array.from({ length: RECENT_RUNS + 3 }, (_, at) => row(`${at}`, 'task', 'done'));
-    expect(overviewWork(rows, []).recent).toHaveLength(RECENT_RUNS);
   });
 });
 

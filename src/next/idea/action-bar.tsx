@@ -1,4 +1,5 @@
 import type { AgentTaskState } from '@/types/index';
+import type { IdeaScreenState } from '../hooks/use-idea-screen';
 import { runLabel } from '../shell/idea-model';
 import { Button } from '../ui/button';
 import styles from './idea.module.css';
@@ -16,7 +17,7 @@ interface ActionBarProps {
   onStop: () => void;
 }
 
-export function ActionBar({
+function ActionBar({
   phaseCount,
   phasesDone,
   placeholder,
@@ -58,5 +59,24 @@ export function ActionBar({
       />
       <Button label="Run all" variant="secondary" onPress={onRunAll} disabled={busy !== null} />
     </div>
+  );
+}
+
+export function ScreenActionBar({ screen }: { screen: IdeaScreenState }) {
+  const { idea } = screen;
+  if (!idea) return null;
+  return (
+    <ActionBar
+      phaseCount={idea.phases.length}
+      phasesDone={idea.phases.every((phase) => phase.done)}
+      placeholder={screen.placeholder}
+      running={screen.tasks.running}
+      walk={screen.walk}
+      busy={screen.busy}
+      onDraft={screen.draft}
+      onRunNext={screen.runNext}
+      onRunAll={screen.runAll}
+      onStop={screen.stop}
+    />
   );
 }

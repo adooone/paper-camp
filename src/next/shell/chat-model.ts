@@ -109,3 +109,20 @@ export const newOutboxEntry = (text: string, now: Date): OutboxEntry => ({
   date: now.toISOString().slice(0, 16),
   status: 'sending',
 });
+
+export type TextPart = { text: string } | { ideaId: string };
+
+const IDEA_REF = /\[\[(IDEA-\d+)\]\]|\b(IDEA-\d+)\b/g;
+
+export function linkedParts(text: string): TextPart[] {
+  const parts: TextPart[] = [];
+  let from = 0;
+  for (const match of text.matchAll(IDEA_REF)) {
+    const at = match.index ?? 0;
+    if (at > from) parts.push({ text: text.slice(from, at) });
+    parts.push({ ideaId: match[1] ?? match[2] ?? match[0] });
+    from = at + match[0].length;
+  }
+  if (from < text.length) parts.push({ text: text.slice(from) });
+  return parts;
+}

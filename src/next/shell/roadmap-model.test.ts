@@ -4,6 +4,7 @@ import {
   goalLine,
   horizonSummary,
   itemDetail,
+  itemExceptionStamp,
   itemStateStamp,
   matchesSearch,
   openUnfiled,
@@ -86,5 +87,20 @@ describe('unfiled and search', () => {
   it('cuts the goal at its first sentence', () => {
     expect(goalLine('Ship it. Then rest.')).toBe('Ship it.');
     expect(goalLine('No full stop here')).toBe('No full stop here');
+    expect(goalLine('**Ship** the _desk_ via [[IDEA-3]] and [docs](/docs). Later.')).toBe(
+      'Ship the desk via IDEA-3 and docs.',
+    );
+    expect(goalLine('**A desk that\nships.** Then more.')).toBe('A desk that ships.');
+  });
+});
+
+describe('itemExceptionStamp', () => {
+  it('stamps only an item ready to ship', () => {
+    expect(itemExceptionStamp(item())).toBeNull();
+    expect(itemExceptionStamp(item({ state: 'not-started' }))).toBeNull();
+    expect(itemExceptionStamp(item({ readyToShip: true }))).toEqual({
+      label: 'ready to ship',
+      meaning: 'running',
+    });
   });
 });

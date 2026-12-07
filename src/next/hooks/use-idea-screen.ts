@@ -38,6 +38,7 @@ export interface IdeaScreenState {
   draft: () => void;
   stop: () => void;
   transition: (target: PlanStatus) => void;
+  reload: () => Promise<void>;
 }
 
 const failure = (cause: unknown): string =>
@@ -184,5 +185,6 @@ export function useIdeaScreen(ideaId: string): IdeaScreenState {
     draft,
     stop,
     transition,
+    reload,
   };
 }

@@ -6,6 +6,8 @@ import { HUB_DESK_PATH } from '@/app/services/desk-links';
 import { type NavGroup, navGroups, wideTitle } from '../shell/nav-groups';
 import { openDesk } from '../shell/open-desk';
 import {
+  type Crumb,
+  crumbsOf,
   SCREEN_PATHS,
   SCREEN_TITLES,
   type Screen,
@@ -14,17 +16,20 @@ import {
   tabOf,
   WIDE_QUERY,
 } from '../shell/screens';
-import { useProjectName } from './use-project-name';
+import { useProjectNameState } from './use-project-name';
 import { useProjectState } from './use-project-state';
 import { type ProjectSwitcherState, useProjectSwitcher } from './use-project-switcher';
 import { useLogSnapshot } from './use-runs-snapshot';
 
 export interface ShellState {
   title: string;
+  crumbs: Crumb[];
+  openPath: (path: string) => void;
   screen: Screen;
   navGroups: NavGroup[];
   stamp: string | undefined;
   projectName: string | null;
+  projectLoading: boolean;
   tab: TabId;
   wide: boolean;
   switcherOpen: boolean;
@@ -41,7 +46,7 @@ export function useShell(): ShellState {
   const navigate = useNavigate();
   const wide = useMediaQuery(WIDE_QUERY);
   const [switcherOpen, setSwitcherOpen] = useState(false);
-  const projectName = useProjectName();
+  const project = useProjectNameState();
   const switcher = useProjectSwitcher();
   const { unreadCount } = useLogSnapshot();
   const { worklist } = useWorklist();
@@ -49,10 +54,13 @@ export function useShell(): ShellState {
   const screen: Screen = screenOf(pathname);
   return {
     title: wide ? wideTitle(screen) : SCREEN_TITLES[screen],
+    crumbs: wide ? crumbsOf(pathname, wideTitle(screen)) : [],
+    openPath: (path) => void navigate({ to: path }),
     screen,
     navGroups: navGroups({ review, unread: unreadCount }),
     stamp: screen === 'log' && unreadCount > 0 ? `${unreadCount} unread` : undefined,
-    projectName,
+    projectName: project.name,
+    projectLoading: project.loading,
     tab: tabOf(screen),
     wide,
     switcherOpen,

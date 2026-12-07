@@ -7,6 +7,7 @@ import type { ChatScreenState } from '../hooks/use-chat-screen';
 import {
   bubbleStamp,
   chatItems,
+  linkedParts,
   messageTime,
   newestUserMessageId,
   newOutboxEntry,
@@ -199,5 +200,18 @@ describe('ChatView', () => {
   it('keeps the composer docking rule at the same breakpoint as the shell', () => {
     const css = readFileSync(new URL('../chat/chat.module.css', import.meta.url), 'utf8');
     expect(css).toContain('@media (min-width: 1024px)');
+  });
+});
+
+describe('linkedParts', () => {
+  it('turns wikilinks and bare ids into idea parts', () => {
+    expect(linkedParts('See [[IDEA-340]] and IDEA-7.')).toEqual([
+      { text: 'See ' },
+      { ideaId: 'IDEA-340' },
+      { text: ' and ' },
+      { ideaId: 'IDEA-7' },
+      { text: '.' },
+    ]);
+    expect(linkedParts('plain')).toEqual([{ text: 'plain' }]);
   });
 });

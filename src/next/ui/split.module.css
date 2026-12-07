@@ -1,30 +1,10 @@
-.split {
-  display: flex;
-  flex-direction: column;
-}
-
 .list,
 .detail {
   min-width: 0;
 }
 
 @media (min-width: 1024px) {
-  .split {
-    display: grid;
-    grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr);
-    align-items: start;
-  }
-
   .list {
-    position: sticky;
-    top: 0;
-    max-height: 100dvh;
-    overflow-y: auto;
-  }
-}
-
-@media (min-width: 1271px) {
-  .split {
-    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+    max-width: 1080px;
   }
 }

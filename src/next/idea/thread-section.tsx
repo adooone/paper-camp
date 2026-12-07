@@ -7,7 +7,7 @@ import styles from './idea.module.css';
 
 interface ThreadSectionProps {
   messages: ThreadMessage[];
-  onDiscuss: () => void;
+  onDiscuss?: () => void;
 }
 
 export function ThreadSection({ messages, onDiscuss }: ThreadSectionProps) {
@@ -19,24 +19,28 @@ export function ThreadSection({ messages, onDiscuss }: ThreadSectionProps) {
           Nothing in the thread yet.
         </Hand>
       ) : (
-        messages.map((message) => (
-          <div key={`${message.date ?? 'undated'}:${message.text}`} className={styles.threadRow}>
-            <Hand size="xs" color="inkFaint">
-              {threadStampLine(message)}
-            </Hand>
-            <Hand size="sm" className={styles.prose}>
-              {message.text}
-            </Hand>
-          </div>
-        ))
+        <div className={styles.threadRows}>
+          {messages.map((message) => (
+            <div key={`${message.date ?? 'undated'}:${message.text}`} className={styles.threadRow}>
+              <Hand size="xs" color="inkFaint">
+                {threadStampLine(message)}
+              </Hand>
+              <Hand size="sm" className={styles.prose}>
+                {message.text}
+              </Hand>
+            </div>
+          ))}
+        </div>
       )}
-      <Button
-        label="Discuss in chat"
-        variant="secondary"
-        size="sm"
-        onPress={onDiscuss}
-        className={styles.discuss}
-      />
+      {onDiscuss ? (
+        <Button
+          label="Discuss in chat"
+          variant="secondary"
+          size="sm"
+          onPress={onDiscuss}
+          className={styles.discuss}
+        />
+      ) : null}
     </div>
   );
 }

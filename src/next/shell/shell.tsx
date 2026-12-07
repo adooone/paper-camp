@@ -9,6 +9,7 @@ import { ProjectSwitcher } from './project-switcher';
 import type { TabId } from './screens';
 import styles from './shell.module.css';
 import { Sidebar } from './sidebar';
+import { StatusBar } from './status-bar';
 import { TitleRow } from './title-row';
 
 const isTab = (id: string): id is TabId => NAV_TABS.some((tab) => tab.id === id);
@@ -17,18 +18,22 @@ export function Shell() {
   const shell = useShell();
   const dock = useStackDock();
   return (
-    <Paper className={styles.root}>
+    <Paper className={dock.collapsed ? `${styles.root} ${styles.railed}` : styles.root}>
       {shell.wide ? (
         <Sidebar
           groups={shell.navGroups}
           current={shell.screen}
           projectName={shell.projectName}
+          projectLoading={shell.projectLoading}
           onOpenSwitcher={shell.openSwitcher}
         />
       ) : null}
       <div className={styles.frame}>
+        {shell.wide ? <StatusBar onOpen={shell.openPath} /> : null}
         <TitleRow
           title={shell.title}
+          crumbs={shell.crumbs}
+          onOpenCrumb={shell.openPath}
           projectName={shell.wide ? undefined : (shell.projectName ?? undefined)}
           onOpenSwitcher={shell.openSwitcher}
           stamp={shell.stamp}

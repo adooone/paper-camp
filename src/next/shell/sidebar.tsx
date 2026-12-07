@@ -10,10 +10,18 @@ interface SidebarProps {
   groups: NavGroup[];
   current: Screen;
   projectName: string | null;
+  projectLoading?: boolean;
   onOpenSwitcher: () => void;
 }
 
-export function Sidebar({ groups, current, projectName, onOpenSwitcher }: SidebarProps) {
+export function Sidebar({
+  groups,
+  current,
+  projectName,
+  projectLoading = false,
+  onOpenSwitcher,
+}: SidebarProps) {
+  const label = projectName ?? (projectLoading ? 'Project' : 'Choose a project');
   return (
     <aside className={styles.sidebar}>
       <button
@@ -22,8 +30,8 @@ export function Sidebar({ groups, current, projectName, onOpenSwitcher }: Sideba
         onClick={onOpenSwitcher}
         className={styles.project}
       >
-        <Hand size="base" bold numberOfLines={1}>
-          {projectName ?? 'Choose a project'}
+        <Hand size="base" bold numberOfLines={1} color={projectName ? undefined : 'inkFaint'}>
+          {label}
         </Hand>
         <span className={styles.caret} aria-hidden="true" />
       </button>

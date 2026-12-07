@@ -220,3 +220,18 @@
     border-radius: var(--next-radius-xl);
   }
 }
+
+.inlineLink {
+  display: inline;
+  padding: 0;
+  color: var(--next-accent-blue-dark);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.inlineLink:focus-visible {
+  outline: 2px solid var(--next-sketch-ink);
+  outline-offset: 1px;
+}

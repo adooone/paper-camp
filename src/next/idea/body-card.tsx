@@ -7,16 +7,14 @@ import styles from './idea.module.css';
 
 export function FullBody({ body }: { body: string }) {
   const text = body.trim();
-  return (
-    <KraftCard>
-      {text ? (
-        <DocMarkdown>{text}</DocMarkdown>
-      ) : (
-        <Hand size="base" color="inkSoft">
-          No body.
-        </Hand>
-      )}
-    </KraftCard>
+  return text ? (
+    <div className={styles.fullBody}>
+      <DocMarkdown>{text}</DocMarkdown>
+    </div>
+  ) : (
+    <Hand size="base" color="inkSoft">
+      No body.
+    </Hand>
   );
 }
 

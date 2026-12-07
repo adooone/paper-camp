@@ -237,3 +237,13 @@ export const deskChangeLines = (diff: DeskDiff): DeskChangeLine[] => [
       ]
     : []),
 ];
+
+const TONE_RANK: Record<ServiceTone, number> = { muted: 0, pass: 1, running: 2, fail: 3 };
+
+export const ciRailTone = (view: CiView): ServiceTone =>
+  view.kind === 'ready'
+    ? view.lines.reduce<ServiceTone>(
+        (worst, line) => (TONE_RANK[line.tone] > TONE_RANK[worst] ? line.tone : worst),
+        'muted',
+      )
+    : 'muted';

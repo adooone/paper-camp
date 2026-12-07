@@ -2,9 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import type { LogRow, WorklistEntry } from '@/types/index';
 import { useOverviewScreen } from '../hooks/use-overview-screen';
 import { LogListRow } from '../runs/run-row';
-import { commitEyebrow } from '../shell/git-model';
 import { progressOf, STATUS_LABEL, STATUS_MEANING, statusOf } from '../shell/ideas-model';
-import { relativeDay, repoProgress } from '../shell/repo-status';
 import { entityPath, runPath, SCREEN_PATHS } from '../shell/screens';
 import { Button } from '../ui/button';
 import { Hand } from '../ui/hand';
@@ -96,69 +94,14 @@ export const OverviewPage = () => {
         )}
       </section>
 
-      <div className={styles.columns}>
-        <div className={styles.column}>
-          {screen.inProgress.length > 0 ? (
-            <section className={styles.block} aria-label="In progress">
-              <ListLabel>In progress</ListLabel>
-              <Rows>
-                <IdeaRows entries={screen.inProgress} onOpen={openIdea} />
-              </Rows>
-            </section>
-          ) : null}
-          <section className={styles.block} aria-label="Recent runs">
-            <ListLabel
-              trailing={
-                <Button
-                  label="All runs"
-                  variant="ghost"
-                  size="xs"
-                  onPress={openScreen(SCREEN_PATHS.log)}
-                />
-              }
-            >
-              Recent runs
-            </ListLabel>
-            {screen.recent.length === 0 ? (
-              <Hand size="sm" color="inkSoft" className={styles.quiet}>
-                No runs yet.
-              </Hand>
-            ) : (
-              <Rows>{runRows(screen.recent)}</Rows>
-            )}
-          </section>
-        </div>
-        <section className={styles.block} aria-label="Repository">
-          <ListLabel
-            trailing={
-              <Button
-                label="Open git"
-                variant="ghost"
-                size="xs"
-                onPress={openScreen(SCREEN_PATHS.git)}
-              />
-            }
-          >
-            {screen.git ? repoProgress(screen.git) : 'Repository'}
-          </ListLabel>
-          {screen.commits.length === 0 ? (
-            <Hand size="sm" color="inkSoft" className={styles.quiet}>
-              No commits read yet.
-            </Hand>
-          ) : (
-            <Rows>
-              {screen.commits.map((commit) => (
-                <ListRow
-                  key={commit.hash}
-                  eyebrow={commitEyebrow([commit.prefix, commit.ideaId, relativeDay(commit.date)])}
-                  title={commit.subject}
-                  trailing={commit.pushed ? undefined : <Stamp meaning="parked">local</Stamp>}
-                />
-              ))}
-            </Rows>
-          )}
+      {screen.inProgress.length > 0 ? (
+        <section className={styles.block} aria-label="In progress">
+          <ListLabel>In progress</ListLabel>
+          <Rows>
+            <IdeaRows entries={screen.inProgress} onOpen={openIdea} />
+          </Rows>
         </section>
-      </div>
+      ) : null}
     </div>
   );
 };

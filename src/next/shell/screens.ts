@@ -105,6 +105,40 @@ export function screenOf(pathname: string): Screen {
   return match ?? 'projects';
 }
 
+export interface Crumb {
+  label: string;
+  path: string;
+}
+
+const CRUMB_WORDS: Record<string, string | null> = {
+  tickets: null,
+  services: null,
+  desk: 'Desk setup',
+  releases: 'Releases',
+};
+
+const safeDecode = (segment: string): string => {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+};
+
+export function crumbsOf(pathname: string, rootLabel: string): Crumb[] {
+  const segments = pathname.split('/').filter((segment) => segment !== '');
+  if (segments.length < 2) return [];
+  const crumbs: Crumb[] = [{ label: rootLabel, path: `/${segments[0]}` }];
+  let path = `/${segments[0]}`;
+  for (const segment of segments.slice(1)) {
+    path = `${path}/${segment}`;
+    const word = CRUMB_WORDS[segment];
+    if (word === null) continue;
+    crumbs.push({ label: word ?? safeDecode(segment), path });
+  }
+  return crumbs;
+}
+
 export function tabOf(screen: Screen): TabId {
   return SCREEN_TAB[screen];
 }

@@ -9,6 +9,8 @@ import {
   queueTotals,
   readinessStamp,
   readyIds,
+  settledLine,
+  splitRunnable,
   totalsLine,
   unplannedIds,
 } from './queue-model';
@@ -81,5 +83,17 @@ describe('queue model', () => {
         { id: 'B', title: 'b', hasPhases: true },
       ]),
     ).toEqual(['A']);
+  });
+});
+
+describe('splitRunnable', () => {
+  it('keeps ideas with phases left in the order and names the rest', () => {
+    const { runnable, settled } = splitRunnable([
+      item('IDEA-1'),
+      item('IDEA-2', { phaseCount: 0 }),
+      item('IDEA-3', { phaseCount: 0 }),
+    ]);
+    expect(runnable.map(({ id }) => id)).toEqual(['IDEA-1']);
+    expect(settledLine(settled)).toBe('Nothing left for an agent in IDEA-2, IDEA-3.');
   });
 });

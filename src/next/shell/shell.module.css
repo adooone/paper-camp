@@ -33,7 +33,7 @@
   }
 }
 
-@media (min-width: 1199px) {
+@media (min-width: 1024px) {
   .frame {
     padding-right: calc(var(--next-stack-width) + 8px);
   }
@@ -44,4 +44,8 @@
     --next-stack-width: 360px;
     --next-stack-pad: 24px;
   }
+}
+
+.root.railed {
+  --next-stack-width: 44px;
 }

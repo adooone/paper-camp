@@ -1,62 +1,55 @@
-.chips {
+.filters {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.chips::-webkit-scrollbar {
-  display: none;
-}
-
-.chip {
-  flex: none;
-  padding: 6px 12px;
-  border: 1.5px solid var(--next-stroke);
+.statusSwitch {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--next-stroke);
   border-radius: var(--next-radius-full);
-  background-color: var(--next-base);
+  background-color: var(--next-input);
+}
+
+.status {
+  flex: 1 1 auto;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--next-radius-full);
   cursor: pointer;
   transition: opacity 150ms ease-out;
 }
 
-.chip:active {
-  opacity: 0.85;
+.status:active {
+  opacity: 0.7;
 }
 
-.chip:focus-visible {
+.status:focus-visible,
+.kind:focus-visible {
   outline: 2px solid var(--next-sketch-ink);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
-.chipActive {
-  border-color: var(--tone-border);
-  background-color: var(--tone-fill);
+.statusActive {
+  background-color: var(--next-stroke-soft);
 }
 
-.running {
-  --tone-border: var(--next-accent-blue);
-  --tone-fill: var(--next-wash-blue);
-}
-
-.done {
-  --tone-border: var(--next-accent-green);
-  --tone-fill: var(--next-wash-green);
-}
-
-.failed {
-  --tone-border: var(--next-accent-rose);
-  --tone-fill: var(--next-wash-rose);
-}
-
-.parked {
-  --tone-border: var(--next-accent-amber);
-  --tone-fill: var(--next-wash-amber);
-}
-
-.idle {
-  --tone-border: var(--next-accent-slate);
-  --tone-fill: var(--next-wash-slate);
+.kind {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--next-stroke);
+  border-radius: var(--next-radius-full);
+  background-color: var(--next-input);
+  color: var(--next-ink);
+  font-family: var(--next-font-body);
+  font-size: var(--next-text-sm);
 }
 
 .entry {
@@ -124,16 +117,12 @@
 }
 
 @media (min-width: 1024px) {
-  .chips {
-    flex-wrap: wrap;
-    gap: 4px;
+  .filters {
     padding: 8px 8px 4px 16px;
   }
 
-  .chip {
-    --next-text-sm: var(--next-text-xs);
-
-    padding: 2px 10px;
+  .statusSwitch {
+    flex: 0 1 380px;
   }
 
   .entry {

@@ -153,10 +153,10 @@ export const RoadmapPage = () => {
     <SkeletonRows />
   ) : (
     <EmptyState
-      title={itemName ? "Couldn't find that item" : 'Pick an item'}
-      line={itemName ? 'It is no longer on the roadmap.' : 'Its ideas and thoughts open here.'}
-      actionLabel={itemName ? 'Back to the roadmap' : undefined}
-      onAction={itemName ? toList : undefined}
+      title="Couldn't find that item"
+      line="It is no longer on the roadmap."
+      actionLabel="Back to the roadmap"
+      onAction={toList}
     />
   );
 

@@ -3,22 +3,21 @@ import { describe, expect, it } from 'vitest';
 import type { AgentTaskState, LogRow, TaskLogEntry } from '@/types/index';
 import type { EntryScreenState } from '../hooks/use-entry-screen';
 import { EntryView } from '../runs/entry-view';
-import { LogChips } from '../runs/run-chips';
+import { LogFilters } from '../runs/run-filters';
 import {
   applyFilters,
   discussTarget,
   EMPTY_FILTERS,
   earnsStamp,
   entryMetrics,
+  KIND_OPTIONS,
   liveTaskFor,
-  OUTCOME_CHIPS,
   outcomeLabel,
   outcomeMeaning,
   parkedFor,
   rowTitle,
+  STATUS_FILTERS,
   splitRows,
-  TYPE_CHIPS,
-  toggled,
 } from './run-model';
 
 const noop = () => {};
@@ -105,40 +104,36 @@ const screen = (extra: Partial<EntryScreenState> = {}): EntryScreenState => ({
 });
 
 describe('filters', () => {
-  it('offers the phone outcome chips in order, with open as parked', () => {
-    expect(OUTCOME_CHIPS.map((chip) => [chip.label, chip.meaning])).toEqual([
-      ['done', 'done'],
-      ['failed', 'failed'],
-      ['running', 'running'],
-      ['open', 'parked'],
+  it('offers one status at a time, waiting first after all', () => {
+    expect(STATUS_FILTERS.map((option) => option.label)).toEqual([
+      'All',
+      'Waiting',
+      'Running',
+      'Failed',
+      'Done',
     ]);
   });
 
-  it('lists only types the desk log can carry', () => {
-    expect(TYPE_CHIPS.map((chip) => chip.label)).toEqual([
+  it('lists only kinds the desk log can carry, in words', () => {
+    expect(KIND_OPTIONS.map((option) => option.label)).toEqual([
       'phase',
       'feedback',
-      'run-all',
+      'run all',
       'audit',
-      'pr-review',
+      'PR review',
       'sync',
       'reply',
       'question',
     ]);
   });
 
-  it('toggles a value in and out of a list', () => {
-    expect(toggled(['done'], 'error')).toEqual(['done', 'error']);
-    expect(toggled(['done', 'error'], 'done')).toEqual(['error']);
-  });
-
-  it('keeps only matching outcomes and types', () => {
+  it('keeps only the matching status and kind', () => {
     const rows = [taskRow(), questionRow(), runningRow()];
     expect(applyFilters(rows, EMPTY_FILTERS)).toHaveLength(3);
-    expect(applyFilters(rows, { outcomes: ['open'], types: [] }).map((row) => row.id)).toEqual([
+    expect(applyFilters(rows, { status: 'open', kind: null }).map((row) => row.id)).toEqual([
       'question:IDEA-7-1',
     ]);
-    expect(applyFilters(rows, { outcomes: [], types: ['phase'] })).toHaveLength(2);
+    expect(applyFilters(rows, { status: 'all', kind: 'phase' })).toHaveLength(2);
   });
 
   it('splits open rows into a waiting group', () => {
@@ -206,17 +201,14 @@ describe('rows', () => {
   });
 });
 
-describe('LogChips', () => {
-  it('marks the active chips pressed', () => {
+describe('LogFilters', () => {
+  it('presses the chosen status and selects the chosen kind', () => {
     const html = renderToStaticMarkup(
-      <LogChips
-        filters={{ outcomes: ['error'], types: ['sync'] }}
-        onToggleOutcome={noop}
-        onToggleType={noop}
-      />,
+      <LogFilters filters={{ status: 'error', kind: 'sync' }} onStatus={noop} onKind={noop} />,
     );
-    expect(html.match(/aria-pressed="true"/g)).toHaveLength(2);
-    expect(html.match(/<button/g)).toHaveLength(OUTCOME_CHIPS.length + TYPE_CHIPS.length);
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(html.match(/<button/g)).toHaveLength(STATUS_FILTERS.length);
+    expect(html).toContain('<option value="sync" selected="">sync</option>');
   });
 });
 

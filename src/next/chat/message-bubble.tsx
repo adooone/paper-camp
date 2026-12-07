@@ -3,15 +3,23 @@ import { bubbleStamp, DELIVERY_LABEL, type DeliveryStatus, messageTime } from '.
 import { Hand } from '../ui/hand';
 import { Stamp } from '../ui/stamp';
 import styles from './chat.module.css';
+import { LinkedText } from './linked-text';
 
 interface MessageBubbleProps {
   message: ThreadMessage;
   delivery?: DeliveryStatus;
   detail?: string;
   onRetry?: () => void;
+  onOpenIdea?: (ideaId: string) => void;
 }
 
-export function MessageBubble({ message, delivery, detail, onRetry }: MessageBubbleProps) {
+export function MessageBubble({
+  message,
+  delivery,
+  detail,
+  onRetry,
+  onOpenIdea,
+}: MessageBubbleProps) {
   const fromYou = message.from !== 'agent';
   const stamp = bubbleStamp(message);
   const failed = delivery === 'failed';
@@ -30,7 +38,7 @@ export function MessageBubble({ message, delivery, detail, onRetry }: MessageBub
           </Hand>
         </div>
         <Hand size="base" className={styles.prose}>
-          {message.text}
+          <LinkedText text={message.text} onOpenIdea={onOpenIdea} />
         </Hand>
       </div>
       {fromYou && note ? (

@@ -1,5 +1,5 @@
 import type { ResolvedRoadmapItem } from '@/types/index';
-import { itemDetail, itemStateStamp } from '../shell/roadmap-model';
+import { itemDetail, itemExceptionStamp, plainInline } from '../shell/roadmap-model';
 import { Hand } from '../ui/hand';
 import { ListRow } from '../ui/list';
 import { Stamp } from '../ui/stamp';
@@ -11,7 +11,7 @@ interface ItemRowProps {
 }
 
 export function ItemRow({ item, selected, onOpen }: ItemRowProps) {
-  const stamp = itemStateStamp(item);
+  const stamp = itemExceptionStamp(item);
   return (
     <ListRow
       title={item.name}
@@ -19,7 +19,7 @@ export function ItemRow({ item, selected, onOpen }: ItemRowProps) {
         <>
           {item.description ? (
             <Hand size="sm" color="inkSoft" numberOfLines={2}>
-              {item.description}
+              {plainInline(item.description)}
             </Hand>
           ) : null}
           <Hand size="xs" color="inkFaint">
@@ -27,7 +27,7 @@ export function ItemRow({ item, selected, onOpen }: ItemRowProps) {
           </Hand>
         </>
       }
-      trailing={<Stamp meaning={stamp.meaning}>{stamp.label}</Stamp>}
+      trailing={stamp ? <Stamp meaning={stamp.meaning}>{stamp.label}</Stamp> : undefined}
       muted={item.state === 'shipped'}
       selected={selected}
       accessibilityLabel={`Open ${item.name}`}

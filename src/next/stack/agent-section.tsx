@@ -15,7 +15,7 @@ import { dismissQueueSummary, stopQueue, stopTask } from '../shell/stack-actions
 import { noticeTarget, queueCardView, taskCardView, taskTarget } from '../shell/stack-model';
 import { Button } from '../ui/button';
 import { CapacityCard } from './capacity-card';
-import { ChalkCard, ChalkLabel } from './chalk';
+import { ChalkLabel } from './chalk';
 import { SignedOutCard } from './signed-out-card';
 import styles from './stack.module.css';
 import { NoticeCard, QueueCard, TaskCard } from './task-card';
@@ -135,11 +135,7 @@ export function AgentSection() {
             openForeign={agent.openForeign}
           />
         ))}
-        {idle ? (
-          <ChalkCard>
-            <span className={styles.muted}>No agent running.</span>
-          </ChalkCard>
-        ) : null}
+        {idle ? <span className={styles.idleLine}>No agent running.</span> : null}
         {agent.notices.map(({ entry, project }) => (
           <ScopedNoticeCard
             key={entry.id}

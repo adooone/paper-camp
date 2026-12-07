@@ -1,0 +1,109 @@
+.panel {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--next-stroke-strong);
+  border-radius: var(--next-radius-lg);
+  background-color: color-mix(in srgb, var(--next-kraft) 14%, var(--next-surface));
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--next-stroke-soft);
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 6px;
+  border-radius: var(--next-radius-md);
+  color: var(--next-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.item:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--next-sketch-ink);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .item:not(:disabled):hover {
+    background-color: color-mix(in srgb, var(--next-kraft) 30%, transparent);
+  }
+}
+
+.danger {
+  color: var(--next-danger);
+}
+
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.itemText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--next-stroke-soft);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fieldLabel {
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.input {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--next-stroke-strong);
+  border-radius: var(--next-radius-md);
+  background-color: var(--next-input);
+  color: var(--next-ink);
+  font-family: var(--next-font-body);
+  font-size: var(--next-text-sm);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--next-sketch-ink);
+  outline-offset: 1px;
+}

@@ -5,9 +5,9 @@ import { STATUS_LABEL, statusOf } from '../shell/ideas-model';
 import { Hand } from '../ui/hand';
 import { ListLabel } from '../ui/list';
 import { Stamp } from '../ui/stamp';
-import { ActionBar } from './action-bar';
+import { ScreenActionBar } from './action-bar';
 import { BodyCard, FullBody } from './body-card';
-import { HeadCard } from './head-card';
+import { HeadCard, IdeaHeader } from './head-card';
 import styles from './idea.module.css';
 import { PhaseList } from './phase-list';
 import { StatusSection } from './status-section';
@@ -19,30 +19,57 @@ interface IdeaViewProps {
   onDiscuss: () => void;
   onOpenBoard?: (boardId: string) => void;
   tickets?: ReactNode;
-  wide?: boolean;
+  /** Present on a wide screen: the quick-actions panel beside the reading column. */
+  aside?: ReactNode;
 }
 
-export function IdeaView({ screen, onBack, onDiscuss, onOpenBoard, tickets, wide }: IdeaViewProps) {
+export function IdeaView({
+  screen,
+  onBack,
+  onDiscuss,
+  onOpenBoard,
+  tickets,
+  aside,
+}: IdeaViewProps) {
   const { idea } = screen;
   if (!idea) return null;
   const status = statusOf(idea);
-  const actions =
-    tickets && !screen.locked ? null : (
-      <ActionBar
-        phaseCount={idea.phases.length}
-        phasesDone={idea.phases.every((phase) => phase.done)}
-        placeholder={screen.placeholder}
-        running={screen.tasks.running}
-        walk={screen.walk}
-        busy={screen.busy}
-        onDraft={screen.draft}
-        onRunNext={screen.runNext}
-        onRunAll={screen.runAll}
-        onStop={screen.stop}
+  const error = screen.error ? (
+    <Hand size="sm" color="danger">
+      {screen.error}
+    </Hand>
+  ) : null;
+  const phases =
+    screen.placeholder || tickets ? null : (
+      <PhaseList
+        idea={idea}
+        activeIndex={screen.activeIndex}
+        tail={screen.tail}
+        liveKind={screen.liveKind}
       />
     );
+
+  if (aside) {
+    return (
+      <article className={styles.page}>
+        <div className={styles.main}>
+          <IdeaHeader idea={idea} activeIndex={screen.activeIndex} onOpenBoard={onOpenBoard} />
+          {error}
+          {tickets}
+          {phases}
+          <div className={styles.section}>
+            <ListLabel>Description</ListLabel>
+            <FullBody body={idea.body} />
+          </div>
+          <ThreadSection messages={idea.thread ?? []} />
+        </div>
+        {aside}
+      </article>
+    );
+  }
+
   return (
-    <article className={wide ? `${styles.column} ${styles.columnWide}` : styles.column}>
+    <article className={styles.column}>
       {onBack ? (
         <div className={styles.header}>
           <button type="button" onClick={onBack} className={styles.back}>
@@ -59,24 +86,12 @@ export function IdeaView({ screen, onBack, onDiscuss, onOpenBoard, tickets, wide
         activeIndex={screen.activeIndex}
         onOpenBoard={onOpenBoard}
       />
-      {wide ? actions : null}
-      {screen.error ? (
-        <Hand size="sm" color="danger">
-          {screen.error}
-        </Hand>
-      ) : null}
+      {error}
       {tickets}
-      {screen.placeholder || tickets ? null : (
-        <PhaseList
-          idea={idea}
-          activeIndex={screen.activeIndex}
-          tail={screen.tail}
-          liveKind={screen.liveKind}
-        />
-      )}
+      {phases}
       <div className={styles.section}>
         <ListLabel>Description</ListLabel>
-        {wide ? <FullBody body={idea.body} /> : <BodyCard body={idea.body} />}
+        <BodyCard body={idea.body} />
       </div>
       <StatusSection
         status={status}
@@ -85,7 +100,7 @@ export function IdeaView({ screen, onBack, onDiscuss, onOpenBoard, tickets, wide
         onSelect={screen.transition}
       />
       <ThreadSection messages={idea.thread ?? []} onDiscuss={onDiscuss} />
-      {wide ? null : actions}
+      {tickets && !screen.locked ? null : <ScreenActionBar screen={screen} />}
     </article>
   );
 }

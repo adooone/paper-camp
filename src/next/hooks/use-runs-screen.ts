@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { resolveLogRow } from '@/core/run-rows';
-import type { LogRow, LogRowOutcome, LogRowType } from '@/types/index';
+import type { LogRow, LogRowType } from '@/types/index';
 import {
   applyFilters,
   EMPTY_FILTERS,
   type LogFilterState,
+  type StatusFilter,
   splitRows,
-  toggled,
 } from '../shell/run-model';
 import { useAgentStatusStream } from './use-agent-status-stream';
 import { useLogSnapshot } from './use-runs-snapshot';
@@ -17,8 +17,8 @@ export interface LogScreenState {
   waiting: LogRow[];
   feed: LogRow[];
   filters: LogFilterState;
-  toggleOutcome: (id: LogRowOutcome) => void;
-  toggleType: (id: LogRowType) => void;
+  setStatus: (status: StatusFilter) => void;
+  setKind: (kind: LogRowType | null) => void;
   find: (entryId: string) => LogRow | undefined;
   reload: () => Promise<void>;
 }
@@ -35,10 +35,8 @@ export function useLogScreen(): LogScreenState {
       waiting,
       feed,
       filters,
-      toggleOutcome: (id) =>
-        setFilters((current) => ({ ...current, outcomes: toggled(current.outcomes, id) })),
-      toggleType: (id) =>
-        setFilters((current) => ({ ...current, types: toggled(current.types, id) })),
+      setStatus: (status) => setFilters((current) => ({ ...current, status })),
+      setKind: (kind) => setFilters((current) => ({ ...current, kind })),
       find: (entryId) => resolveLogRow(rows, entryId),
       reload,
     };

@@ -58,3 +58,44 @@
     padding: 12px 16px 4px;
   }
 }
+
+.crumbRow {
+  min-height: 0;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 8px;
+}
+
+.crumbStep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.crumbLink {
+  padding: 2px 4px;
+  margin: 0 -4px;
+  border-radius: var(--next-radius-md);
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.crumbLink:focus-visible {
+  outline: 2px solid var(--next-sketch-ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .crumbLink:hover {
+    background-color: color-mix(in srgb, var(--next-kraft) 22%, transparent);
+  }
+}
+
+.crumbCurrent {
+  min-width: 0;
+}

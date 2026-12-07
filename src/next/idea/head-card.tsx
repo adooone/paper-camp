@@ -55,3 +55,35 @@ export function HeadCard({ idea, status, activeIndex, onOpenBoard }: HeadCardPro
     </KraftCard>
   );
 }
+
+export function IdeaHeader({ idea, activeIndex, onOpenBoard }: Omit<HeadCardProps, 'status'>) {
+  const active = activeIndex == null ? undefined : idea.phases[activeIndex];
+  const boardId = idea.kind === 'ticket' ? idea.idea : undefined;
+  return (
+    <header className={styles.ideaHeader}>
+      <Hand size="sm" color="inkFaint">
+        {[idea.id, idea.type].filter(Boolean).join(' · ')}
+      </Hand>
+      <Hand as="h2" font="display" size="2xl">
+        {idea.title}
+      </Hand>
+      {boardId && onOpenBoard ? (
+        <button
+          type="button"
+          aria-label={`Open board ${boardId}`}
+          onClick={() => onOpenBoard(boardId)}
+          className={styles.boardLink}
+        >
+          <Hand size="sm" color="inkSoft">
+            {`Ticket on board ${boardId} ›`}
+          </Hand>
+        </button>
+      ) : null}
+      {active && activeIndex != null ? (
+        <Hand size="sm" color="inkSoft">
+          {`Working on phase ${activeIndex + 1}: ${active.text}`}
+        </Hand>
+      ) : null}
+    </header>
+  );
+}
