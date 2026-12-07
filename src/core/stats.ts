@@ -58,8 +58,8 @@ function runCommentStats(root: string): Promise<CommentStats> {
     proc.on('close', () => {
       if (!stdout) return resolve(ZERO_COMMENT_STATS);
       try {
-        const { commentLines, sourceLines, ratio } = JSON.parse(stdout);
-        resolve({ commentLines, sourceLines, ratio });
+        const { commentLines, sourceLines } = JSON.parse(stdout);
+        resolve({ commentLines, sourceLines, ratio: sourceLines ? commentLines / sourceLines : 0 });
       } catch {
         resolve(ZERO_COMMENT_STATS);
       }
