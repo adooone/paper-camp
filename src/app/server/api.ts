@@ -9,6 +9,7 @@ import { type ActivityManagerState, createActivityManager } from './activity';
 import { type AgentManager, type AgentManagerState, createAgentManager } from './agent';
 import { createAgentHooks } from './agent-hooks';
 import { onAgentSignedIn, onAgentSignInChange } from './agent-signin';
+import { isRelayedPath, relayToDaemon } from './daemon-relay';
 import {
   CHECK_TIMEOUT_MS,
   createDeskCheckManager,
@@ -192,6 +193,7 @@ export interface ApiMiddlewareOptions {
   isMachineBusy?: () => boolean;
   pairCode?: PairCodeManager;
   heavySlot?: HeavySlot;
+  relayDaemon?: boolean;
 }
 
 export function createApiMiddleware(
@@ -208,6 +210,7 @@ export function createApiMiddleware(
     isMachineBusy,
     pairCode,
     heavySlot = createHeavySlot(),
+    relayDaemon = false,
   } = options;
   const activity = createActivityManager(root, activityState);
   const stats = createProjectStatsStore(root);
@@ -275,7 +278,8 @@ export function createApiMiddleware(
 
     // Only guard our own /api surface — static assets / Vite HMR fall through to
     // next() untouched so the SPA still loads from any interface.
-    if (pathname.startsWith('/api/')) {
+    const relayed = relayDaemon && isRelayedPath(pathname);
+    if (pathname.startsWith('/api/') || relayed) {
       applyCorsHeaders(req, res);
       // Preflight carries no credentials and changes nothing, so it's answered before
       // the Host/Origin gate — otherwise an unpaired origin could never reach /api/pair.
@@ -296,7 +300,9 @@ export function createApiMiddleware(
       lastRequestAt = Date.now();
     }
 
-    const route = routes.find((r) => r.method === req.method && r.path === pathname);
+    if (relayed && (await relayToDaemon(root, req, res))) return;
+    const routePath = (req.url ?? '').split('?')[0];
+    const route = routes.find((r) => r.method === req.method && r.path === routePath);
     if (!route) {
       next();
       return;

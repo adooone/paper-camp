@@ -76,7 +76,7 @@ function isDaemonState(value: unknown): value is DaemonState {
 
 /** Resolves `undefined` on a missing or malformed file — same first-boot and
  * stale-file shape every other config-dir reader resolves to. */
-async function loadDaemonState(path: string): Promise<DaemonState | undefined> {
+export async function loadDaemonState(path: string): Promise<DaemonState | undefined> {
   let raw: string;
   try {
     raw = await readFile(path, 'utf-8');

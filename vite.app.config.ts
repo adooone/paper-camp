@@ -72,6 +72,7 @@ function papercampApi(): Plugin {
                 checkState?: DeskCheckManagerState;
                 pairingState?: PairingManagerState;
                 activityState?: ActivityManagerState;
+                relayDaemon?: boolean;
               },
             ) => ApiMiddleware;
           };
@@ -91,6 +92,7 @@ function papercampApi(): Plugin {
             checkState,
             pairingState,
             activityState,
+            relayDaemon: true,
           });
           g.__paperCampApi = api;
           if (reloadFailed) {
