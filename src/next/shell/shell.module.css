@@ -17,6 +17,7 @@
 
 @media (min-width: 1024px) {
   .root {
+    --next-bar-height: 34px;
     --next-control-pad: 5px 12px;
     --next-ghost-pad: 3px 8px;
   }
@@ -24,7 +25,7 @@
   .frame {
     max-width: none;
     margin: 0;
-    padding: 0 8px 0 calc(var(--next-sidebar-width) + 8px);
+    padding: var(--next-bar-height) 8px 0 calc(var(--next-sidebar-width) + 8px);
   }
 
   .body {

@@ -28,8 +28,8 @@ export function Shell() {
           onOpenSwitcher={shell.openSwitcher}
         />
       ) : null}
+      {shell.wide ? <StatusBar onOpen={shell.openPath} /> : null}
       <div className={styles.frame}>
-        {shell.wide ? <StatusBar onOpen={shell.openPath} /> : null}
         <TitleRow
           title={shell.title}
           crumbs={shell.crumbs}

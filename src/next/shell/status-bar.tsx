@@ -1,6 +1,7 @@
 import { GitBranchIcon, RefreshIcon } from '@dendelion/folk-ui';
 import { useRefreshAll } from '@/app/features/plans/actions/refresh-button';
 import { useStatusBar } from '@/app/hooks/use-status-bar';
+import { chalkSurface } from '../ui/chalk-surface';
 import { Hand } from '../ui/hand';
 import { IconButton } from '../ui/icon-button';
 import styles from './status-bar.module.css';
@@ -42,7 +43,7 @@ export function StatusBar({ onOpen }: { onOpen: (path: string) => void }) {
   const facts = useStatusBar();
   const { refresh, refreshing } = useRefreshAll();
   return (
-    <div className={styles.bar} role="status" aria-label="Repository status">
+    <div className={`${styles.bar} ${chalkSurface}`} role="status" aria-label="Repository status">
       <div className={styles.group}>
         {repoItems(facts).map((item) => (
           <Item key={item.id} item={item} onOpen={onOpen} />

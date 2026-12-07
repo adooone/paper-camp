@@ -1,15 +1,19 @@
 .bar {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 5;
+  right: 0;
+  left: 0;
+  z-index: 45;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 34px;
-  padding: 0 12px 0 16px;
-  border-bottom: 1px solid var(--next-stroke-soft);
-  background-color: color-mix(in srgb, var(--next-kraft) 18%, var(--next-ground));
+  height: var(--next-bar-height);
+  padding: 0 12px;
+  border-bottom: 1px solid var(--next-stroke);
+  background-color: var(--pui-chalk-bg);
+  background-image: var(--pui-chalk-texture);
+  background-size: 200px 200px;
   white-space: nowrap;
 }
 
@@ -42,7 +46,7 @@
 
 @media (hover: hover) {
   .link:hover {
-    background-color: color-mix(in srgb, var(--next-kraft) 30%, transparent);
+    background-color: var(--next-stroke-soft);
   }
 }
 
@@ -51,6 +55,8 @@
 }
 
 .warn {
+  --next-ink: var(--next-accent-amber-dark);
+
   background-color: var(--next-wash-amber);
 }
 
