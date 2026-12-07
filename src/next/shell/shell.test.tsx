@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { HubMachine, HubProjectRow } from '@/app/services/hub-machines';
 import type { AgentTaskState, CiReleaseState } from '@/types/index';
 import { navGroups } from './nav-groups';
-import { switcherItems } from './project-items';
+import { projectDetail, switcherItems, switcherSubtitle, toneOf } from './project-items';
 import { ProjectSwitcher } from './project-switcher';
 import { attentionTitle, formatElapsed, newestLine, runDetail } from './projects-copy';
 import { relativeDay, releaseLine, repoProgress } from './repo-status';
@@ -158,12 +158,54 @@ describe('switcherItems', () => {
   });
 });
 
+describe('project rows', () => {
+  const now = Date.parse('2026-12-07T12:00:00Z');
+
+  it('says what each project is doing in one line', () => {
+    expect(
+      projectDetail(
+        row(
+          'a',
+          { kind: 'running', ideaId: 'IDEA-4' },
+          { active: { id: 'IDEA-4', title: 'Tests' } },
+        ),
+        now,
+      ),
+    ).toBe('IDEA-4 · Tests');
+    expect(projectDetail(row('b', { kind: 'running', ideaId: null }), now)).toBe(
+      'An agent is working',
+    );
+    expect(projectDetail(row('c', { kind: 'interrupted', count: 2 }), now)).toBe(
+      '2 runs stopped midway',
+    );
+    expect(
+      projectDetail(
+        row('d', { kind: 'idle' }, { lastOpenedAt: '2026-12-05T12:00:00Z', driftCount: 1 }),
+        now,
+      ),
+    ).toBe('Opened 2d ago · 1 drift');
+    expect(projectDetail(row('e', { kind: 'idle' }), now)).toBe('Idle');
+    expect(projectDetail(row('f', { kind: 'missing' }, { driftCount: 3 }), now)).toBe(
+      'Folder not found on the machine',
+    );
+  });
+
+  it('keeps a project on one tone and counts what the sheet holds', () => {
+    expect(toneOf('radio')).toBe(toneOf('radio'));
+    const items = switcherItems([
+      machine([row('a', { kind: 'idle' }), row('b', { kind: 'idle' })]),
+    ]);
+    expect(switcherSubtitle(items, 'deimos')).toBe('deimos · 2 projects');
+    expect(switcherSubtitle(items.slice(0, 1), null)).toBe('1 project');
+  });
+});
+
 describe('ProjectSwitcher', () => {
   const items = switcherItems([
     machine([row('idle', { kind: 'idle' }), row('busy', { kind: 'running', ideaId: null })]),
   ]);
 
-  it('lists the running project first and ticks the current one', () => {
+  it('lists the current project first, then the running one, and marks it current', () => {
     const html = render(
       <ProjectSwitcher
         visible
@@ -174,14 +216,16 @@ describe('ProjectSwitcher', () => {
         onAddMachine={noop}
       />,
     );
-    expect(html.indexOf('busy')).toBeLessThan(html.indexOf('idle'));
+    expect(html.indexOf('>idle<')).toBeLessThan(html.indexOf('>busy<'));
     expect(html).toContain('aria-pressed="true"');
-    expect(html).toContain('>✓<');
+    expect(html).toContain('>current<');
+    expect(html).toContain('Open now');
+    expect(html).toContain('>I<');
     expect(html).toContain('+ Add a machine');
     expect(html).toContain('Switch project');
   });
 
-  it('names the one machine in the title and drops the per-row machine line', () => {
+  it('names the one machine once, under the title', () => {
     const html = render(
       <ProjectSwitcher
         visible
@@ -193,7 +237,7 @@ describe('ProjectSwitcher', () => {
         onAddMachine={noop}
       />,
     );
-    expect(html).toContain('Switch project · deimos');
+    expect(html).toContain('deimos · 2 projects');
     expect(html.match(/deimos/g)).toHaveLength(1);
   });
 

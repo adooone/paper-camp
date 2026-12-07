@@ -1,10 +1,33 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--next-stroke-soft);
+}
+
 .list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-height: 420px;
+  gap: 12px;
+  max-height: min(460px, 60vh);
   margin-top: 12px;
   overflow-y: auto;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--next-stroke-strong);
+  border-radius: var(--next-radius-md);
+  background-color: var(--next-surface);
 }
 
 .empty {
@@ -16,20 +39,29 @@
 .row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
   width: 100%;
-  padding: 10px 12px;
-  border-radius: var(--next-radius-md);
+  min-height: 56px;
+  padding: 8px 12px;
   font: inherit;
   text-align: left;
   color: inherit;
   cursor: pointer;
+  transition: background-color 150ms ease-out;
 }
 
-.row:hover,
+.row + .row {
+  border-top: 1px solid var(--next-stroke-soft);
+}
+
 .row:active {
   background-color: var(--next-base);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background-color: var(--next-base);
+  }
 }
 
 .row:focus-visible {
@@ -37,20 +69,75 @@
   outline-offset: -2px;
 }
 
-.rowMain {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 1;
-  min-width: 0;
-  gap: 2px;
+.current {
+  background-color: var(--next-elevated);
+  box-shadow: inset 3px 0 0 var(--next-sketch-ink);
 }
 
-.rowSide {
+.tile {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--tile-edge);
+  border-radius: var(--next-radius-md);
+  background-color: var(--tile-wash);
+  color: var(--tile-ink);
+  font-family: var(--next-font-title);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-2deg);
+}
+
+.blue {
+  --tile-edge: var(--next-accent-blue);
+  --tile-wash: var(--next-wash-blue);
+  --tile-ink: var(--next-accent-blue-dark);
+}
+
+.green {
+  --tile-edge: var(--next-accent-green);
+  --tile-wash: var(--next-wash-green);
+  --tile-ink: var(--next-accent-green-dark);
+}
+
+.rose {
+  --tile-edge: var(--next-accent-rose);
+  --tile-wash: var(--next-wash-rose);
+  --tile-ink: var(--next-accent-rose-dark);
+}
+
+.amber {
+  --tile-edge: var(--next-accent-amber);
+  --tile-wash: var(--next-wash-amber);
+  --tile-ink: var(--next-accent-amber-dark);
+}
+
+.slate {
+  --tile-edge: var(--next-accent-slate);
+  --tile-wash: var(--next-wash-slate);
+  --tile-ink: var(--next-accent-slate-dark);
+}
+
+.main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.side {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
 }
 
 .footer {
+  display: flex;
   padding: 12px 0 max(16px, env(safe-area-inset-bottom));
 }

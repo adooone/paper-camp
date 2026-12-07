@@ -37,6 +37,8 @@ export interface HubProjectRow {
   /** IDEA-320 local-state drift findings reported by the daemon's own mount — unset
    * for a solo project (no daemon) or one the daemon hasn't mounted yet. */
   driftCount?: number;
+  /** The idea the daemon reports this project's agent is working on. */
+  active?: { id: string; title: string } | null;
 }
 
 export interface HubMachine {
@@ -183,6 +185,7 @@ export function buildHubMachines(
             stamp: projectRowStamp({ ...runState, missing: project.missing || runState.missing }),
             lastOpenedAt: remembered?.lastOpenedAt ?? null,
             driftCount: project.driftCount,
+            active: project.active,
           };
         });
     rows.sort(compareProjectRows);

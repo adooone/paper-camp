@@ -1,8 +1,14 @@
 import { Button } from '../ui/button';
 import { Hand } from '../ui/hand';
+import { ListLabel } from '../ui/list';
 import { Sheet } from '../ui/sheet';
 import { Stamp } from '../ui/stamp';
-import type { ProjectSwitcherItem } from './project-items';
+import {
+  type ProjectSwitcherItem,
+  switcherGroups,
+  switcherOrder,
+  switcherSubtitle,
+} from './project-items';
 import styles from './project-switcher.module.css';
 
 interface ProjectSwitcherProps {
@@ -15,8 +21,41 @@ interface ProjectSwitcherProps {
   onAddMachine: () => void;
 }
 
-const runningFirst = (a: ProjectSwitcherItem, b: ProjectSwitcherItem): number =>
-  Number(b.stamp?.meaning === 'running') - Number(a.stamp?.meaning === 'running');
+interface ProjectRowProps {
+  item: ProjectSwitcherItem;
+  current: boolean;
+  onPress: () => void;
+}
+
+const currentDetail = (detail: string): string =>
+  ['Open now', ...detail.split(' · ').slice(1)].join(' · ');
+
+function ProjectRow({ item, current, onPress }: ProjectRowProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={current}
+      onClick={onPress}
+      className={current ? `${styles.row} ${styles.current}` : styles.row}
+    >
+      <span className={`${styles.tile} ${styles[item.tone]}`} aria-hidden="true">
+        {item.monogram}
+      </span>
+      <span className={styles.main}>
+        <Hand size="md" bold numberOfLines={1}>
+          {item.projectName}
+        </Hand>
+        <Hand size="xs" color="inkSoft" numberOfLines={1}>
+          {current && item.row.stamp.kind === 'idle' ? currentDetail(item.detail) : item.detail}
+        </Hand>
+      </span>
+      <span className={styles.side}>
+        {item.stamp ? <Stamp meaning={item.stamp.meaning}>{item.stamp.label}</Stamp> : null}
+        {current ? <Stamp meaning="done">current</Stamp> : null}
+      </span>
+    </button>
+  );
+}
 
 export function ProjectSwitcher({
   visible,
@@ -27,62 +66,54 @@ export function ProjectSwitcher({
   onSelect,
   onAddMachine,
 }: ProjectSwitcherProps) {
-  const sorted = [...items].sort(runningFirst);
+  const groups = switcherGroups(switcherOrder(items, currentId));
+  const labelled = !singleMachineName && groups.length > 1;
+  const pick = (item: ProjectSwitcherItem) => () => {
+    onSelect(item);
+    onRequestClose();
+  };
   return (
     <Sheet visible={visible} onRequestClose={onRequestClose} label="Switch project">
-      <Hand size="xl" bold>
-        {singleMachineName ? `Switch project · ${singleMachineName}` : 'Switch project'}
-      </Hand>
+      <div className={styles.head}>
+        <Hand size="lg" bold>
+          Switch project
+        </Hand>
+        {items.length > 0 ? (
+          <Hand size="xs" color="inkSoft">
+            {switcherSubtitle(items, singleMachineName)}
+          </Hand>
+        ) : null}
+      </div>
       <div className={styles.list}>
-        {sorted.length === 0 ? (
+        {items.length === 0 ? (
           <div className={styles.empty}>
             <Hand size="md" color="inkSoft">
               No projects paired yet.
             </Hand>
           </div>
         ) : (
-          sorted.map((item) => {
-            const active = item.id === currentId;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  onSelect(item);
-                  onRequestClose();
-                }}
-                className={styles.row}
-              >
-                <span className={styles.rowMain}>
-                  <Hand size="lg" bold>
-                    {item.projectName}
-                  </Hand>
-                  {singleMachineName ? null : (
-                    <Hand size="sm" color="inkSoft">
-                      {item.machineName}
-                    </Hand>
-                  )}
-                </span>
-                <span className={styles.rowSide}>
-                  {item.stamp ? (
-                    <Stamp meaning={item.stamp.meaning}>{item.stamp.label}</Stamp>
-                  ) : null}
-                  {active ? (
-                    <Hand size="lg" bold>
-                      ✓
-                    </Hand>
-                  ) : null}
-                </span>
-              </button>
-            );
-          })
+          groups.map((group) => (
+            <section key={group.machineUrl} className={styles.group}>
+              {labelled ? <ListLabel>{group.machineName}</ListLabel> : null}
+              <div className={styles.rows}>
+                {group.items.map((item) => (
+                  <ProjectRow
+                    key={item.id}
+                    item={item}
+                    current={item.id === currentId}
+                    onPress={pick(item)}
+                  />
+                ))}
+              </div>
+            </section>
+          ))
         )}
       </div>
       <div className={styles.footer}>
         <Button
           label="+ Add a machine"
           variant="secondary"
+          size="sm"
           onPress={() => {
             onRequestClose();
             onAddMachine();
