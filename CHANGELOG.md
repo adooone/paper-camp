@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.49.0](https://github.com/adooone/paper-camp/compare/v0.48.0...v0.49.0) (2026-12-07)
+
+
+### Features
+
+* **app:** A web layout for the second client ([7f5b44a](https://github.com/adooone/paper-camp/commit/7f5b44a28e053c3df4149954996cf7c3a392eb2b))
+* **app:** Cleaner web layout for the second client ([3a1d528](https://github.com/adooone/paper-camp/commit/3a1d528015dfb36295d2edfbe285ce7ab11b5df1))
+* **app:** Diff and docs ([5baae20](https://github.com/adooone/paper-camp/commit/5baae207ec049df6b87694d178e666e2464c04c0))
+* **app:** Full-width dark status bar ([4b175a2](https://github.com/adooone/paper-camp/commit/4b175a260b2e021d6f70af7407d15dd84a9fe15c))
+* **app:** Richer project switcher rows ([6d48fed](https://github.com/adooone/paper-camp/commit/6d48fed6713c8a6f5f51d79eaee7c606c9edeefe))
+* **app:** Roadmap and stats ([81077dd](https://github.com/adooone/paper-camp/commit/81077dd97f0983e5807cfa79c04d457a0249fbb3))
+* **app:** Settings tables, night report, run order ([f641b54](https://github.com/adooone/paper-camp/commit/f641b544dfa39ccb301c69725c767f2e85dcf3b6))
+* **app:** The Stack panel on the grey chalkboard ([c2e9e58](https://github.com/adooone/paper-camp/commit/c2e9e58644547f5aa305691c02509c4e85e706a2))
+* **server:** Dev server relays the local daemon's projects ([19241e3](https://github.com/adooone/paper-camp/commit/19241e3badfa27dd53c70c518adedbde1949c80d))
+
+
+### Bug Fixes
+
+* **app:** Hub lists each paired machine's projects ([11880b3](https://github.com/adooone/paper-camp/commit/11880b3d4a6e0b53ae95265debad9fa48ddebe00))
+* **cli:** Say when start ignores --tailnet ([fa45986](https://github.com/adooone/paper-camp/commit/fa45986c39c4419dc38e43056c942563bd62c7dc))
+* **config:** Pre-bundle react/jsx-runtime for the dev server ([0f2649d](https://github.com/adooone/paper-camp/commit/0f2649dcfe16e3e92a9080c46db12aeca55907be))
+* **core:** Comment ratio as a fraction ([80305c2](https://github.com/adooone/paper-camp/commit/80305c2a8c074e20aadfa7e038dc3517cd8cc99c))
+
 ## [0.48.0](https://github.com/adooone/paper-camp/compare/v0.47.0...v0.48.0) (2026-11-22)
 
 ### Features
