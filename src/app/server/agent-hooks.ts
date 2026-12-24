@@ -128,11 +128,7 @@ export function createAgentHooks(root: string, git: GitManager) {
       throw error;
     }
     if (wasAlreadyClosed) return;
-    const refs = plan.id ? `Refs: ${plan.id}` : undefined;
-    await git.stageAll();
-    await git.commit([], `docs(ideas): mark ${plan.id} review`, refs, {
-      noVerify: true,
-    });
+    await git.commitCorpus(`docs(ideas): mark ${plan.id} review`, plan.id);
   }
 
   async function commitCorpus(plan: PlanEntry): Promise<void> {

@@ -134,6 +134,29 @@ describe('setRunReview', () => {
     const { stdout } = await run('git', ['log', '-1', '--pretty=%s'], { cwd: root });
     expect(stdout.trim()).toBe('docs(ideas): mark IDEA-1 review');
   });
+
+  it('leaves staged and untracked source out of the review commit', async () => {
+    const root = await makeGitRoot();
+    const hooks = createAgentHooks(root, createGitManager(root));
+    await mkdir(join(root, 'src'), { recursive: true });
+    await writeFile(join(root, 'src', 'staged.ts'), 'export const x = 1;\n');
+    await run('git', ['add', 'src/staged.ts'], { cwd: root });
+    await writeFile(join(root, 'src', 'untracked.ts'), 'export const y = 1;\n');
+
+    const plan = { id: 'IDEA-1', title: 'Test plan', kind: 'feat', tags: [] } as never;
+    await hooks.setRunReview(plan);
+
+    const { stdout: files } = await run('git', ['show', '--name-only', '--format=%s', 'HEAD'], {
+      cwd: root,
+    });
+    expect(files.trim().split('\n').filter(Boolean)).toEqual([
+      'docs(ideas): mark IDEA-1 review',
+      'papercamp/ideas/IDEA-1.md',
+    ]);
+    const { stdout: status } = await run('git', ['status', '--porcelain'], { cwd: root });
+    expect(status).toContain('A  src/staged.ts');
+    expect(status).toContain('?? src/untracked.ts');
+  });
 });
 
 describe('annotateFixRun', () => {

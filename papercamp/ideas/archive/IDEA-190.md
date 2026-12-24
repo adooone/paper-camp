@@ -99,7 +99,7 @@ splitting commits that already absorbed unrelated files.
       Assert an unrelated edit sitting in the tree before a phase stays
       uncommitted while the phase's own edits land.
       run: 2m32s · 507 in · 4.8k out · sonnet-5 · ×2
-- [ ] Scope the run-review commit the same way
+- [x] Scope the run-review commit the same way
       `setRunReview` still calls `git.stageAll()` + `commit([])` to mark a
       plan's status as review, sweeping in any stray uncommitted files the
       same way `runPhaseCommit` used to.
