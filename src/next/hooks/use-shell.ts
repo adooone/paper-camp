@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useMediaQuery } from '@/app/hooks/use-media-query';
 import { useWorklist } from '@/app/hooks/use-worklist';
 import { HUB_DESK_PATH } from '@/app/services/desk-links';
-import { type NavGroup, navGroups, wideTitle } from '../shell/nav-groups';
+import { type SidebarNav, sidebarNav, wideTitle } from '../shell/nav-groups';
 import { openDesk } from '../shell/open-desk';
 import {
   type Crumb,
@@ -26,7 +26,7 @@ export interface ShellState {
   crumbs: Crumb[];
   openPath: (path: string) => void;
   screen: Screen;
-  navGroups: NavGroup[];
+  nav: SidebarNav;
   stamp: string | undefined;
   projectName: string | null;
   projectLoading: boolean;
@@ -57,7 +57,7 @@ export function useShell(): ShellState {
     crumbs: wide ? crumbsOf(pathname, wideTitle(screen)) : [],
     openPath: (path) => void navigate({ to: path }),
     screen,
-    navGroups: navGroups({ review, unread: unreadCount }),
+    nav: sidebarNav({ review, unread: unreadCount }),
     stamp: screen === 'log' && unreadCount > 0 ? `${unreadCount} unread` : undefined,
     projectName: project.name,
     projectLoading: project.loading,

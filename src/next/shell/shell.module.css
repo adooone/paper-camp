@@ -2,6 +2,7 @@
   --next-stack-width: 288px;
   --next-stack-pad: 16px;
   --next-sidebar-width: 208px;
+  --next-sidebar-inset: 12px;
 }
 
 .frame {
@@ -28,7 +29,8 @@
 
     max-width: none;
     margin: 0;
-    padding: var(--next-bar-height) 8px 0 calc(var(--next-sidebar-width) + 8px);
+    padding: var(--next-bar-height) 8px 0
+      calc(var(--next-sidebar-inset) + var(--next-sidebar-width) + 8px);
   }
 
   .frame > * {

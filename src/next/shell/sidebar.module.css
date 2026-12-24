@@ -1,16 +1,18 @@
 .sidebar {
   position: fixed;
-  top: var(--next-bar-height, 0px);
-  bottom: 0;
-  left: 0;
+  top: calc(var(--next-bar-height, 0px) + var(--next-sidebar-inset));
+  bottom: var(--next-sidebar-inset);
+  left: var(--next-sidebar-inset);
   z-index: 30;
   display: flex;
   flex-direction: column;
   gap: 12px;
   width: var(--next-sidebar-width);
-  padding: 16px 12px 8px;
-  border-right: 1px solid var(--next-stroke);
+  padding: 12px 12px 8px;
+  border: 1px solid var(--next-stroke);
+  border-radius: var(--next-radius-lg);
   background-color: color-mix(in srgb, var(--next-kraft) 22%, var(--next-ground));
+  box-shadow: 0 8px 14px color-mix(in srgb, var(--next-sketch-ink) 18%, transparent);
 }
 
 .project {
@@ -42,9 +44,22 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 14px;
+  min-height: 0;
+}
+
+.groups {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 16px;
   min-height: 0;
   overflow-y: auto;
+}
+
+.pinned {
+  flex-shrink: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--next-stroke);
 }
 
 .group {
@@ -54,16 +69,13 @@
 }
 
 .groupLabel {
-  padding: 0 10px 2px;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
+  padding: 0 10px 4px;
 }
 
 .item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   min-height: 34px;
   padding: 4px 10px;
   border-radius: var(--next-radius-md);
@@ -74,6 +86,26 @@
 
 .itemActive {
   background-color: var(--next-kraft);
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--next-ink-soft);
+  pointer-events: none;
+}
+
+.icon svg {
+  stroke-width: 1.75;
+}
+
+.itemActive .icon {
+  color: var(--next-on-kraft);
+}
+
+.label {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .project:focus-visible,

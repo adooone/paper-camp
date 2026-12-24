@@ -24,7 +24,7 @@ export function Shell() {
     <Paper className={dock.collapsed ? `${styles.root} ${styles.railed}` : styles.root}>
       {shell.wide ? (
         <Sidebar
-          groups={shell.navGroups}
+          nav={shell.nav}
           current={shell.screen}
           projectName={shell.projectName}
           projectLoading={shell.projectLoading}

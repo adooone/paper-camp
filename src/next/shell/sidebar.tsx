@@ -1,21 +1,46 @@
 import { Link } from '@tanstack/react-router';
 import { Hand } from '../ui/hand';
 import { Stamp } from '../ui/stamp';
-import type { NavGroup } from './nav-groups';
+import type { NavItem, SidebarNav } from './nav-groups';
+import { NAV_ICONS } from './nav-icons';
 import type { Screen } from './screens';
 import styles from './sidebar.module.css';
 import { VersionStamp } from './version-stamp';
 
 interface SidebarProps {
-  groups: NavGroup[];
+  nav: SidebarNav;
   current: Screen;
   projectName: string | null;
   projectLoading?: boolean;
   onOpenSwitcher: () => void;
 }
 
+function NavLink({ item, active }: { item: NavItem; active: boolean }) {
+  return (
+    <Link
+      to={item.path}
+      aria-current={active ? 'page' : undefined}
+      className={active ? `${styles.item} ${styles.itemActive}` : styles.item}
+    >
+      <span className={styles.icon} aria-hidden="true">
+        {NAV_ICONS[item.screen]}
+      </span>
+      <Hand
+        size="sm"
+        bold={active}
+        color={active ? 'onKraft' : 'ink'}
+        numberOfLines={1}
+        className={styles.label}
+      >
+        {item.label}
+      </Hand>
+      {item.count ? <Stamp meaning="running">{String(item.count)}</Stamp> : null}
+    </Link>
+  );
+}
+
 export function Sidebar({
-  groups,
+  nav,
   current,
   projectName,
   projectLoading = false,
@@ -36,29 +61,23 @@ export function Sidebar({
         <span className={styles.caret} aria-hidden="true" />
       </button>
       <nav className={styles.nav} aria-label="Screens">
-        {groups.map((group) => (
-          <div key={group.label} className={styles.group}>
-            <Hand size="xs" bold color="inkSoft" className={styles.groupLabel}>
-              {group.label}
-            </Hand>
-            {group.items.map((item) => {
-              const active = item.screen === current;
-              return (
-                <Link
-                  key={item.screen}
-                  to={item.path}
-                  aria-current={active ? 'page' : undefined}
-                  className={active ? `${styles.item} ${styles.itemActive}` : styles.item}
-                >
-                  <Hand size="sm" bold={active} color={active ? 'onKraft' : 'ink'}>
-                    {item.label}
-                  </Hand>
-                  {item.count ? <Stamp meaning="running">{String(item.count)}</Stamp> : null}
-                </Link>
-              );
-            })}
-          </div>
-        ))}
+        <div className={styles.groups}>
+          {nav.groups.map((group) => (
+            <div key={group.items[0].screen} className={styles.group}>
+              {group.label ? (
+                <Hand size="xs" bold color="inkSoft" className={styles.groupLabel}>
+                  {group.label}
+                </Hand>
+              ) : null}
+              {group.items.map((item) => (
+                <NavLink key={item.screen} item={item} active={item.screen === current} />
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className={styles.pinned}>
+          <NavLink item={nav.pinned} active={nav.pinned.screen === current} />
+        </div>
       </nav>
       <VersionStamp />
     </aside>

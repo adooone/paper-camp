@@ -13,16 +13,21 @@ export interface NavItem {
 }
 
 export interface NavGroup {
-  label: string;
+  label?: string;
   items: NavItem[];
+}
+
+export interface SidebarNav {
+  groups: NavGroup[];
+  pinned: NavItem;
 }
 
 export const OVERVIEW_TITLE = 'Overview';
 
-const GROUPS: readonly { label: string; screens: readonly Screen[] }[] = [
-  { label: 'Work', screens: ['projects', 'ideas', 'queue', 'chat', 'log'] },
+const GROUPS: readonly { label?: string; screens: readonly Screen[] }[] = [
+  { screens: ['projects', 'ideas', 'queue', 'chat', 'log'] },
   { label: 'Repository', screens: ['git', 'diff'] },
-  { label: 'Project', screens: ['roadmap', 'docs', 'night', 'stats', 'settings'] },
+  { label: 'Library', screens: ['roadmap', 'docs', 'night', 'stats'] },
 ];
 
 const countFor = (screen: Screen, counts: NavCounts): number | undefined => {
@@ -34,13 +39,17 @@ const countFor = (screen: Screen, counts: NavCounts): number | undefined => {
 export const wideTitle = (screen: Screen): string =>
   screen === 'projects' ? OVERVIEW_TITLE : SCREEN_TITLES[screen];
 
-export const navGroups = (counts: NavCounts): NavGroup[] =>
-  GROUPS.map(({ label, screens }) => ({
+const navItem = (screen: Screen, counts: NavCounts): NavItem => ({
+  screen,
+  label: wideTitle(screen),
+  path: SCREEN_PATHS[screen],
+  count: countFor(screen, counts),
+});
+
+export const sidebarNav = (counts: NavCounts): SidebarNav => ({
+  groups: GROUPS.map(({ label, screens }) => ({
     label,
-    items: screens.map((screen) => ({
-      screen,
-      label: wideTitle(screen),
-      path: SCREEN_PATHS[screen],
-      count: countFor(screen, counts),
-    })),
-  }));
+    items: screens.map((screen) => navItem(screen, counts)),
+  })),
+  pinned: navItem('settings', counts),
+});

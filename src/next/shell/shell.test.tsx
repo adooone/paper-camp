@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { HubMachine, HubProjectRow } from '@/app/services/hub-machines';
 import type { AgentTaskState, CiReleaseState } from '@/types/index';
-import { navGroups } from './nav-groups';
+import { sidebarNav } from './nav-groups';
 import { PageControls } from './page-controls';
 import { projectDetail, switcherItems, switcherSubtitle, toneOf } from './project-items';
 import { ProjectSwitcher } from './project-switcher';
@@ -134,16 +134,21 @@ describe('TitleRow', () => {
   });
 });
 
-describe('navGroups', () => {
+describe('sidebarNav', () => {
+  const itemsOf = (counts: { review: number; unread: number }) => {
+    const { groups, pinned } = sidebarNav(counts);
+    return [...groups.flatMap((group) => group.items), pinned];
+  };
+
   it('lists every screen exactly once, under its own path', () => {
-    const items = navGroups({ review: 0, unread: 0 }).flatMap((group) => group.items);
+    const items = itemsOf({ review: 0, unread: 0 });
     expect(items.map((item) => item.screen).sort()).toEqual(Object.keys(SCREEN_PATHS).sort());
     for (const item of items) expect(item.path).toBe(SCREEN_PATHS[item.screen]);
     expect(items[0].label).toBe('Overview');
   });
 
   it('counts ideas in review and unread log entries, and hides a zero', () => {
-    const items = navGroups({ review: 2, unread: 0 }).flatMap((group) => group.items);
+    const items = itemsOf({ review: 2, unread: 0 });
     expect(items.filter((item) => item.count).map((item) => [item.screen, item.count])).toEqual([
       ['ideas', 2],
     ]);
