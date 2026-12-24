@@ -111,13 +111,10 @@ describe('TitleRow', () => {
     );
   });
 
-  it('keeps room for page controls and the stamp on a wide screen', () => {
+  it('keeps room for page controls on a wide screen', () => {
     const refs = { tabs: noop, actions: noop };
-    const html = render(
-      <TitleRow title="Log" stamp="3 unread" onOpenSwitcher={noop} controls={refs} />,
-    );
+    const html = render(<TitleRow title="Log" onOpenSwitcher={noop} controls={refs} />);
     expect(html).toMatch(/<h1[^>]*>Log<\/h1>/);
-    expect(html).toContain('3 unread');
     expect(html.match(/<div[^>]*><\/div>/g)).toHaveLength(2);
   });
 
@@ -429,20 +426,20 @@ describe('status bar items', () => {
     failingCheckCount: 1,
     agentNotSignedIn: false,
     capabilityGapCount: 0,
-    unreadNotificationCount: 3,
     unansweredChatQuestionCount: 0,
   };
 
-  it('always names the branch and speaks up only when something is off', () => {
+  it('names the branch, and changed files only when there are some', () => {
     expect(repoItems(facts).map(({ id, label, tone }) => [id, label, tone])).toEqual([
       ['branch', 'main ↑2', 'plain'],
-      ['changes', 'clean', 'quiet'],
-      ['failing', '1 failing', 'fail'],
     ]);
+    expect(repoItems({ ...facts, changedFileCount: 3 }).at(-1)?.label).toBe('3 changed');
   });
 
   it('lists what waits on the person', () => {
-    expect(attentionItems(facts).map(({ label }) => label)).toEqual(['3 unread']);
-    expect(attentionItems({ ...facts, unreadNotificationCount: 0 })).toEqual([]);
+    expect(attentionItems(facts).map(({ label, tone }) => [label, tone])).toEqual([
+      ['1 failing', 'fail'],
+    ]);
+    expect(attentionItems({ ...facts, failingCheckCount: 0 })).toEqual([]);
   });
 });

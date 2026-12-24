@@ -1,16 +1,18 @@
 .bar {
   position: fixed;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 45;
+  top: var(--next-inset);
+  right: var(--next-inset);
+  left: var(--next-inset);
+  z-index: 25;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   height: var(--next-bar-height);
-  padding: 0 12px;
-  border-bottom: 1px solid var(--next-stroke);
+  padding: 0 8px;
+  border: 1px solid var(--next-stroke);
+  border-radius: var(--next-radius-lg);
+  box-shadow: var(--next-card-shadow);
   background-color: var(--pui-chalk-bg);
   background-image: var(--pui-chalk-texture);
   background-size: 200px 200px;
@@ -27,11 +29,25 @@
 .item {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
-  padding: 3px 7px;
+  padding: 3px 8px;
   border-radius: var(--next-radius-md);
   color: var(--next-ink);
+}
+
+.item svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.tools {
+  --next-control-edge: transparent;
+  --next-elevated: transparent;
+
+  display: flex;
+  margin-left: 4px;
 }
 
 .link {
@@ -50,10 +66,6 @@
   }
 }
 
-.quiet {
-  opacity: 0.6;
-}
-
 .warn {
   --next-ink: var(--next-accent-amber-dark);
 
@@ -61,5 +73,7 @@
 }
 
 .fail {
+  --next-ink: var(--next-danger);
+
   background-color: var(--next-wash-rose);
 }

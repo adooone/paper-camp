@@ -1,8 +1,8 @@
 .sidebar {
   position: fixed;
-  top: calc(var(--next-bar-height, 0px) + var(--next-sidebar-inset));
-  bottom: var(--next-sidebar-inset);
-  left: var(--next-sidebar-inset);
+  top: calc(var(--next-chrome-top) + var(--next-inset));
+  bottom: var(--next-inset);
+  left: var(--next-inset);
   z-index: 30;
   display: flex;
   flex-direction: column;
@@ -12,7 +12,7 @@
   border: 1px solid var(--next-stroke);
   border-radius: var(--next-radius-lg);
   background-color: color-mix(in srgb, var(--next-kraft) 22%, var(--next-ground));
-  box-shadow: 0 8px 14px color-mix(in srgb, var(--next-sketch-ink) 18%, transparent);
+  box-shadow: var(--next-card-shadow);
 }
 
 .project {

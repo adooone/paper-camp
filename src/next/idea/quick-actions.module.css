@@ -1,6 +1,6 @@
 .panel {
   position: sticky;
-  top: calc(var(--next-bar-height, 0px) + 12px);
+  top: calc(var(--next-chrome-top, 0px) + var(--next-crumb-height, 0px) + 12px);
   display: flex;
   flex-direction: column;
   gap: 12px;

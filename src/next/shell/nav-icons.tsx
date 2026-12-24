@@ -5,7 +5,7 @@ import { SlidersIcon } from './sliders-icon';
 
 const SIZE = 18;
 
-const Glyph = ({ d }: { d: string }) => (
+export const Glyph = ({ d }: { d: string }) => (
   <svg
     width={SIZE}
     height={SIZE}

@@ -58,7 +58,7 @@ export function useShell(): ShellState {
     openPath: (path) => void navigate({ to: path }),
     screen,
     nav: sidebarNav({ review, unread: unreadCount }),
-    stamp: screen === 'log' && unreadCount > 0 ? `${unreadCount} unread` : undefined,
+    stamp: !wide && screen === 'log' && unreadCount > 0 ? `${unreadCount} unread` : undefined,
     projectName: project.name,
     projectLoading: project.loading,
     tab: tabOf(screen),

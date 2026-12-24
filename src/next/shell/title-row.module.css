@@ -55,8 +55,27 @@
 @media (min-width: 1024px) {
   .row {
     --next-text-2xl: var(--next-text-xl);
-    min-height: 60px;
+    min-height: var(--next-title-height);
     padding: 12px 16px 4px;
+  }
+
+  /* Reaches the window's top edge, so the page never shows around the floating bar. */
+  .pinned {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: var(--next-chrome-top) 0 4px;
+    background-color: var(--next-ground);
+  }
+
+  .pinned::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--next-grain);
+    opacity: var(--next-grain-opacity);
+    content: "";
+    pointer-events: none;
   }
 }
 
@@ -119,7 +138,7 @@
 }
 
 .crumbRow {
-  min-height: 0;
+  min-height: var(--next-crumb-height, 0);
 }
 
 .crumbs {

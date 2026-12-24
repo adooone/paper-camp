@@ -9,20 +9,30 @@ vi.mock('@/app/hooks/use-status-bar', () => ({
   useStatusBar: () => ({
     gitBranch: 'main',
     gitAhead: 0,
-    changedFileCount: 0,
-    failingCheckCount: 0,
+    changedFileCount: 3,
+    failingCheckCount: 1,
     agentNotSignedIn: false,
     capabilityGapCount: 0,
     unreadNotificationCount: 177,
     unansweredChatQuestionCount: 0,
   }),
 }));
-vi.mock('../hooks/use-runs-snapshot', () => ({ useLogSnapshot: () => ({ unreadCount: 8 }) }));
 
 describe('StatusBar', () => {
-  it('counts the unread entries the Log lists', () => {
-    const html = renderToStaticMarkup(<StatusBar onOpen={() => {}} />);
-    expect(html).toContain('8 unread');
+  const html = renderToStaticMarkup(<StatusBar onOpen={() => {}} />);
+
+  it('gives every item and tool an icon', () => {
+    const buttons = html.match(/<button.*?<\/button>/g) ?? [];
+    expect(buttons).toHaveLength(5);
+    expect(buttons.every((button) => button.includes('<svg'))).toBe(true);
+  });
+
+  it('names the icon-only tools', () => {
+    expect(html).toContain('aria-label="Open this page in the classic desk"');
+    expect(html).toContain('aria-label="Refresh data"');
+  });
+
+  it('leaves the unread count to the sidebar', () => {
     expect(html).not.toContain('177');
   });
 });

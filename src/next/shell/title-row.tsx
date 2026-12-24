@@ -58,20 +58,21 @@ export function TitleRow({
 }: TitleRowProps) {
   if (crumbs.length > 0) {
     return (
-      <header className={`${styles.row} ${styles.crumbRow}`}>
-        <Crumbs crumbs={crumbs} onOpen={onOpenCrumb} />
+      <header className={styles.pinned}>
+        <div className={`${styles.row} ${styles.crumbRow}`}>
+          <Crumbs crumbs={crumbs} onOpen={onOpenCrumb} />
+        </div>
       </header>
     );
   }
   if (controls) {
     return (
-      <header className={styles.wideHeader}>
+      <header className={`${styles.pinned} ${styles.wideHeader}`}>
         <div className={`${styles.row} ${styles.wideRow}`}>
           <div className={styles.wideTitle}>
             <Hand as="h1" font="display" size="2xl" numberOfLines={1}>
               {title}
             </Hand>
-            {stamp ? <Stamp meaning="running">{stamp}</Stamp> : null}
           </div>
           <div ref={controls.tabs} className={styles.tabs} />
           <div ref={controls.actions} className={styles.actions} />

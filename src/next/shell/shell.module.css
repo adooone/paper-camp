@@ -2,7 +2,8 @@
   --next-stack-width: 288px;
   --next-stack-pad: 16px;
   --next-sidebar-width: 208px;
-  --next-sidebar-inset: 12px;
+  --next-inset: 12px;
+  --next-card-shadow: 0 8px 14px color-mix(in srgb, var(--next-sketch-ink) 18%, transparent);
 }
 
 .frame {
@@ -18,7 +19,10 @@
 
 @media (min-width: 1024px) {
   .root {
-    --next-bar-height: 34px;
+    --next-bar-height: 38px;
+    --next-chrome-top: calc(var(--next-inset) + var(--next-bar-height));
+    --next-title-height: 60px;
+    --next-crumb-height: 44px;
     --next-control-pad: 5px 12px;
     --next-ghost-pad: 3px 8px;
   }
@@ -29,8 +33,8 @@
 
     max-width: none;
     margin: 0;
-    padding: var(--next-bar-height) 8px 0
-      calc(var(--next-sidebar-inset) + var(--next-sidebar-width) + 8px);
+    padding: 0 calc(var(--next-stack-width) + var(--next-inset) + 8px) 0
+      calc(var(--next-inset) + var(--next-sidebar-width) + 8px);
   }
 
   .frame > * {
@@ -41,11 +45,10 @@
     min-width: 0;
     padding-bottom: 24px;
   }
-}
 
-@media (min-width: 1024px) {
-  .frame {
-    padding-right: calc(var(--next-stack-width) + 8px);
+  /* Keeps a control reached with the keyboard clear of the pinned title row. */
+  .body :is(a, button, input, select, textarea) {
+    scroll-margin-top: calc(var(--next-chrome-top) + var(--next-title-height) + 12px);
   }
 }
 

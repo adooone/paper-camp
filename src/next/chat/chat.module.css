@@ -208,7 +208,7 @@
 @media (min-width: 1024px) {
   .chat {
     max-width: var(--next-reading-width);
-    min-height: calc(100dvh - 84px);
+    min-height: calc(100dvh - 100px);
     margin: 0;
   }
 

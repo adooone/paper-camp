@@ -1,28 +1,16 @@
 import type { StatusBarState } from '@/app/hooks/use-status-bar';
 import { DESK_SETUP_PATH, SCREEN_PATHS } from './screens';
 
-type StatusTone = 'plain' | 'quiet' | 'warn' | 'fail' | 'running';
-
 export interface StatusItem {
-  id: string;
+  id: 'branch' | 'changes' | 'failing' | 'setup' | 'signin' | 'chat';
   label: string;
-  tone: StatusTone;
-  path?: string;
+  tone: 'plain' | 'warn' | 'fail';
+  path: string;
 }
 
-type StatusFacts = Pick<
-  StatusBarState,
-  | 'gitBranch'
-  | 'gitAhead'
-  | 'changedFileCount'
-  | 'failingCheckCount'
-  | 'agentNotSignedIn'
-  | 'capabilityGapCount'
-  | 'unreadNotificationCount'
-  | 'unansweredChatQuestionCount'
->;
-
-export function repoItems(facts: StatusFacts): StatusItem[] {
+export function repoItems(
+  facts: Pick<StatusBarState, 'gitBranch' | 'gitAhead' | 'changedFileCount'>,
+): StatusItem[] {
   const items: StatusItem[] = [];
   if (facts.gitBranch) {
     const ahead = facts.gitAhead > 0 ? ` ↑${facts.gitAhead}` : '';
@@ -33,16 +21,24 @@ export function repoItems(facts: StatusFacts): StatusItem[] {
       path: SCREEN_PATHS.git,
     });
   }
-  items.push(
-    facts.changedFileCount > 0
-      ? {
-          id: 'changes',
-          label: `${facts.changedFileCount} changed`,
-          tone: 'plain',
-          path: SCREEN_PATHS.diff,
-        }
-      : { id: 'changes', label: 'clean', tone: 'quiet' },
-  );
+  if (facts.changedFileCount > 0) {
+    items.push({
+      id: 'changes',
+      label: `${facts.changedFileCount} changed`,
+      tone: 'plain',
+      path: SCREEN_PATHS.diff,
+    });
+  }
+  return items;
+}
+
+export function attentionItems(
+  facts: Pick<
+    StatusBarState,
+    'failingCheckCount' | 'capabilityGapCount' | 'agentNotSignedIn' | 'unansweredChatQuestionCount'
+  >,
+): StatusItem[] {
+  const items: StatusItem[] = [];
   if (facts.failingCheckCount > 0) {
     items.push({
       id: 'failing',
@@ -67,25 +63,12 @@ export function repoItems(facts: StatusFacts): StatusItem[] {
       path: SCREEN_PATHS.settings,
     });
   }
-  return items;
-}
-
-export function attentionItems(facts: StatusFacts): StatusItem[] {
-  const items: StatusItem[] = [];
   if (facts.unansweredChatQuestionCount > 0) {
     items.push({
       id: 'chat',
       label: `${facts.unansweredChatQuestionCount} in chat`,
       tone: 'warn',
       path: SCREEN_PATHS.chat,
-    });
-  }
-  if (facts.unreadNotificationCount > 0) {
-    items.push({
-      id: 'unread',
-      label: `${facts.unreadNotificationCount} unread`,
-      tone: 'plain',
-      path: SCREEN_PATHS.log,
     });
   }
   return items;
