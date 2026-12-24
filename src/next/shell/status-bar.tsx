@@ -2,6 +2,7 @@ import { GitBranchIcon, RefreshIcon } from '@dendelion/folk-ui';
 import { useRefreshAll } from '@/app/features/plans/actions/refresh-button';
 import { useStatusBar } from '@/app/hooks/use-status-bar';
 import { switchToClassicDesk } from '@/app/services/desk-switch';
+import { useLogSnapshot } from '../hooks/use-runs-snapshot';
 import { chalkSurface } from '../ui/chalk-surface';
 import { Hand } from '../ui/hand';
 import { IconButton } from '../ui/icon-button';
@@ -41,7 +42,9 @@ function Item({ item, onOpen }: { item: StatusItem; onOpen: (path: string) => vo
 }
 
 export function StatusBar({ onOpen }: { onOpen: (path: string) => void }) {
-  const facts = useStatusBar();
+  // The item opens the Log, so it counts what the Log lists, not every stored notification.
+  const { unreadCount } = useLogSnapshot();
+  const facts = { ...useStatusBar(), unreadNotificationCount: unreadCount };
   const { refresh, refreshing } = useRefreshAll();
   return (
     <div className={`${styles.bar} ${chalkSurface}`} role="status" aria-label="Repository status">
