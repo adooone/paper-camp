@@ -2,9 +2,9 @@
 id: IDEA-341
 title: Bookkeeping commits stay in papercamp
 type: fix
-status: review
+status: done
 created: 2026-11-20
-updated: 2026-11-22
+updated: 2026-12-07
 tags:
   - server
   - agent

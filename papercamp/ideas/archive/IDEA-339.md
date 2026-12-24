@@ -2,9 +2,9 @@
 id: IDEA-339
 title: The desk's own features on new paper
 type: feat
-status: review
+status: done
 created: 2026-11-16
-updated: 2026-11-22
+updated: 2026-12-07
 tags:
   - app
   - ui
