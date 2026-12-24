@@ -1,5 +1,6 @@
 import { formatDuration, formatTokens } from '@/core/phase-run';
 import { capacityLevel, resetsAtMs } from '@/core/rate-limit';
+import { WEEKS_SHOWN } from '@/core/stats-window';
 import type { EntityStatus, ProjectStats, RateLimitWindowKey } from '@/types/index';
 import type { StampMeaning } from '../ui/stamp';
 
@@ -164,7 +165,7 @@ export function statTiles(stats: ProjectStats): StatTile[] {
           ? undefined
           : String(stats.tasksPerWeek.reduce((sum, week) => sum + week.count, 0)),
       figureLabel: stats.tasksPerWeek.length === 0 ? undefined : 'runs in total',
-      lines: stats.tasksPerWeek.map((week) => ({
+      lines: stats.tasksPerWeek.slice(-WEEKS_SHOWN).map((week) => ({
         label: week.week,
         value: String(week.count),
         detail: week.failedCount > 0 ? `${week.failedCount} failed` : undefined,
@@ -174,7 +175,7 @@ export function statTiles(stats: ProjectStats): StatTile[] {
     {
       key: 'usage',
       title: 'Usage per week',
-      lines: stats.usagePerWeek.map((week) => ({
+      lines: stats.usagePerWeek.slice(-WEEKS_SHOWN).map((week) => ({
         label: week.week,
         value: `${week.agentMinutes}m`,
         detail: `${formatTokens(week.inputTokens)} in · ${formatTokens(week.outputTokens)} out`,

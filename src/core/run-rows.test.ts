@@ -6,7 +6,7 @@ import type {
   StoredNotification,
   TaskLogEntry,
 } from '../types/index';
-import { buildLogRows, interruptedNotices, resolveLogRow } from './run-rows';
+import { buildLogRows, interruptedNotices, isRunOutputExpired, resolveLogRow } from './run-rows';
 
 const taskLogEntry = (overrides: Partial<TaskLogEntry> = {}): TaskLogEntry => ({
   id: 'task-1',
@@ -349,5 +349,18 @@ describe('resolveLogRow', () => {
       [storedNotification({ id: 'notif-1', kind: 'reply' })],
     );
     expect(resolveLogRow(notifRows, 'notification:does-not-exist')).toBeUndefined();
+  });
+});
+
+describe('isRunOutputExpired', () => {
+  const now = Date.parse('2026-08-10T00:00:00.000Z');
+
+  it('expires output three days after the run ended', () => {
+    expect(isRunOutputExpired({ endedAt: '2026-08-06T23:59:59.000Z' }, now)).toBe(true);
+    expect(isRunOutputExpired({ endedAt: '2026-08-07T00:00:01.000Z' }, now)).toBe(false);
+  });
+
+  it('never expires a run that has not ended', () => {
+    expect(isRunOutputExpired({}, now)).toBe(false);
   });
 });

@@ -268,7 +268,7 @@ describe('logTaskCompletion usage', () => {
 });
 
 describe('logTaskCompletion retention', () => {
-  it('drops runs older than the retention window and keeps recent ones', async () => {
+  it('keeps every record, however old', async () => {
     const root = makeRoot();
     seed(root, [
       { id: 'aaaaaaaa-0000-0000-0000-000000000001', daysAgo: 10 },
@@ -279,17 +279,20 @@ describe('logTaskCompletion retention', () => {
     await logTaskCompletion(root, completed('cccccccc-0000-0000-0000-000000000004'), 'done');
 
     expect(ids(root)).toEqual([
+      'aaaaaaaa-0000-0000-0000-000000000001',
+      'aaaaaaaa-0000-0000-0000-000000000002',
       'bbbbbbbb-0000-0000-0000-000000000003',
       'cccccccc-0000-0000-0000-000000000004',
     ]);
   });
 
-  it('deletes the output files of dropped runs so no row outlives its log', async () => {
+  it('deletes output older than the window, and orphaned files with no record', async () => {
     const root = makeRoot();
     seed(root, [
       { id: 'aaaaaaaa-0000-0000-0000-000000000001', daysAgo: 10 },
       { id: 'bbbbbbbb-0000-0000-0000-000000000003', daysAgo: 1 },
     ]);
+    writeFileSync(join(root, 'papercamp', '.local', 'task-logs', 'orphan.log'), 'x', 'utf-8');
 
     await logTaskCompletion(root, completed('cccccccc-0000-0000-0000-000000000004'), 'done');
 
@@ -300,9 +303,19 @@ describe('logTaskCompletion retention', () => {
     ]);
   });
 
+  it('keeps the output of a run still in flight', async () => {
+    const root = makeRoot();
+    const id = 'dddddddd-0000-0000-0000-000000000009';
+    await logTaskStart(root, { ...completed(id), startedAt: '2026-09-08T10:00:00.000Z' });
+    await appendTaskOutput(root, { id, taskKind: 'phase' }, 'still going');
+
+    await logTaskCompletion(root, completed('cccccccc-0000-0000-0000-000000000004'), 'done');
+
+    expect(existsSync(join(root, 'papercamp', '.local', 'task-logs', `${id}.log`))).toBe(true);
+  });
+
   it('keeps the just-written run and its output', async () => {
     const root = makeRoot();
-    seed(root, [{ id: 'aaaaaaaa-0000-0000-0000-000000000001', daysAgo: 30 }]);
 
     const id = 'dddddddd-0000-0000-0000-000000000005';
     await logTaskCompletion(root, completed(id), 'error');

@@ -9,6 +9,17 @@ import type {
   TaskLogEntry,
 } from '../types/index';
 
+export const RUN_OUTPUT_DAYS = 3;
+
+/** Run records are kept for good; only their saved output expires. */
+export function isRunOutputExpired(
+  entry: Pick<TaskLogEntry, 'endedAt'>,
+  now: number = Date.now(),
+): boolean {
+  const ended = entry.endedAt ? Date.parse(entry.endedAt) : Number.NaN;
+  return ended < now - RUN_OUTPUT_DAYS * 24 * 60 * 60 * 1000;
+}
+
 const RUNNING_STATUSES: AgentTaskState['status'][] = ['starting', 'running', 'stopping'];
 
 /** The row a Stack panel task card links to: still in flight, or already rolled

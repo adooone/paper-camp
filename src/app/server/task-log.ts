@@ -1,6 +1,7 @@
 import { access, appendFile, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { readTaskLog } from '@/core/parse';
+import { isRunOutputExpired } from '@/core/run-rows';
 import type {
   AgentId,
   PhaseRunRecord,
@@ -11,38 +12,15 @@ import type {
 } from '@/types/index';
 import { localFile, readMaybe, taskLogFile } from './helpers';
 
-const RETENTION_DAYS = 3;
-const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000;
-
-// Serialized: rewriting tasks.log is read-modify-write, so concurrent completions would drop
-// each other. Also covers each completion's output-write + row-append, so a prune never sees one without the other.
+// Serialized: covers each completion's output-write + row-append, so an output sweep never sees one without the other.
 let taskChain: Promise<unknown> = Promise.resolve();
 
-// Drops runs past the retention window — rows and their output files, so no row outlives
-// its log. Best-effort: a failed prune never fails a task.
-async function pruneExpiredTasks(root: string): Promise<void> {
-  const path = localFile(root, 'tasks.log');
-  const raw = await readMaybe(path);
-  if (!raw) return;
-  const entries = readTaskLog(raw);
-  const cutoff = Date.now() - RETENTION_MS;
-  const kept = entries.filter((e) => {
-    const ended = e.endedAt ? Date.parse(e.endedAt) : Number.NaN;
-    return Number.isNaN(ended) || ended >= cutoff;
-  });
-  if (kept.length === entries.length) return;
-
-  await writeFile(path, kept.map((e) => `${JSON.stringify(e)}\n`).join(''), 'utf-8');
-
-  // Sweep by what survived, so files orphaned by an earlier prune are collected too.
-  const keptIds = new Set(kept.map((e) => e.id));
+// Records stay for good — stats, cost estimates and each idea's history read them.
+async function pruneExpiredOutput(root: string): Promise<void> {
+  const entries = readTaskLog(await readMaybe(localFile(root, 'tasks.log')));
+  const keptIds = new Set(entries.filter((e) => !isRunOutputExpired(e)).map((e) => e.id));
   const dir = dirname(taskLogFile(root, 'x'));
-  let files: string[];
-  try {
-    files = await readdir(dir);
-  } catch {
-    return;
-  }
+  const files = await readdir(dir).catch(() => [] as string[]);
   await Promise.all(
     files
       .filter((f) => f.endsWith('.log') && !keptIds.has(f.slice(0, -4)))
@@ -203,8 +181,8 @@ export function logTaskCompletion(
         console.error(`papercamp: could not append task ${task.id} to tasks.log:`, err);
       },
     );
-    await pruneExpiredTasks(root).catch((err) => {
-      console.error('papercamp: could not prune expired task logs:', err);
+    await pruneExpiredOutput(root).catch((err) => {
+      console.error('papercamp: could not prune expired run output:', err);
     });
   });
   taskChain = run.catch(() => undefined);

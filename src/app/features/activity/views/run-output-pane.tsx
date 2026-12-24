@@ -1,5 +1,6 @@
 import { Button, Skeleton, useToast } from '@dendelion/folk-ui';
 import { useEffect, useRef, useState } from 'react';
+import { RUN_OUTPUT_DAYS } from '@/core/run-rows';
 
 export interface LogOutputPaneProps {
   lines: string[] | null;
@@ -7,6 +8,8 @@ export interface LogOutputPaneProps {
   onRetry?: () => void;
   /** The run is still going: the pane says so and keeps its newest line in view. */
   live?: boolean;
+  /** Old enough that its output file has been deleted. */
+  expired?: boolean;
 }
 
 const paneClass =
@@ -19,7 +22,13 @@ const headerClass =
 // up to look at something keeps their place while new lines arrive.
 const FOLLOW_SLACK_PX = 48;
 
-export const LogOutputPane = ({ lines, failed, onRetry, live = false }: LogOutputPaneProps) => {
+export const LogOutputPane = ({
+  lines,
+  failed,
+  onRetry,
+  live = false,
+  expired = false,
+}: LogOutputPaneProps) => {
   const scrollRef = useRef<HTMLPreElement>(null);
   const [following, setFollowing] = useState(live);
   const { toast } = useToast();
@@ -107,8 +116,14 @@ export const LogOutputPane = ({ lines, failed, onRetry, live = false }: LogOutpu
         </div>
       ) : lineCount === 0 ? (
         <div className="flex items-center gap-2 p-4 font-handwritten text-sm text-desk-text-muted">
-          <span>{live ? "Waiting for the agent's first output…" : 'No output recorded.'}</span>
-          {retryButton}
+          <span>
+            {live
+              ? "Waiting for the agent's first output…"
+              : expired
+                ? `Output is only kept for ${RUN_OUTPUT_DAYS} days.`
+                : 'No output recorded.'}
+          </span>
+          {!expired && retryButton}
         </div>
       ) : (
         <pre
