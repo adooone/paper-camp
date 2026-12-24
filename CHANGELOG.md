@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.49.0](https://github.com/adooone/paper-camp/compare/v0.48.0...v0.49.0) (2026-12-24)
+
+### Features
+
+- **The desk's own features on new paper** (IDEA-339)
+- Cleaner web layout for the second client
+- Full-width dark status bar
+- Dev server relays the local daemon's projects
+- Richer project switcher rows
+- Switch between the classic and new desk
+- Tidy the new desk's page layout
+- Keep run records for good
+- Reorganise the new desk's sidebar
+- Float the new desk's header and Stack
+- Make the new desk's toolbar a kraft stripe
+
+### Bug Fixes
+
+- Pre-bundle react/jsx-runtime for the dev server
+- Comment ratio as a fraction
+- Say when start ignores --tailnet
+- Hub lists each paired machine's projects
+- **Agents commit only what they wrote** (IDEA-190)
+- Serialize writes to suggestions.md
+- Dismiss fixed findings reliably
+- Let the collapsed rail unfold the Stack
+- Match the new desk's unread count to the Log
+
 ## [0.48.0](https://github.com/adooone/paper-camp/compare/v0.47.0...v0.48.0) (2026-11-22)
 
 ### Features
