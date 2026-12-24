@@ -39,7 +39,9 @@ function StackBody({ onClose, onCollapse }: { onClose?: () => void; onCollapse?:
 }
 
 export function StackPanel({ dock }: { dock: StackDockState }) {
-  const { panelRef, agentActive } = useStackPanel(dock.open, dock.docked, dock.hide);
+  // The collapsed rail lives in the same element, and a closed panel is made inert.
+  const interactive = dock.docked || dock.open;
+  const { panelRef, agentActive } = useStackPanel(interactive, dock.docked, dock.hide);
   return (
     <>
       {dock.docked ? (
