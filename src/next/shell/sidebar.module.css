@@ -1,6 +1,6 @@
 .sidebar {
   position: fixed;
-  top: calc(var(--next-chrome-top) + var(--next-inset));
+  top: calc(var(--next-bar-height) + var(--next-inset));
   bottom: var(--next-inset);
   left: var(--next-inset);
   z-index: 30;

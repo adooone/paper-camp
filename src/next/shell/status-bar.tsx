@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { useRefreshAll } from '@/app/features/plans/actions/refresh-button';
 import { useStatusBar } from '@/app/hooks/use-status-bar';
 import { switchToClassicDesk } from '@/app/services/desk-switch';
-import { chalkSurface } from '../ui/chalk-surface';
 import { Hand } from '../ui/hand';
 import { IconButton } from '../ui/icon-button';
 import { Glyph, NAV_ICONS } from './nav-icons';
@@ -45,7 +44,7 @@ export function StatusBar({ onOpen }: { onOpen: (path: string) => void }) {
   const facts = useStatusBar();
   const { refresh, refreshing } = useRefreshAll();
   return (
-    <div className={`${styles.bar} ${chalkSurface}`} role="status" aria-label="Repository status">
+    <div className={styles.bar} role="status" aria-label="Repository status">
       <div className={styles.group}>
         <Items items={repoItems(facts)} onOpen={onOpen} />
       </div>

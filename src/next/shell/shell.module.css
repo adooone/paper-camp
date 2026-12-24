@@ -20,7 +20,6 @@
 @media (min-width: 1024px) {
   .root {
     --next-bar-height: 38px;
-    --next-chrome-top: calc(var(--next-inset) + var(--next-bar-height));
     --next-title-height: 60px;
     --next-crumb-height: 44px;
     --next-control-pad: 5px 12px;
@@ -48,7 +47,7 @@
 
   /* Keeps a control reached with the keyboard clear of the pinned title row. */
   .body :is(a, button, input, select, textarea) {
-    scroll-margin-top: calc(var(--next-chrome-top) + var(--next-title-height) + 12px);
+    scroll-margin-top: calc(var(--next-bar-height) + var(--next-title-height) + 12px);
   }
 }
 

@@ -1,21 +1,17 @@
 .bar {
   position: fixed;
-  top: var(--next-inset);
-  right: var(--next-inset);
-  left: var(--next-inset);
+  top: 0;
+  right: 0;
+  left: 0;
   z-index: 25;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   height: var(--next-bar-height);
-  padding: 0 8px;
-  border: 1px solid var(--next-stroke);
-  border-radius: var(--next-radius-lg);
-  box-shadow: var(--next-card-shadow);
-  background-color: var(--pui-chalk-bg);
-  background-image: var(--pui-chalk-texture);
-  background-size: 200px 200px;
+  padding: 0 var(--next-inset);
+  border-bottom: 1px solid var(--next-slab-edge);
+  background-color: var(--next-kraft);
   white-space: nowrap;
 }
 
@@ -61,19 +57,23 @@
 }
 
 @media (hover: hover) {
-  .link:hover {
-    background-color: var(--next-stroke-soft);
+  .link:not(.warn, .fail):hover {
+    background-color: var(--next-kraft-deep);
   }
 }
 
 .warn {
-  --next-ink: var(--next-accent-amber-dark);
-
   background-color: var(--next-wash-amber);
 }
 
-.fail {
-  --next-ink: var(--next-danger);
+.warn svg {
+  color: var(--next-accent-amber-dark);
+}
 
+.fail {
   background-color: var(--next-wash-rose);
+}
+
+.fail svg {
+  color: var(--next-danger);
 }
