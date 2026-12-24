@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { appendNotification } from '../app/server/notification-log';
 import { logTaskCompletion, logTaskStart } from '../app/server/task-log';
 import { localFile, planFile, readCorpus } from '../core/corpus';
@@ -29,6 +29,7 @@ import {
 } from '../core/night-suggestions';
 import { readTaskLog } from '../core/parse';
 import { todayDateString } from '../core/serialize';
+import { updateSuggestions } from '../core/suggestions-file';
 import {
   type ChunkHealth,
   coerceDefaultAgents,
@@ -276,8 +277,6 @@ async function reportNightPass(
   const dropped = result.findings.length - accepted.length;
   if (accepted.length === 0) return { written: 0, dropped };
 
-  const suggestionsPath = planFile(project.path, 'suggestions.md');
-  const raw = await readFile(suggestionsPath, 'utf-8').catch(() => '');
   const date = todayDateString();
   const entries: NightSuggestionEntry[] = accepted.map((finding: NightFinding) => ({
     date,
@@ -289,7 +288,7 @@ async function reportNightPass(
     severity: finding.severity,
     message: finding.message,
   }));
-  await writeFile(suggestionsPath, appendNightFindings(raw, entries), 'utf-8');
+  await updateSuggestions(project.path, (raw) => appendNightFindings(raw, entries));
   await appendNotification(project.path, {
     id: randomUUID(),
     kind: 'night-review-findings',

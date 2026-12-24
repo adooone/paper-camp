@@ -1,5 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { parseNightCheckFindings, parseNightConfirmVerdict } from './night-findings';
+import type { NightSuggestionEntry } from '../types/index';
+import {
+  nightFindingTitle,
+  parseNightCheckFindings,
+  parseNightConfirmVerdict,
+} from './night-findings';
+
+describe('nightFindingTitle', () => {
+  const finding = (file: string): NightSuggestionEntry => ({
+    date: '2026-09-10',
+    check: 'bugs',
+    chunk: 'src/core',
+    file,
+    line: 12,
+    commit: 'abc1234',
+    severity: 'high',
+    message: 'Off-by-one.',
+  });
+
+  it('names the check and the file without its folders', () => {
+    expect(nightFindingTitle(finding('src/core/a.ts'))).toBe('bugs: a.ts');
+    expect(nightFindingTitle(finding('README.md'))).toBe('bugs: README.md');
+  });
+});
 
 describe('parseNightCheckFindings', () => {
   it('parses a well-formed findings array', () => {

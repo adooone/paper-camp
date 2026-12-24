@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { SimilarityCandidate } from '@/app/features/plans/helpers';
 import { createIdea, readCorpus, updateEntity } from '@/core/corpus';
+import { nightFindingTitle } from '@/core/night-findings';
 import { removeNightFindingLine } from '@/core/night-suggestions';
 import { readEntities } from '@/core/readers';
 import {
@@ -21,6 +22,7 @@ import {
   removeSuggestionLine,
   todayDateString,
 } from '@/core/serialize';
+import { updateSuggestions } from '@/core/suggestions-file';
 import type { NightSuggestionEntry, RoadmapItem, SuggestionEntry } from '@/types/index';
 import type { AgentTask } from '../../agent';
 import { planFile, readMaybe } from '../../helpers';
@@ -30,12 +32,6 @@ import { applyPrioritiseVerdict, getPrioritiseVerdict } from '../../prioritise';
 import type { Route, RouteContext } from '../types';
 
 const NIGHT_FINDING_TITLE_MAX = 40;
-
-function nightFindingTitle(finding: NightSuggestionEntry): string {
-  const base = finding.file.split('/').pop() ?? finding.file;
-  const title = `${finding.check}: ${base}`;
-  return title.length > NIGHT_FINDING_TITLE_MAX ? title.slice(0, NIGHT_FINDING_TITLE_MAX) : title;
-}
 
 function nightFindingBody(finding: NightSuggestionEntry): string {
   const location = finding.line ? `${finding.file}:${finding.line}` : finding.file;
@@ -134,18 +130,21 @@ export function ideaRoutes({ root, agent, activity }: RouteContext): Route[] {
           sendJson(res, 400, { error: 'suggestion is required' });
           return;
         }
-        const suggestionsPath = planFile(root, 'suggestions.md');
-        const raw = await readMaybe(suggestionsPath);
-        const updated = removeSuggestionLine(raw, suggestion);
-        if (updated === raw) {
+        let newId: string | undefined;
+        const removed = await updateSuggestions(root, async (raw) => {
+          const updated = removeSuggestionLine(raw, suggestion);
+          if (updated !== raw) {
+            newId = await createIdea(root, {
+              title: suggestion.title,
+              content: suggestion.description,
+            });
+          }
+          return updated;
+        });
+        if (!removed) {
           sendJson(res, 404, { error: 'suggestion not found' });
           return;
         }
-        const newId = await createIdea(root, {
-          title: suggestion.title,
-          content: suggestion.description,
-        });
-        await writeFile(suggestionsPath, updated, 'utf-8');
         activity.notifyChanged('corpus');
         sendJson(res, 201, { ok: true, id: newId });
       },
@@ -425,14 +424,10 @@ export function ideaRoutes({ root, agent, activity }: RouteContext): Route[] {
           sendJson(res, 400, { error: 'suggestion is required' });
           return;
         }
-        const suggestionsPath = planFile(root, 'suggestions.md');
-        const raw = await readMaybe(suggestionsPath);
-        const updated = removeSuggestionLine(raw, suggestion);
-        if (updated === raw) {
+        if (!(await updateSuggestions(root, (raw) => removeSuggestionLine(raw, suggestion)))) {
           sendJson(res, 404, { error: 'suggestion not found' });
           return;
         }
-        await writeFile(suggestionsPath, updated, 'utf-8');
         activity.notifyChanged('corpus');
         sendJson(res, 200, { ok: true });
       },
@@ -449,18 +444,21 @@ export function ideaRoutes({ root, agent, activity }: RouteContext): Route[] {
           sendJson(res, 400, { error: 'finding is required' });
           return;
         }
-        const suggestionsPath = planFile(root, 'suggestions.md');
-        const raw = await readMaybe(suggestionsPath);
-        const updated = removeNightFindingLine(raw, finding);
-        if (updated === raw) {
+        let newId: string | undefined;
+        const removed = await updateSuggestions(root, async (raw) => {
+          const updated = removeNightFindingLine(raw, finding);
+          if (updated !== raw) {
+            newId = await createIdea(root, {
+              title: nightFindingTitle(finding).slice(0, NIGHT_FINDING_TITLE_MAX),
+              content: nightFindingBody(finding),
+            });
+          }
+          return updated;
+        });
+        if (!removed) {
           sendJson(res, 404, { error: 'finding not found' });
           return;
         }
-        const newId = await createIdea(root, {
-          title: nightFindingTitle(finding),
-          content: nightFindingBody(finding),
-        });
-        await writeFile(suggestionsPath, updated, 'utf-8');
         activity.notifyChanged('corpus');
         sendJson(res, 201, { ok: true, id: newId });
       },
@@ -477,14 +475,10 @@ export function ideaRoutes({ root, agent, activity }: RouteContext): Route[] {
           sendJson(res, 400, { error: 'finding is required' });
           return;
         }
-        const suggestionsPath = planFile(root, 'suggestions.md');
-        const raw = await readMaybe(suggestionsPath);
-        const updated = removeNightFindingLine(raw, finding);
-        if (updated === raw) {
+        if (!(await updateSuggestions(root, (raw) => removeNightFindingLine(raw, finding)))) {
           sendJson(res, 404, { error: 'finding not found' });
           return;
         }
-        await writeFile(suggestionsPath, updated, 'utf-8');
         activity.notifyChanged('corpus');
         sendJson(res, 200, { ok: true });
       },

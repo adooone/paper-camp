@@ -199,7 +199,7 @@ describe('runNight', () => {
             projectMissing: false,
             gate: {
               open: false,
-              reasons: ['task-running'],
+              reasons: ['task-running', 'open-findings'],
               fiveHourUtilizationPct: 10,
               sevenDayUtilizationPct: 20,
             },
@@ -227,7 +227,9 @@ describe('runNight', () => {
       const logs = captureLogs();
       await runNight('status');
       logs.restore();
-      expect(logs.output).toContain('gate:           blocked — an agent task is running');
+      expect(logs.output).toContain(
+        'gate:           blocked — an agent task is running, findings from the last review are still open',
+      );
     } finally {
       await Promise.all(servers.map((s) => new Promise((r) => s.close(r))));
     }

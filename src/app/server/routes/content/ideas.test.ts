@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -124,6 +124,25 @@ describe('POST /api/night-findings/promote', () => {
 
     const suggestions = await readFile(join(root, 'papercamp', 'suggestions.md'), 'utf-8');
     expect(suggestions).not.toContain('night:');
+  });
+
+  it('caps the idea title at 40 characters', async () => {
+    const root = await makeRoot();
+    const file = 'src/core/a-file-name-far-too-long-for-an-idea-title.ts';
+    await writeSuggestions(
+      root,
+      `## Night findings\n${NIGHT_FINDING_LINE.replace('src/core/a.ts', file)}\n`,
+    );
+    const { res, json } = fakeRes();
+    await route(root, 'POST', '/api/night-findings/promote').handle(
+      fakeReq(JSON.stringify({ finding: { ...NIGHT_FINDING, file } })),
+      res,
+    );
+    const { id } = json() as { id: string };
+    const idea = await readFile(join(root, 'papercamp', 'ideas', `${id}.md`), 'utf-8');
+    expect(parseEntityFile(idea).entries[0]?.title).toBe(
+      'bugs: a-file-name-far-too-long-for-an-id',
+    );
   });
 
   it('rejects a missing finding', async () => {
@@ -304,5 +323,39 @@ describe('POST /api/ideas/prioritise', () => {
     resolveFirstPrompt(JSON.stringify({ order: ['IDEA-1'], why: ['because'] }));
     await firstCall;
     expect(firstRes.status()).toBe(200);
+  });
+});
+
+describe('overlapping suggestions.md changes', () => {
+  const lineAt = (line: number) => NIGHT_FINDING_LINE.replace('line=12', `line=${line}`);
+  const post = async (root: string, action: string, line: number) => {
+    const { res, status } = fakeRes();
+    await route(root, 'POST', `/api/night-findings/${action}`).handle(
+      fakeReq(JSON.stringify({ finding: { ...NIGHT_FINDING, line } })),
+      res,
+    );
+    return status();
+  };
+
+  it('applies every dismissal that arrives at once', async () => {
+    const root = await makeRoot();
+    const lines = [1, 2, 3, 4, 5, 6, 7, 8];
+    await writeSuggestions(root, `## Night findings\n${lines.map(lineAt).join('\n')}\n`);
+
+    const statuses = await Promise.all(lines.slice(0, 7).map((n) => post(root, 'dismiss', n)));
+
+    expect(statuses).toEqual(Array(7).fill(200));
+    const suggestions = await readFile(join(root, 'papercamp', 'suggestions.md'), 'utf-8');
+    expect(suggestions).toBe(`## Night findings\n${lineAt(8)}\n`);
+  });
+
+  it('mints one idea when the same finding is promoted twice at once', async () => {
+    const root = await makeRoot();
+    await writeSuggestions(root, `## Night findings\n${NIGHT_FINDING_LINE}\n`);
+
+    const statuses = await Promise.all([post(root, 'promote', 12), post(root, 'promote', 12)]);
+
+    expect(statuses.sort()).toEqual([201, 404]);
+    expect(await readdir(join(root, 'papercamp', 'ideas'))).toHaveLength(1);
   });
 });
