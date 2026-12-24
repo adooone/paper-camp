@@ -36,6 +36,12 @@
   padding-top: 4px;
 }
 
+.headSide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .inline {
   align-self: flex-start;
 }

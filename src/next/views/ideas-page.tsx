@@ -1,7 +1,9 @@
 import { useNavigate, useParams } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useMediaQuery } from '@/app/hooks/use-media-query';
 import type { WorklistEntry } from '@/types/index';
 import { useIdeasScreen } from '../hooks/use-ideas-screen';
+import { NewIdeaSheet } from '../idea/new-idea-sheet';
 import {
   isFoldable,
   progressOf,
@@ -12,10 +14,12 @@ import {
   WORK_TABS,
   type WorkTab,
 } from '../shell/ideas-model';
+import { PageControls } from '../shell/page-controls';
 import { relativeDay } from '../shell/repo-status';
 import { entityPath, ideaPath, SCREEN_PATHS, WIDE_QUERY } from '../shell/screens';
 import { Button } from '../ui/button';
 import { EmptyState } from '../ui/empty-state';
+import { Field } from '../ui/form';
 import { Hand } from '../ui/hand';
 import { KraftCard } from '../ui/kraft-card';
 import { ListLabel, ListRow, Rows } from '../ui/list';
@@ -39,6 +43,14 @@ export const IdeasPage = () => {
   const back = () => void navigate({ to: boardId ? ideaPath(boardId) : SCREEN_PATHS.ideas });
   const open = (entry: WorklistEntry) => () => void navigate({ to: entityPath(entry) });
   const ready = screen.load === 'ready';
+  const searching = screen.query.trim() !== '';
+  const [adding, setAdding] = useState(false);
+  const addIdea = async (title: string, content: string) => {
+    const added = await screen.add(title, content);
+    if ('error' in added) return added.error;
+    void navigate({ to: ideaPath(added.id) });
+    return null;
+  };
 
   const segments = (
     <SubIsland
@@ -76,9 +88,27 @@ export const IdeasPage = () => {
     </Rows>
   );
 
+  const actions = (
+    <div className={styles.toolbar}>
+      <Field
+        type="search"
+        label="Search ideas"
+        value={screen.query}
+        onChange={screen.setQuery}
+        placeholder="Search ideas…"
+      />
+      <Button
+        label="New idea"
+        size="sm"
+        onPress={() => setAdding(true)}
+        className={styles.newIdea}
+      />
+    </div>
+  );
+
   const list = (
     <div className={styles.listColumn}>
-      {wide ? segments : null}
+      <PageControls tabs={wide ? segments : undefined} actions={actions} />
       {screen.load === 'loading' ? <SkeletonRows /> : null}
       {screen.load === 'unreachable' ? (
         <KraftCard>
@@ -103,14 +133,15 @@ export const IdeasPage = () => {
       {ready && screen.entries.length > 0 && screen.groups.length === 0 ? (
         <div className={styles.centered}>
           <Hand size="base" color="inkSoft">
-            {TAB_EMPTY[screen.tab]}
+            {searching ? `Nothing matches “${screen.query.trim()}”.` : TAB_EMPTY[screen.tab]}
           </Hand>
         </div>
       ) : null}
       {screen.groups.map((group) => {
-        const foldable = isFoldable(group.status);
-        const isOpen = screen.isOpen(group.status);
+        const foldable = isFoldable(group.status) && !searching;
+        const isOpen = searching || screen.isOpen(group.status);
         const count = group.entries.length;
+        const hidden = count - screen.limitOf(group.status);
         return (
           <div key={group.status} className={styles.group}>
             <ListLabel
@@ -123,7 +154,17 @@ export const IdeasPage = () => {
             >
               {STATUS_HEADING[group.status]}
             </ListLabel>
-            {isOpen ? groupRows(group.entries) : null}
+            {isOpen ? groupRows(group.entries.slice(0, screen.limitOf(group.status))) : null}
+            {isOpen && hidden > 0 ? (
+              <Button
+                label={`Show more (${hidden})`}
+                accessibilityLabel={`Show more ${STATUS_HEADING[group.status].toLowerCase()}, ${hidden} hidden`}
+                variant="secondary"
+                size="sm"
+                onPress={() => screen.showMore(group.status)}
+                className={styles.more}
+              />
+            ) : null}
           </div>
         );
       })}
@@ -132,12 +173,15 @@ export const IdeasPage = () => {
   );
 
   return (
-    <Split
-      listLabel="Ideas"
-      detailLabel="Idea"
-      list={list}
-      detail={ideaId ? <IdeaColumn ideaId={ideaId} onBack={wide ? undefined : back} /> : null}
-      detailOpen={Boolean(ideaId)}
-    />
+    <>
+      <Split
+        listLabel="Ideas"
+        detailLabel="Idea"
+        list={list}
+        detail={ideaId ? <IdeaColumn ideaId={ideaId} onBack={wide ? undefined : back} /> : null}
+        detailOpen={Boolean(ideaId)}
+      />
+      <NewIdeaSheet visible={adding} onAdd={addIdea} onClose={() => setAdding(false)} />
+    </>
   );
 };

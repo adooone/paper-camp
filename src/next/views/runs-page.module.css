@@ -17,6 +17,11 @@
   gap: 8px;
 }
 
+.more {
+  align-self: center;
+  margin-top: 8px;
+}
+
 .centered {
   padding: 24px;
   text-align: center;
@@ -24,6 +29,6 @@
 
 @media (min-width: 1024px) {
   .rows {
-    padding: 0 8px 16px 16px;
+    padding: 0 16px 16px;
   }
 }

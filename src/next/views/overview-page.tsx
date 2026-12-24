@@ -3,6 +3,7 @@ import type { LogRow, WorklistEntry } from '@/types/index';
 import { useOverviewScreen } from '../hooks/use-overview-screen';
 import { LogListRow } from '../runs/run-row';
 import { progressOf, STATUS_LABEL, STATUS_MEANING, statusOf } from '../shell/ideas-model';
+import { relativeDay } from '../shell/repo-status';
 import { entityPath, runPath, SCREEN_PATHS } from '../shell/screens';
 import { Button } from '../ui/button';
 import { Hand } from '../ui/hand';
@@ -63,45 +64,114 @@ export const OverviewPage = () => {
         </div>
       ) : null}
 
-      {screen.running.length > 0 ? (
-        <section className={styles.block} aria-label="Running now">
-          <ListLabel>Running now</ListLabel>
-          <Rows>{runRows(screen.running)}</Rows>
-        </section>
-      ) : null}
+      <div className={styles.columns}>
+        <div className={styles.column}>
+          {screen.running.length > 0 ? (
+            <section className={styles.block} aria-label="Running now">
+              <ListLabel>Running now</ListLabel>
+              <Rows>{runRows(screen.running)}</Rows>
+            </section>
+          ) : null}
 
-      <section className={styles.block} aria-label="Waiting on you">
-        <ListLabel>Waiting on you</ListLabel>
-        {waiting === 0 ? (
-          <Hand size="sm" color="inkSoft" className={styles.quiet}>
-            Nothing needs you right now.
-          </Hand>
-        ) : (
-          <Rows>
-            {runRows(screen.questions)}
-            <IdeaRows entries={screen.inReview} onOpen={openIdea} />
-            {screen.findings ? (
+          <section className={styles.block} aria-label="Waiting on you">
+            <ListLabel>Waiting on you</ListLabel>
+            {waiting === 0 ? (
+              <Hand size="sm" color="inkSoft" className={styles.quiet}>
+                Nothing needs you right now.
+              </Hand>
+            ) : (
+              <Rows>
+                {runRows(screen.questions)}
+                <IdeaRows entries={screen.inReview} onOpen={openIdea} />
+                {screen.findings ? (
+                  <ListRow
+                    eyebrow="night"
+                    title="Night report"
+                    detail={screen.findings}
+                    trailing={<Stamp meaning="parked">open</Stamp>}
+                    accessibilityLabel="Open the night report"
+                    onPress={openScreen(SCREEN_PATHS.night)}
+                  />
+                ) : null}
+              </Rows>
+            )}
+          </section>
+
+          {screen.inProgress.length > 0 ? (
+            <section className={styles.block} aria-label="In progress">
+              <ListLabel>In progress</ListLabel>
+              <Rows>
+                <IdeaRows entries={screen.inProgress} onOpen={openIdea} />
+              </Rows>
+            </section>
+          ) : null}
+        </div>
+        <div className={styles.column}>
+          <section className={styles.block} aria-label="Repository">
+            <ListLabel>Repository</ListLabel>
+            <Rows>
               <ListRow
-                eyebrow="night"
-                title="Night report"
-                detail={screen.findings}
-                trailing={<Stamp meaning="parked">open</Stamp>}
-                accessibilityLabel="Open the night report"
-                onPress={openScreen(SCREEN_PATHS.night)}
+                title={screen.repo?.branch ?? 'Git'}
+                detail={
+                  screen.repo?.line ??
+                  (screen.load === 'unreachable' ? "Couldn't be read." : 'Checking…')
+                }
+                accessibilityLabel="Open git"
+                onPress={openScreen(SCREEN_PATHS.git)}
               />
-            ) : null}
-          </Rows>
-        )}
-      </section>
-
-      {screen.inProgress.length > 0 ? (
-        <section className={styles.block} aria-label="In progress">
-          <ListLabel>In progress</ListLabel>
-          <Rows>
-            <IdeaRows entries={screen.inProgress} onOpen={openIdea} />
-          </Rows>
-        </section>
-      ) : null}
+            </Rows>
+          </section>
+          {screen.recentRuns.length > 0 ? (
+            <section className={styles.block} aria-label="Recent runs">
+              <ListLabel
+                trailing={
+                  <Button
+                    label="All runs"
+                    variant="ghost"
+                    size="xs"
+                    onPress={openScreen(SCREEN_PATHS.log)}
+                  />
+                }
+              >
+                Recent runs
+              </ListLabel>
+              <Rows>{runRows(screen.recentRuns)}</Rows>
+            </section>
+          ) : null}
+          {screen.finished.length > 0 ? (
+            <section className={styles.block} aria-label="Recently finished">
+              <ListLabel
+                trailing={
+                  <Button
+                    label="All ideas"
+                    variant="ghost"
+                    size="xs"
+                    onPress={openScreen(SCREEN_PATHS.ideas)}
+                  />
+                }
+              >
+                Recently finished
+              </ListLabel>
+              <Rows>
+                {screen.finished.map((entry) => (
+                  <ListRow
+                    key={entry.id}
+                    eyebrow={entry.id}
+                    title={entry.title}
+                    trailing={
+                      <Hand size="xs" color="inkFaint">
+                        {relativeDay(entry.updated ?? entry.created)}
+                      </Hand>
+                    }
+                    accessibilityLabel={`Open ${entry.title}`}
+                    onPress={() => openIdea(entry)}
+                  />
+                ))}
+              </Rows>
+            </section>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 };

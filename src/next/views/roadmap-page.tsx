@@ -6,6 +6,7 @@ import { ItemRow } from '../roadmap/item-row';
 import { ItemView } from '../roadmap/item-view';
 import styles from '../roadmap/roadmap.module.css';
 import { BackHeader } from '../shell/back-header';
+import { PageControls } from '../shell/page-controls';
 import {
   findItem,
   goalLine,
@@ -16,6 +17,7 @@ import {
 import { ideaPath, roadmapItemPath, SCREEN_PATHS } from '../shell/screens';
 import { Button } from '../ui/button';
 import { EmptyState } from '../ui/empty-state';
+import { Field } from '../ui/form';
 import { Hand } from '../ui/hand';
 import { ListLabel, ListRow, Rows } from '../ui/list';
 import { SkeletonRows } from '../ui/skeleton-rows';
@@ -72,14 +74,16 @@ export const RoadmapPage = () => {
                 {goalLine(roadmap.goal)}
               </Hand>
             ) : null}
-            {/* folk-ui's Input is a sketched field; the phone's search is a plain stroked input. */}
-            <input
-              type="search"
-              value={screen.search}
-              onChange={(event) => screen.setSearch(event.target.value)}
-              placeholder="Search roadmap…"
-              aria-label="Search roadmap"
-              className={styles.search}
+            <PageControls
+              actions={
+                <Field
+                  type="search"
+                  label="Search roadmap"
+                  value={screen.search}
+                  onChange={screen.setSearch}
+                  placeholder="Search roadmap…"
+                />
+              }
             />
             {horizons.map((horizon) => (
               <HorizonGroup

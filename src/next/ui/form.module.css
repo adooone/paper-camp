@@ -40,6 +40,10 @@
   color: var(--next-ink-faint);
 }
 
+.textArea {
+  resize: vertical;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

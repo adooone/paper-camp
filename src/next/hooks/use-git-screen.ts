@@ -37,6 +37,7 @@ export interface GitScreenState {
   outcome: GitOutcome | null;
   handingOff: boolean;
   committing: boolean;
+  revealDiff: (path: string) => void;
   openCommit: () => void;
   closeCommit: () => void;
   reload: () => Promise<void>;
@@ -89,6 +90,7 @@ export function useGitScreen(): GitScreenState {
   const setRunning = useAppStore((state) => state.setActiveGitAction);
   const loadGitStatus = useAppStore((state) => state.loadGitStatus);
   const loadGitLog = useAppStore((state) => state.loadGitLog);
+  const setDiffCollapsed = useAppStore((state) => state.setDiffCollapsed);
   const [outcome, setOutcome] = useState<GitOutcome | null>(null);
   const [handingOff, setHandingOff] = useState(false);
   const [committing, setCommitting] = useState(false);
@@ -164,6 +166,7 @@ export function useGitScreen(): GitScreenState {
       outcome,
       handingOff,
       committing,
+      revealDiff: (path) => setDiffCollapsed(path, false),
       openCommit: () => setCommitting(true),
       closeCommit: () => setCommitting(false),
       reload,
@@ -190,5 +193,6 @@ export function useGitScreen(): GitScreenState {
     run,
     handOff,
     commit,
+    setDiffCollapsed,
   ]);
 }

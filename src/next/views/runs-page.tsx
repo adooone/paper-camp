@@ -5,10 +5,12 @@ import { useEntryScreen } from '../hooks/use-entry-screen';
 import { useProjectName } from '../hooks/use-project-name';
 import { useLogScreen } from '../hooks/use-runs-screen';
 import { EntryView } from '../runs/entry-view';
-import { LogFilters } from '../runs/run-filters';
+import { LogFilters, LogKindFilter, LogStatusFilter } from '../runs/run-filters';
 import { LogListRow } from '../runs/run-row';
 import { BackHeader } from '../shell/back-header';
+import { PageControls } from '../shell/page-controls';
 import { ideaPath, runPath, SCREEN_PATHS, WIDE_QUERY } from '../shell/screens';
+import { Button } from '../ui/button';
 import { EmptyState } from '../ui/empty-state';
 import { Hand } from '../ui/hand';
 import { ListLabel, Rows } from '../ui/list';
@@ -62,7 +64,14 @@ export const LogPage = () => {
         onBack={() => void navigate({ to: SCREEN_PATHS.projects })}
         label={projectName ?? 'Log'}
       />
-      <LogFilters filters={screen.filters} onStatus={screen.setStatus} onKind={screen.setKind} />
+      {wide ? (
+        <PageControls
+          tabs={<LogStatusFilter filters={screen.filters} onStatus={screen.setStatus} />}
+          actions={<LogKindFilter filters={screen.filters} onKind={screen.setKind} />}
+        />
+      ) : (
+        <LogFilters filters={screen.filters} onStatus={screen.setStatus} onKind={screen.setKind} />
+      )}
       <div className={styles.rows}>
         {visible === 0 && screen.load === 'loading' ? <SkeletonRows /> : null}
         {visible === 0 && screen.load === 'unreachable' ? (
@@ -93,6 +102,15 @@ export const LogPage = () => {
           </div>
         ) : null}
         {screen.feed.length > 0 ? runRows(screen.feed) : null}
+        {screen.hiddenCount > 0 ? (
+          <Button
+            label={`Show more (${screen.hiddenCount})`}
+            variant="secondary"
+            size="sm"
+            onPress={screen.showMore}
+            className={styles.more}
+          />
+        ) : null}
       </div>
     </div>
   );

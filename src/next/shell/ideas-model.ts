@@ -14,6 +14,8 @@ export const STATUS_ORDER: readonly PlanStatus[] = [
   'dropped',
 ];
 
+export const GROUP_PAGE_SIZE = 30;
+
 export const FOLDED_BY_DEFAULT: readonly PlanStatus[] = ['dropped'];
 
 const TAB_STATUSES: Record<WorkTab, readonly PlanStatus[]> = {
@@ -72,10 +74,21 @@ export const statusOf = (entry: { status?: EntityStatus }): PlanStatus =>
 export const progressOf = (entry: WorklistEntry): string | null =>
   entry.phasesTotal === 0 ? null : `${entry.phasesDone} / ${entry.phasesTotal} phases`;
 
+export const matchesQuery = (entry: WorklistEntry, query: string): boolean => {
+  const needle = query.trim().toLowerCase();
+  return entry.title.toLowerCase().includes(needle) || entry.id.toLowerCase().includes(needle);
+};
+
+const dayOf = (entry: WorklistEntry): string => entry.updated ?? entry.created;
+
+/** Dates carry no time of day, so ids settle entries touched on the same day. */
+export const newestFirst = (a: WorklistEntry, b: WorklistEntry): number =>
+  dayOf(b).localeCompare(dayOf(a)) || b.id.localeCompare(a.id, 'en', { numeric: true });
+
 export const ideaGroups = (entries: readonly WorklistEntry[], tab: WorkTab): IdeaGroup[] =>
   STATUS_ORDER.filter((status) => TAB_STATUSES[tab].includes(status)).flatMap((status) => {
     const inGroup = entries.filter((entry) => statusOf(entry) === status);
-    return inGroup.length > 0 ? [{ status, entries: inGroup }] : [];
+    return inGroup.length > 0 ? [{ status, entries: inGroup.sort(newestFirst) }] : [];
   });
 
 export const tabCounts = (entries: readonly WorklistEntry[]): Record<WorkTab, number> => {

@@ -1,6 +1,7 @@
 import { Button } from '../ui/button';
 import { Hand } from '../ui/hand';
 import { Stamp } from '../ui/stamp';
+import type { ControlSlotRefs } from './page-controls';
 import type { Crumb } from './screens';
 import styles from './title-row.module.css';
 
@@ -12,6 +13,7 @@ interface TitleRowProps {
   onOpenSwitcher: () => void;
   stamp?: string;
   onSwitchDesk?: () => void;
+  controls?: ControlSlotRefs;
 }
 
 function Crumbs({ crumbs, onOpen }: { crumbs: Crumb[]; onOpen?: (path: string) => void }) {
@@ -52,11 +54,28 @@ export function TitleRow({
   onOpenSwitcher,
   stamp,
   onSwitchDesk,
+  controls,
 }: TitleRowProps) {
   if (crumbs.length > 0) {
     return (
       <header className={`${styles.row} ${styles.crumbRow}`}>
         <Crumbs crumbs={crumbs} onOpen={onOpenCrumb} />
+      </header>
+    );
+  }
+  if (controls) {
+    return (
+      <header className={styles.wideHeader}>
+        <div className={`${styles.row} ${styles.wideRow}`}>
+          <div className={styles.wideTitle}>
+            <Hand as="h1" font="display" size="2xl" numberOfLines={1}>
+              {title}
+            </Hand>
+            {stamp ? <Stamp meaning="running">{stamp}</Stamp> : null}
+          </div>
+          <div ref={controls.tabs} className={styles.tabs} />
+          <div ref={controls.actions} className={styles.actions} />
+        </div>
       </header>
     );
   }

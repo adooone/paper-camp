@@ -23,9 +23,16 @@
   }
 
   .frame {
+    --next-page-width: 1112px;
+    --next-reading-width: 792px;
+
     max-width: none;
     margin: 0;
     padding: var(--next-bar-height) 8px 0 calc(var(--next-sidebar-width) + 8px);
+  }
+
+  .frame > * {
+    max-width: var(--next-page-width);
   }
 
   .body {

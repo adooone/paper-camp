@@ -189,7 +189,6 @@
   grid-template-columns: minmax(0, 1fr) 260px;
   align-items: start;
   gap: 32px;
-  max-width: 1120px;
   padding: 8px 16px 32px;
 }
 

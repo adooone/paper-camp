@@ -2,9 +2,3 @@
 .detail {
   min-width: 0;
 }
-
-@media (min-width: 1024px) {
-  .list {
-    max-width: 1080px;
-  }
-}

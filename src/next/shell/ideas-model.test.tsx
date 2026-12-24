@@ -5,6 +5,7 @@ import {
   firstFilledTab,
   ideaGroups,
   isFoldable,
+  matchesQuery,
   progressOf,
   rowFacts,
   statusOf,
@@ -80,6 +81,30 @@ describe('ideaGroups', () => {
       'idea',
     ]);
     expect(ideaGroups([], 'review')).toEqual([]);
+  });
+});
+
+describe('finding an idea', () => {
+  it('lists the most recently touched first, then the higher number', () => {
+    const done = [
+      entry('IDEA-9', 'done'),
+      { ...entry('IDEA-1', 'done'), updated: '2026-12-20' },
+      entry('IDEA-10', 'done'),
+    ];
+    expect(ideaGroups(done, 'done')[0].entries.map((item) => item.id)).toEqual([
+      'IDEA-1',
+      'IDEA-10',
+      'IDEA-9',
+    ]);
+  });
+
+  it.each([
+    ['', true],
+    ['  title OF ', true],
+    ['idea-4', true],
+    ['roadmap', false],
+  ])('matches "%s" against title and id', (query, found) => {
+    expect(matchesQuery(entry('IDEA-4', 'done'), query)).toBe(found);
   });
 });
 

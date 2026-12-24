@@ -4,8 +4,10 @@ import { useDocsScreen } from '../hooks/use-docs-screen';
 import { useProjectName } from '../hooks/use-project-name';
 import { BackHeader } from '../shell/back-header';
 import { resultsLine } from '../shell/docs-model';
+import { PageControls } from '../shell/page-controls';
 import { docPath, RELEASES_PATH, SCREEN_PATHS } from '../shell/screens';
 import { EmptyState } from '../ui/empty-state';
+import { Field } from '../ui/form';
 import { Hand } from '../ui/hand';
 import { ListLabel, ListRow, Rows } from '../ui/list';
 import { SkeletonRows } from '../ui/skeleton-rows';
@@ -36,14 +38,16 @@ export const DocsPage = () => {
         label={projectName ?? 'Docs'}
       />
       <div className={styles.content}>
-        {/* folk-ui's Input is a sketched field; the phone's search is a plain stroked input. */}
-        <input
-          type="search"
-          value={screen.query}
-          onChange={(event) => screen.setQuery(event.target.value)}
-          placeholder="Search docs…"
-          aria-label="Search docs"
-          className={styles.search}
+        <PageControls
+          actions={
+            <Field
+              type="search"
+              label="Search docs"
+              value={screen.query}
+              onChange={screen.setQuery}
+              placeholder="Search docs…"
+            />
+          }
         />
         {screen.load === 'loading' ? <SkeletonRows /> : null}
         {screen.load === 'ready' && searching ? (

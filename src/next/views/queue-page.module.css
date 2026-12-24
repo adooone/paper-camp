@@ -62,9 +62,4 @@
   .group {
     gap: 4px;
   }
-
-  .segments {
-    max-width: 320px;
-    padding: 8px 16px 0;
-  }
 }

@@ -1,4 +1,5 @@
 import { CodeBlock } from '@dendelion/folk-ui';
+import type { Ref } from 'react';
 import type { FileDiffEntry } from '@/types/index';
 import { diffBody, diffCounts, diffPathLabel } from '../shell/diff-model';
 import { describeEntryStatus } from '../shell/git-model';
@@ -8,6 +9,7 @@ import styles from './diff.module.css';
 
 interface FileDiffProps {
   entry: FileDiffEntry;
+  sectionRef?: Ref<HTMLElement>;
   collapsed: boolean;
   pending: boolean;
   onToggleCollapsed: () => void;
@@ -16,6 +18,7 @@ interface FileDiffProps {
 
 export function FileDiff({
   entry,
+  sectionRef,
   collapsed,
   pending,
   onToggleCollapsed,
@@ -25,7 +28,7 @@ export function FileDiff({
   const counts = diffCounts(entry);
   const body = diffBody(entry);
   return (
-    <section className={styles.file} aria-label={diffPathLabel(entry)}>
+    <section ref={sectionRef} className={styles.file} aria-label={diffPathLabel(entry)}>
       <div className={styles.fileHead}>
         <div className={styles.fileMain}>
           <span className={styles.path}>{diffPathLabel(entry)}</span>

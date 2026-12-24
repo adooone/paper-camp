@@ -11,6 +11,23 @@
   gap: 8px;
 }
 
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.newIdea {
+  flex-shrink: 0;
+}
+
+.more {
+  align-self: center;
+  margin-top: 8px;
+}
+
 .centered {
   text-align: center;
 }
@@ -23,7 +40,7 @@
 @media (min-width: 1024px) {
   .listColumn {
     gap: 12px;
-    padding: 8px 8px 16px 16px;
+    padding: 8px 16px 16px;
   }
 
   .group {

@@ -27,6 +27,10 @@ export const GitPage = () => {
   const projectName = useProjectName();
   const navigate = useNavigate();
   const { repo, running, outcome } = screen;
+  const openDiff = (path: string) => {
+    screen.revealDiff(path);
+    void navigate({ to: SCREEN_PATHS.diff, hash: path });
+  };
   const busyLabel = (action: GitAction) =>
     running === action ? ACTION_BUSY[action] : ACTION_IDLE[action];
   const actionButton = (action: GitAction, variant: 'primary' | 'secondary' = 'primary') => (
@@ -131,7 +135,15 @@ export const GitPage = () => {
                 <ListLabel
                   trailing={
                     repo.entries.length > 0 ? (
-                      <Stamp meaning="running">{String(repo.entries.length)}</Stamp>
+                      <span className={styles.headSide}>
+                        <Stamp meaning="running">{String(repo.entries.length)}</Stamp>
+                        <Button
+                          label="Commit all…"
+                          size="xs"
+                          onPress={screen.openCommit}
+                          disabled={running !== null}
+                        />
+                      </span>
                     ) : undefined
                   }
                 >
@@ -144,32 +156,25 @@ export const GitPage = () => {
                     </Hand>
                   </div>
                 ) : (
-                  <>
-                    <Rows>
-                      {repo.entries.map((entry) => {
-                        const stamp = describeEntryStatus(entry);
-                        return (
-                          <ListRow
-                            key={entry.path}
-                            title={
-                              <Hand size="sm" font="mono" numberOfLines={1}>
-                                {entry.path}
-                              </Hand>
-                            }
-                            detail={entry.renameSource ? `from ${entry.renameSource}` : undefined}
-                            trailing={<Stamp meaning={stamp.meaning}>{stamp.label}</Stamp>}
-                          />
-                        );
-                      })}
-                    </Rows>
-                    <Button
-                      label="Commit all…"
-                      variant="secondary"
-                      onPress={screen.openCommit}
-                      disabled={running !== null}
-                      className={styles.inline}
-                    />
-                  </>
+                  <Rows>
+                    {repo.entries.map((entry) => {
+                      const stamp = describeEntryStatus(entry);
+                      return (
+                        <ListRow
+                          key={entry.path}
+                          title={
+                            <Hand size="sm" font="mono" numberOfLines={1}>
+                              {entry.path}
+                            </Hand>
+                          }
+                          detail={entry.renameSource ? `from ${entry.renameSource}` : undefined}
+                          accessibilityLabel={`Open the diff of ${entry.path}`}
+                          onPress={() => openDiff(entry.path)}
+                          trailing={<Stamp meaning={stamp.meaning}>{stamp.label}</Stamp>}
+                        />
+                      );
+                    })}
+                  </Rows>
                 )}
               </div>
 

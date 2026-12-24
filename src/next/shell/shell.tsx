@@ -6,6 +6,7 @@ import { StackPanel } from '../stack/stack-panel';
 import { NavIsland } from '../ui/nav-island';
 import { Paper } from '../ui/paper';
 import { NAV_TABS } from './nav-tabs';
+import { PageControlsProvider, useControlSlots } from './page-controls';
 import { ProjectSwitcher } from './project-switcher';
 import type { TabId } from './screens';
 import styles from './shell.module.css';
@@ -18,6 +19,7 @@ const isTab = (id: string): id is TabId => NAV_TABS.some((tab) => tab.id === id)
 export function Shell() {
   const shell = useShell();
   const dock = useStackDock();
+  const controls = useControlSlots();
   return (
     <Paper className={dock.collapsed ? `${styles.root} ${styles.railed}` : styles.root}>
       {shell.wide ? (
@@ -39,9 +41,12 @@ export function Shell() {
           onOpenSwitcher={shell.openSwitcher}
           stamp={shell.stamp}
           onSwitchDesk={shell.wide ? undefined : switchToClassicDesk}
+          controls={shell.wide ? controls.refs : undefined}
         />
         <main className={styles.body}>
-          <Outlet />
+          <PageControlsProvider value={shell.wide ? controls.slots : null}>
+            <Outlet />
+          </PageControlsProvider>
         </main>
       </div>
       {shell.wide ? null : (

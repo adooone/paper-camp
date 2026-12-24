@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { HubMachine, HubProjectRow } from '@/app/services/hub-machines';
 import type { AgentTaskState, CiReleaseState } from '@/types/index';
 import { navGroups } from './nav-groups';
+import { PageControls } from './page-controls';
 import { projectDetail, switcherItems, switcherSubtitle, toneOf } from './project-items';
 import { ProjectSwitcher } from './project-switcher';
 import { attentionTitle, formatElapsed, newestLine, runDetail } from './projects-copy';
@@ -107,6 +108,22 @@ describe('TitleRow', () => {
     expect(render(<TitleRow title="Log" onOpenSwitcher={noop} />)).not.toContain(label);
     expect(render(<TitleRow title="Log" onOpenSwitcher={noop} onSwitchDesk={noop} />)).toContain(
       label,
+    );
+  });
+
+  it('keeps room for page controls and the stamp on a wide screen', () => {
+    const refs = { tabs: noop, actions: noop };
+    const html = render(
+      <TitleRow title="Log" stamp="3 unread" onOpenSwitcher={noop} controls={refs} />,
+    );
+    expect(html).toMatch(/<h1[^>]*>Log<\/h1>/);
+    expect(html).toContain('3 unread');
+    expect(html.match(/<div[^>]*><\/div>/g)).toHaveLength(2);
+  });
+
+  it('writes page controls in place without a title row to hold them', () => {
+    expect(render(<PageControls tabs={<b>tabs</b>} actions={<i>actions</i>} />)).toBe(
+      '<i>actions</i><b>tabs</b>',
     );
   });
 

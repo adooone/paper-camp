@@ -45,6 +45,7 @@
 }
 
 .file {
+  scroll-margin-top: calc(var(--next-bar-height, 0px) + 12px);
   display: flex;
   flex-direction: column;
   gap: 8px;

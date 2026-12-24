@@ -1,20 +1,25 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 import { useWorklist } from '@/app/hooks/use-worklist';
-import { worklistQueryKey } from '@/app/services/query-client';
+import { createIdea } from '@/app/services/content';
+import { refreshIdeas, worklistQueryKey } from '@/app/services/query-client';
 import { useRuntimeConnection } from '@/app/services/runtime-connection';
 import type { PlanStatus, WorklistEntry } from '@/types/index';
 import {
   firstFilledTab,
+  GROUP_PAGE_SIZE,
   type IdeaGroup,
   ideaGroups,
   isFoldable,
+  matchesQuery,
   tabCounts,
   type WorkTab,
 } from '../shell/ideas-model';
 import { useProjectName } from './use-project-name';
 
 export type IdeasLoad = 'loading' | 'unreachable' | 'ready';
+
+export type AddedIdea = { id: string } | { error: string };
 
 export interface IdeasScreenState {
   projectName: string | null;
@@ -24,6 +29,11 @@ export interface IdeasScreenState {
   counts: Record<WorkTab, number> | null;
   tab: WorkTab;
   selectTab: (tab: WorkTab) => void;
+  query: string;
+  setQuery: (query: string) => void;
+  limitOf: (status: PlanStatus) => number;
+  showMore: (status: PlanStatus) => void;
+  add: (title: string, content: string) => Promise<AddedIdea>;
   isOpen: (status: PlanStatus) => boolean;
   toggle: (status: PlanStatus) => void;
   retry: () => void;
@@ -35,13 +45,47 @@ export function useIdeasScreen(): IdeasScreenState {
   const queryClient = useQueryClient();
   const { worklist, worklistError } = useWorklist();
   const [chosenTab, setTab] = useState<WorkTab | null>(null);
+  const [query, setQueryText] = useState('');
+  const [pages, setPages] = useState<Partial<Record<PlanStatus, number>>>({});
   const [expanded, setExpanded] = useState<Partial<Record<PlanStatus, boolean>>>({});
 
   const load: IdeasLoad = worklist ? 'ready' : worklistError ? 'unreachable' : 'loading';
   const entries = useMemo(() => worklist ?? [], [worklist]);
-  const counts = useMemo(() => (worklist ? tabCounts(worklist) : null), [worklist]);
+  const matches = useMemo(
+    () => entries.filter((entry) => matchesQuery(entry, query)),
+    [entries, query],
+  );
+  const counts = useMemo(() => (worklist ? tabCounts(matches) : null), [worklist, matches]);
   const tab = chosenTab ?? firstFilledTab(counts);
-  const groups = useMemo(() => ideaGroups(entries, tab), [entries, tab]);
+  const groups = useMemo(() => ideaGroups(matches, tab), [matches, tab]);
+
+  const setQuery = useCallback(
+    (next: string) => {
+      const found = tabCounts(entries.filter((entry) => matchesQuery(entry, next)));
+      setQueryText(next);
+      setPages({});
+      // Leaves a tab the search emptied, so matches elsewhere are never hidden.
+      setTab((current) => (current && found[current] > 0 ? current : null));
+    },
+    [entries],
+  );
+  const limitOf = useCallback(
+    (status: PlanStatus) => (pages[status] ?? 1) * GROUP_PAGE_SIZE,
+    [pages],
+  );
+  const showMore = useCallback(
+    (status: PlanStatus) => setPages((value) => ({ ...value, [status]: (value[status] ?? 1) + 1 })),
+    [],
+  );
+  const add = useCallback(async (title: string, content: string): Promise<AddedIdea> => {
+    try {
+      const id = await createIdea({ title, content: content || undefined });
+      await refreshIdeas();
+      return { id };
+    } catch (cause) {
+      return { error: cause instanceof Error ? cause.message : "The idea couldn't be added." };
+    }
+  }, []);
 
   const toggle = useCallback(
     (status: PlanStatus) => setExpanded((value) => ({ ...value, [status]: !value[status] })),
@@ -63,6 +107,11 @@ export function useIdeasScreen(): IdeasScreenState {
     counts,
     tab,
     selectTab: setTab,
+    query,
+    setQuery,
+    limitOf,
+    showMore,
+    add,
     isOpen,
     toggle,
     retry,

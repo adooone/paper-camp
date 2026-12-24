@@ -10,6 +10,7 @@ export function SheetActions({ children }: { children: ReactNode }) {
 }
 
 interface FieldProps {
+  type?: 'text' | 'search';
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -19,9 +20,18 @@ interface FieldProps {
 }
 
 // folk-ui's Input is a sketched field; the phone's is a plain stroked input.
-export function Field({ label, value, onChange, onSubmit, placeholder, disabled }: FieldProps) {
+export function Field({
+  type = 'text',
+  label,
+  value,
+  onChange,
+  onSubmit,
+  placeholder,
+  disabled,
+}: FieldProps) {
   return (
     <input
+      type={type}
       aria-label={label}
       value={value}
       onChange={(event) => onChange(event.target.value)}
@@ -31,6 +41,22 @@ export function Field({ label, value, onChange, onSubmit, placeholder, disabled 
       placeholder={placeholder}
       disabled={disabled}
       className={styles.field}
+    />
+  );
+}
+
+type TextAreaProps = Omit<FieldProps, 'type' | 'onSubmit'>;
+
+export function TextArea({ label, value, onChange, placeholder, disabled }: TextAreaProps) {
+  return (
+    <textarea
+      aria-label={label}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      placeholder={placeholder}
+      disabled={disabled}
+      rows={5}
+      className={`${styles.field} ${styles.textArea}`}
     />
   );
 }

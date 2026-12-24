@@ -2,8 +2,27 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  max-width: 760px;
   padding: 8px 16px 16px;
+  container-type: inline-size;
+}
+
+.columns {
+  display: grid;
+  gap: 18px 24px;
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+@container (min-width: 780px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }
 
 .block {

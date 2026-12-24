@@ -60,6 +60,64 @@
   }
 }
 
+.wideHeader {
+  container-type: inline-size;
+}
+
+.wideRow {
+  display: grid;
+  grid-template-areas:
+    "title actions"
+    "tabs tabs";
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 16px;
+}
+
+.wideTitle {
+  display: flex;
+  grid-area: title;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+
+.tabs {
+  grid-area: tabs;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+.tabs:empty {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  grid-area: actions;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: 38px;
+  gap: 8px;
+}
+
+.actions input {
+  flex: 0 1 220px;
+  padding: var(--next-control-pad);
+  font-size: var(--next-text-sm);
+}
+
+@container (min-width: 780px) {
+  .wideRow {
+    grid-template-areas: "title tabs actions";
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .tabs {
+    margin-top: 0;
+  }
+}
+
 .crumbRow {
   min-height: 0;
 }

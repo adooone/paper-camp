@@ -4,6 +4,7 @@ import { useMediaQuery } from '@/app/hooks/use-media-query';
 import { useProjectName } from '../hooks/use-project-name';
 import { useQueueScreen } from '../hooks/use-queue-screen';
 import { BackHeader } from '../shell/back-header';
+import { PageControls } from '../shell/page-controls';
 import {
   BACKLOG_EMPTY,
   gitLevelCopy,
@@ -73,31 +74,35 @@ export const QueuePage = () => {
         onBack={() => void navigate({ to: SCREEN_PATHS.projects })}
         label={projectName ?? 'Run order'}
       />
-      {wide ? <div className={styles.segments}>{segments}</div> : null}
+      <PageControls tabs={wide ? segments : undefined} />
       <div className={styles.content}>
         {screen.load === 'loading' ? <SkeletonRows /> : null}
         {preview && tab === 'queue' ? (
           <>
-            <div className={styles.toolbar}>
-              <Button
-                label={runLabel}
-                size="sm"
-                disabled={
-                  screen.live ||
-                  screen.starting ||
-                  screen.syncing ||
-                  (!screen.needsSync && totals.count === 0)
-                }
-                onPress={() => void screen.run()}
-              />
-              <Button
-                label={screen.prioritising ? 'Prioritising…' : 'Prioritise'}
-                variant="secondary"
-                size="sm"
-                disabled={screen.live || screen.prioritising || order.length < 2}
-                onPress={() => void screen.prioritise()}
-              />
-            </div>
+            <PageControls
+              actions={
+                <div className={styles.toolbar}>
+                  <Button
+                    label={runLabel}
+                    size="sm"
+                    disabled={
+                      screen.live ||
+                      screen.starting ||
+                      screen.syncing ||
+                      (!screen.needsSync && totals.count === 0)
+                    }
+                    onPress={() => void screen.run()}
+                  />
+                  <Button
+                    label={screen.prioritising ? 'Prioritising…' : 'Prioritise'}
+                    variant="secondary"
+                    size="sm"
+                    disabled={screen.live || screen.prioritising || order.length < 2}
+                    onPress={() => void screen.prioritise()}
+                  />
+                </div>
+              }
+            />
             <div className={styles.totals}>
               <Hand size="sm" color="inkSoft">
                 {screen.live
