@@ -1,6 +1,7 @@
 import { GitBranchIcon, RefreshIcon } from '@dendelion/folk-ui';
 import { useRefreshAll } from '@/app/features/plans/actions/refresh-button';
 import { useStatusBar } from '@/app/hooks/use-status-bar';
+import { switchToClassicDesk } from '@/app/services/desk-switch';
 import { chalkSurface } from '../ui/chalk-surface';
 import { Hand } from '../ui/hand';
 import { IconButton } from '../ui/icon-button';
@@ -53,6 +54,14 @@ export function StatusBar({ onOpen }: { onOpen: (path: string) => void }) {
         {attentionItems(facts).map((item) => (
           <Item key={item.id} item={item} onOpen={onOpen} />
         ))}
+        <button
+          type="button"
+          title="Open this page in the classic desk"
+          onClick={switchToClassicDesk}
+          className={`${styles.item} ${styles.link}`}
+        >
+          <Hand size="xs">Classic desk</Hand>
+        </button>
         <IconButton
           icon={<RefreshIcon size={14} />}
           label={refreshing ? 'Refreshing…' : 'Refresh data'}

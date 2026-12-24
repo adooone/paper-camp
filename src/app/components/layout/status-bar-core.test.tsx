@@ -74,6 +74,19 @@ describe('StatusBarCore', () => {
     expect(spans).toContain('2 changed');
   });
 
+  it('switches desks from the bar and from the folded menu', () => {
+    const onSwitchDesk = vi.fn();
+    const tree = StatusBarCore({ ...baseProps, onSwitchDesk });
+    const entry = collect(tree, (el) => Array.isArray(el.props.items))
+      .flatMap((el) => el.props.items as { id: string; label: string; onSelect?: () => void }[])
+      .find((item) => item.id === 'switch-desk');
+    expect(entry?.label).toBe('New desk');
+    entry?.onSelect?.();
+    const [button] = collect(tree, (el) => el.props.onClick === onSwitchDesk);
+    expect(textOf(button)).toBe('New desk');
+    expect(onSwitchDesk).toHaveBeenCalledOnce();
+  });
+
   it('omits the failing stamp when nothing is failing', () => {
     const stamps = collect(StatusBarCore(baseProps), (el) => el.type === Stamp);
     expect(stamps).toHaveLength(0);

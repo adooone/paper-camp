@@ -1,5 +1,6 @@
 import {
   BellIcon,
+  Button,
   ChatIcon,
   GitBranchIcon,
   getTextureStyles,
@@ -53,6 +54,7 @@ export interface StatusBarCoreProps {
   onOpenGit: () => void;
   onOpenNotifications: () => void;
   onOpenChat: () => void;
+  onSwitchDesk?: () => void;
   trailing?: ReactNode;
   /** How `trailing` appears once it has been folded into the "more" menu. */
   trailingEntry?: MenuEntry;
@@ -76,6 +78,7 @@ export const StatusBarCore = ({
   onOpenGit,
   onOpenNotifications,
   onOpenChat,
+  onSwitchDesk,
   trailing,
   trailingEntry,
 }: StatusBarCoreProps) => {
@@ -123,6 +126,26 @@ export const StatusBarCore = ({
           <Stamp size="small" variant={capacity === 'rejected' ? 'error' : 'warning'}>
             {capacityLabel}
           </Stamp>
+        </Tooltip>
+      ),
+    });
+  }
+  if (onSwitchDesk) {
+    items.push({
+      id: 'switch-desk',
+      priority: 5,
+      label: 'New desk',
+      onSelect: onSwitchDesk,
+      content: (
+        <Tooltip content="Open this page in the new desk">
+          <Button
+            size="small"
+            variant="ghost"
+            onClick={onSwitchDesk}
+            className="font-handwritten text-xs"
+          >
+            New desk
+          </Button>
         </Tooltip>
       ),
     });

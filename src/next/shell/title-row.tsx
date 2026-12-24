@@ -1,3 +1,4 @@
+import { Button } from '../ui/button';
 import { Hand } from '../ui/hand';
 import { Stamp } from '../ui/stamp';
 import type { Crumb } from './screens';
@@ -10,6 +11,7 @@ interface TitleRowProps {
   projectName?: string;
   onOpenSwitcher: () => void;
   stamp?: string;
+  onSwitchDesk?: () => void;
 }
 
 function Crumbs({ crumbs, onOpen }: { crumbs: Crumb[]; onOpen?: (path: string) => void }) {
@@ -49,6 +51,7 @@ export function TitleRow({
   projectName,
   onOpenSwitcher,
   stamp,
+  onSwitchDesk,
 }: TitleRowProps) {
   if (crumbs.length > 0) {
     return (
@@ -77,9 +80,18 @@ export function TitleRow({
           </button>
         ) : null}
       </div>
-      {stamp ? (
+      {stamp || onSwitchDesk ? (
         <div className={styles.right}>
-          <Stamp meaning="running">{stamp}</Stamp>
+          {stamp ? <Stamp meaning="running">{stamp}</Stamp> : null}
+          {onSwitchDesk ? (
+            <Button
+              label="Classic"
+              accessibilityLabel="Open this page in the classic desk"
+              variant="ghost"
+              size="sm"
+              onPress={onSwitchDesk}
+            />
+          ) : null}
         </div>
       ) : null}
     </header>

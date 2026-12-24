@@ -1,4 +1,5 @@
 import { Outlet } from '@tanstack/react-router';
+import { switchToClassicDesk } from '@/app/services/desk-switch';
 import { useShell } from '../hooks/use-shell';
 import { useStackDock } from '../hooks/use-stack-dock';
 import { StackPanel } from '../stack/stack-panel';
@@ -37,6 +38,7 @@ export function Shell() {
           projectName={shell.wide ? undefined : (shell.projectName ?? undefined)}
           onOpenSwitcher={shell.openSwitcher}
           stamp={shell.stamp}
+          onSwitchDesk={shell.wide ? undefined : switchToClassicDesk}
         />
         <main className={styles.body}>
           <Outlet />

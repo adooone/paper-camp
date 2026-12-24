@@ -102,6 +102,14 @@ describe('TitleRow', () => {
     );
   });
 
+  it('offers the classic desk only when given a way there', () => {
+    const label = 'aria-label="Open this page in the classic desk"';
+    expect(render(<TitleRow title="Log" onOpenSwitcher={noop} />)).not.toContain(label);
+    expect(render(<TitleRow title="Log" onOpenSwitcher={noop} onSwitchDesk={noop} />)).toContain(
+      label,
+    );
+  });
+
   it('shows a stamp at the right', () => {
     expect(render(<TitleRow title="Log" stamp="3 unread" onOpenSwitcher={noop} />)).toContain(
       '3 unread',
