@@ -4,37 +4,31 @@ All notable changes to this project will be documented in this file.
 
 ## [0.49.0](https://github.com/adooone/paper-camp/compare/v0.48.0...v0.49.0) (2026-12-24)
 
-
 ### Features
 
-* **app:** A web layout for the second client ([7f5b44a](https://github.com/adooone/paper-camp/commit/7f5b44a28e053c3df4149954996cf7c3a392eb2b))
-* **app:** Cleaner web layout for the second client ([3a1d528](https://github.com/adooone/paper-camp/commit/3a1d528015dfb36295d2edfbe285ce7ab11b5df1))
-* **app:** Diff and docs ([5baae20](https://github.com/adooone/paper-camp/commit/5baae207ec049df6b87694d178e666e2464c04c0))
-* **app:** Float the new desk's header and Stack ([62b29dd](https://github.com/adooone/paper-camp/commit/62b29dd3eda056f8f7d6e4983af800812fd5ccad))
-* **app:** Full-width dark status bar ([4b175a2](https://github.com/adooone/paper-camp/commit/4b175a260b2e021d6f70af7407d15dd84a9fe15c))
-* **app:** Make the new desk's toolbar a kraft stripe ([c5324ee](https://github.com/adooone/paper-camp/commit/c5324eef60869a6d6df7a848c685b62ac589b939))
-* **app:** Reorganise the new desk's sidebar ([74774ff](https://github.com/adooone/paper-camp/commit/74774ffa4fe3a42f96ac7ccefa0064b6aafce93b))
-* **app:** Richer project switcher rows ([6d48fed](https://github.com/adooone/paper-camp/commit/6d48fed6713c8a6f5f51d79eaee7c606c9edeefe))
-* **app:** Roadmap and stats ([81077dd](https://github.com/adooone/paper-camp/commit/81077dd97f0983e5807cfa79c04d457a0249fbb3))
-* **app:** Settings tables, night report, run order ([f641b54](https://github.com/adooone/paper-camp/commit/f641b544dfa39ccb301c69725c767f2e85dcf3b6))
-* **app:** Switch between the classic and new desk ([5c7368b](https://github.com/adooone/paper-camp/commit/5c7368ba8913bc1011b8174671f7d0f2451a6dbe))
-* **app:** The Stack panel on the grey chalkboard ([c2e9e58](https://github.com/adooone/paper-camp/commit/c2e9e58644547f5aa305691c02509c4e85e706a2))
-* **app:** Tidy the new desk's page layout ([ab2b9f6](https://github.com/adooone/paper-camp/commit/ab2b9f645455c9f74061c0e091b6209565bfd385))
-* **server:** Dev server relays the local daemon's projects ([19241e3](https://github.com/adooone/paper-camp/commit/19241e3badfa27dd53c70c518adedbde1949c80d))
-* **server:** Keep run records for good ([dc8a62d](https://github.com/adooone/paper-camp/commit/dc8a62d525083fe718c5de9c166c6ef5e3b94871))
-
+- **The desk's own features on new paper** (IDEA-339)
+- Cleaner web layout for the second client
+- Full-width dark status bar
+- Dev server relays the local daemon's projects
+- Richer project switcher rows
+- Switch between the classic and new desk
+- Tidy the new desk's page layout
+- Keep run records for good
+- Reorganise the new desk's sidebar
+- Float the new desk's header and Stack
+- Make the new desk's toolbar a kraft stripe
 
 ### Bug Fixes
 
-* **agent:** Scope the review commit to papercamp ([628deba](https://github.com/adooone/paper-camp/commit/628deba4b44f252eff673d3c7043796658691461))
-* **app:** Hub lists each paired machine's projects ([11880b3](https://github.com/adooone/paper-camp/commit/11880b3d4a6e0b53ae95265debad9fa48ddebe00))
-* **app:** Match the new desk's unread count to the Log ([84acf94](https://github.com/adooone/paper-camp/commit/84acf9467117f2a6e32d33fff9657d66b888164e))
-* **cli:** Say when start ignores --tailnet ([fa45986](https://github.com/adooone/paper-camp/commit/fa45986c39c4419dc38e43056c942563bd62c7dc))
-* **config:** Pre-bundle react/jsx-runtime for the dev server ([0f2649d](https://github.com/adooone/paper-camp/commit/0f2649dcfe16e3e92a9080c46db12aeca55907be))
-* **core:** Comment ratio as a fraction ([80305c2](https://github.com/adooone/paper-camp/commit/80305c2a8c074e20aadfa7e038dc3517cd8cc99c))
-* **plans:** Dismiss fixed findings reliably ([1818c48](https://github.com/adooone/paper-camp/commit/1818c48d0700ff91b6c26ac3e93fb47be35b2c11))
-* **server:** Serialize writes to suggestions.md ([cd68029](https://github.com/adooone/paper-camp/commit/cd6802999d7684adca9244d34808fe38d8554978))
-* **stack:** Let the collapsed rail unfold the Stack ([0c54dd3](https://github.com/adooone/paper-camp/commit/0c54dd3450c08a27b52a5549c4534b7b8817f024))
+- Pre-bundle react/jsx-runtime for the dev server
+- Comment ratio as a fraction
+- Say when start ignores --tailnet
+- Hub lists each paired machine's projects
+- **Agents commit only what they wrote** (IDEA-190)
+- Serialize writes to suggestions.md
+- Dismiss fixed findings reliably
+- Let the collapsed rail unfold the Stack
+- Match the new desk's unread count to the Log
 
 ## [0.48.0](https://github.com/adooone/paper-camp/compare/v0.47.0...v0.48.0) (2026-11-22)
 
