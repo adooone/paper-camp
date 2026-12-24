@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { IdeaEntry, PlanEntry } from '@/types/index';
-import { entityLink, entityRouteParam, resolveByIdOrTitle } from './use-route-selection';
+import type { IdeaEntry, NightReportGroup, NightSuggestionEntry, PlanEntry } from '@/types/index';
+import {
+  chunkRouteParam,
+  entityLink,
+  entityRouteParam,
+  resolveByIdOrTitle,
+  resolveNightChunk,
+} from './use-route-selection';
 
 const plan = (overrides: Partial<PlanEntry>): PlanEntry => ({
   title: 'Untitled',
@@ -104,5 +110,48 @@ describe('entityRouteParam', () => {
     expect(entityRouteParam(undefined, 'Deliver lives in the idea view')).toBe(
       encodeURIComponent('Deliver lives in the idea view'),
     );
+  });
+});
+
+describe('resolveNightChunk', () => {
+  const finding = (date: string, chunk: string): NightSuggestionEntry => ({
+    date,
+    check: 'bugs',
+    chunk,
+    file: `${chunk}/a.ts`,
+    line: 1,
+    commit: 'abc1234',
+    severity: 'high',
+    message: 'Off-by-one.',
+  });
+  const group = (date: string, chunks: string[], passCount = 1): NightReportGroup => ({
+    date,
+    passCount,
+    costUsd: 0.5,
+    findings: chunks.map((chunk) => finding(date, chunk)),
+  });
+
+  it('picks the most recent night when a chunk recurs, whatever the group order', () => {
+    const groups = [
+      group('2026-09-16', ['src/app']),
+      group('2026-09-18', ['src/app', 'src/cli'], 3),
+      group('2026-09-17', ['src/app']),
+    ];
+    expect(resolveNightChunk(groups, chunkRouteParam('src/app'))).toEqual({
+      date: '2026-09-18',
+      chunk: 'src/app',
+      findings: [finding('2026-09-18', 'src/app')],
+      passCount: 3,
+      costUsd: 0.5,
+    });
+  });
+
+  it('skips a newer night with nothing for the chunk', () => {
+    const groups = [group('2026-09-18', ['src/cli']), group('2026-09-16', ['src/app'])];
+    expect(resolveNightChunk(groups, 'src%2Fapp')?.date).toBe('2026-09-16');
+  });
+
+  it('is null when no night has the chunk', () => {
+    expect(resolveNightChunk([group('2026-09-18', ['src/cli'])], 'src%2Fapp')).toBeNull();
   });
 });

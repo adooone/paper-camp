@@ -22,6 +22,26 @@ interface Fact {
   value: string;
 }
 
+type Toast = ReturnType<typeof useToast>['toast'];
+
+export async function runDismiss(
+  finding: NightSuggestionEntry,
+  dismiss: (finding: NightSuggestionEntry) => Promise<void>,
+  deps: { setDismissing: (v: boolean) => void; toast: Toast },
+): Promise<void> {
+  deps.setDismissing(true);
+  try {
+    await dismiss(finding);
+  } catch (err) {
+    deps.toast({
+      title: 'Failed to dismiss finding',
+      description: (err as Error).message,
+      variant: 'error',
+    });
+    deps.setDismissing(false);
+  }
+}
+
 const FindingActions = ({ finding }: { finding: NightSuggestionEntry }) => {
   const promoteNightFinding = useAppStore((s) => s.promoteNightFinding);
   const dismissNightFinding = useAppStore((s) => s.dismissNightFinding);
@@ -76,19 +96,7 @@ const FindingActions = ({ finding }: { finding: NightSuggestionEntry }) => {
     }
   };
 
-  const handleDismiss = async () => {
-    setDismissing(true);
-    try {
-      await dismissNightFinding(finding);
-    } catch (err) {
-      toast({
-        title: 'Failed to dismiss finding',
-        description: (err as Error).message,
-        variant: 'error',
-      });
-      setDismissing(false);
-    }
-  };
+  const handleDismiss = () => runDismiss(finding, dismissNightFinding, { setDismissing, toast });
 
   if (fixing) {
     return (

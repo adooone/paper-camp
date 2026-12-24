@@ -3,6 +3,7 @@ import { useAppStore } from '@/app/stores/app-store';
 import { detailToPlan, entityToIdea } from '@/core/entity-view';
 import type {
   IdeaEntry,
+  NightReportGroup,
   NightSuggestionEntry,
   PlanEntry,
   ResolvedRoadmapItem,
@@ -141,10 +142,10 @@ export interface ActiveNightChunk {
   costUsd: number;
 }
 
-export function useActiveNightChunk(): ActiveNightChunk | null {
-  const { chunk: chunkParam } = useParams({ strict: false });
-  const nightReport = useNightReport();
-  if (typeof chunkParam !== 'string') return null;
+export function resolveNightChunk(
+  nightReport: NightReportGroup[],
+  chunkParam: string,
+): ActiveNightChunk | null {
   const chunkName = decodeURIComponent(chunkParam);
   // The route has no date, and the same chunk can recur across night groups —
   // pick the most recent group with findings for it, not the first match.
@@ -160,6 +161,12 @@ export function useActiveNightChunk(): ActiveNightChunk | null {
     passCount: match.group.passCount,
     costUsd: match.group.costUsd,
   };
+}
+
+export function useActiveNightChunk(): ActiveNightChunk | null {
+  const { chunk: chunkParam } = useParams({ strict: false });
+  const nightReport = useNightReport();
+  return typeof chunkParam === 'string' ? resolveNightChunk(nightReport, chunkParam) : null;
 }
 
 export interface ActiveRoadmapItem {
