@@ -1,6 +1,7 @@
 import type { ChatStage } from '@/app/features/chat/hooks/use-chat-stage';
 import type { ChatPermissionAsk, ThreadMessage } from '@/types/index';
 import type { StampMeaning } from '../ui/stamp';
+import { formatTime } from './dates';
 
 export type DeliveryStatus = 'sending' | 'reading' | 'failed';
 
@@ -77,7 +78,7 @@ export function bubbleStamp(message: ThreadMessage): { meaning: StampMeaning; la
 
 export const messageTime = (date: string | undefined): string => {
   if (!date) return '';
-  return date.includes('T') ? date.slice(11, 16) : date;
+  return date.includes('T') ? formatTime(date) : date;
 };
 
 export const permissionPrompt = (ask: ChatPermissionAsk): string =>

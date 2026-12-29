@@ -2,41 +2,47 @@ import type { ThreadMessage } from '@/types/index';
 import { Hand } from '../ui/hand';
 import { KraftCard } from '../ui/kraft-card';
 import { Stamp } from '../ui/stamp';
+import { AgentText } from './agent-text';
 import styles from './chat.module.css';
 
 interface QuestionCardProps {
   message: ThreadMessage;
   onOpenIdea: (ideaId: string) => void;
+  onAnswer: (ideaId: string) => void;
 }
 
-export function QuestionCard({ message, onOpenIdea }: QuestionCardProps) {
+const optionList = (options: NonNullable<ThreadMessage['options']>): string =>
+  options.map(({ label, consequence }) => `- ${label} — ${consequence}`).join('\n');
+
+export function QuestionCard({ message, onOpenIdea, onAnswer }: QuestionCardProps) {
+  const resolved = message.state === 'resolved';
+  const ideaId = message.entityId;
   return (
-    <div className={styles.questionWrap}>
+    <div
+      className={resolved ? styles.questionWrap : `${styles.questionWrap} ${styles.questionOpen}`}
+    >
       <KraftCard className={styles.questionCard}>
         <div className={styles.questionBody}>
           <div className={styles.questionHead}>
             <Hand size="md" bold>
-              Scout has a question
+              {resolved ? 'Scout asked' : 'Scout has a question'}
             </Hand>
-            <Stamp meaning="parked">{message.state === 'resolved' ? 'resolved' : 'parked'}</Stamp>
+            <Stamp meaning={resolved ? 'done' : 'parked'}>{resolved ? 'resolved' : 'parked'}</Stamp>
           </div>
-          <Hand size="base" className={styles.prose}>
-            {message.text}
-          </Hand>
-          {message.options?.map((option) => (
-            <Hand key={option.label} size="sm" color="inkSoft">
-              • {option.label} — {option.consequence}
-            </Hand>
-          ))}
-          {message.entityId ? (
+          <AgentText text={message.text} onOpenIdea={onOpenIdea} />
+          {message.options?.length ? (
+            <div className={styles.options}>
+              <AgentText text={optionList(message.options)} onOpenIdea={onOpenIdea} />
+            </div>
+          ) : null}
+          {ideaId ? (
             <button
               type="button"
-              aria-label={`Answer about ${message.entityId}`}
-              onClick={() => onOpenIdea(message.entityId ?? '')}
+              onClick={() => (resolved ? onOpenIdea(ideaId) : onAnswer(ideaId))}
               className={styles.ideaLink}
             >
               <Hand size="sm" color="inkSoft">
-                {message.entityId}
+                {resolved ? `Open ${ideaId}` : `Answer about ${ideaId}`}
               </Hand>
             </button>
           ) : null}

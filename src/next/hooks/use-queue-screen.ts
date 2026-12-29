@@ -9,7 +9,8 @@ import { oneLineErrorSummary } from '@/app/utils/error-summary';
 import { moveTarget, needsSync, pruneToReady, readyIds, unplannedIds } from '../shell/queue-model';
 
 export interface QueueScreenState {
-  load: 'loading' | 'ready';
+  load: 'loading' | 'unreachable' | 'ready';
+  retry: () => void;
   preview: BatchPreview | null;
   picked: ReadonlySet<string>;
   live: boolean;
@@ -49,10 +50,15 @@ export function useQueueScreen(): QueueScreenState {
       (batch.status === 'running' || batch.status === 'paused' || batch.status === 'interrupted'),
   );
 
-  useEffect(() => {
-    void loadBatchPreview();
+  const [failed, setFailed] = useState(false);
+  const retry = useCallback(() => {
+    setFailed(false);
     void loadBatchStatus();
+    // The store keeps a failed load to itself: a preview still missing afterwards is the sign.
+    void loadBatchPreview().then(() => setFailed(useAppStore.getState().batchPreview === null));
   }, [loadBatchPreview, loadBatchStatus]);
+
+  useEffect(retry, [retry]);
 
   useEffect(() => {
     if (!preview) return;
@@ -84,11 +90,7 @@ export function useQueueScreen(): QueueScreenState {
   const move = useCallback(
     async (id: string, direction: 1 | -1) => {
       const order = preview?.order ?? [];
-      const slot = moveTarget(
-        order.findIndex((item) => item.id === id),
-        direction,
-        order.length,
-      );
+      const slot = moveTarget(order, id, direction);
       if (slot === null) return;
       try {
         await patchEntity(id, { order: slot });
@@ -182,7 +184,8 @@ export function useQueueScreen(): QueueScreenState {
 
   return useMemo(
     () => ({
-      load: preview ? 'ready' : 'loading',
+      load: preview ? 'ready' : failed ? 'unreachable' : 'loading',
+      retry,
       preview,
       picked,
       live,
@@ -200,6 +203,8 @@ export function useQueueScreen(): QueueScreenState {
     }),
     [
       preview,
+      failed,
+      retry,
       picked,
       live,
       starting,

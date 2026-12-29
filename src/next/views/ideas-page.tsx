@@ -4,11 +4,13 @@ import { useMediaQuery } from '@/app/hooks/use-media-query';
 import type { WorklistEntry } from '@/types/index';
 import { useIdeasScreen } from '../hooks/use-ideas-screen';
 import { NewIdeaSheet } from '../idea/new-idea-sheet';
+import { SubjectFilter } from '../idea/subject-filter';
 import {
   isFoldable,
   progressOf,
   rowFacts,
   STATUS_HEADING,
+  subjectLabel,
   TAB_EMPTY,
   TAB_LABEL,
   WORK_TABS,
@@ -23,6 +25,7 @@ import { Field } from '../ui/form';
 import { Hand } from '../ui/hand';
 import { KraftCard } from '../ui/kraft-card';
 import { ListLabel, ListRow, Rows } from '../ui/list';
+import { LoadError } from '../ui/load-error';
 import { SkeletonRows } from '../ui/skeleton-rows';
 import { Split } from '../ui/split';
 import { SubIsland } from '../ui/sub-island';
@@ -44,6 +47,11 @@ export const IdeasPage = () => {
   const open = (entry: WorklistEntry) => () => void navigate({ to: entityPath(entry) });
   const ready = screen.load === 'ready';
   const searching = screen.query.trim() !== '';
+  const emptyLine = searching
+    ? `Nothing matches “${screen.query.trim()}”.`
+    : screen.subject !== null
+      ? `Nothing here under “${subjectLabel(screen.subject)}”.`
+      : TAB_EMPTY[screen.tab];
   const [adding, setAdding] = useState(false);
   const addIdea = async (title: string, content: string) => {
     const added = await screen.add(title, content);
@@ -109,65 +117,66 @@ export const IdeasPage = () => {
   const list = (
     <div className={styles.listColumn}>
       <PageControls tabs={wide ? segments : undefined} actions={actions} />
-      {screen.load === 'loading' ? <SkeletonRows /> : null}
-      {screen.load === 'unreachable' ? (
-        <KraftCard>
-          <Hand size="base" color="inkSoft">
-            {screen.projectName ?? 'This project'} didn't answer, so the ideas can't be read.
-          </Hand>
-          <Button
-            label="Try again"
-            variant="secondary"
-            size="sm"
-            onPress={screen.retry}
-            className={styles.retry}
-          />
-        </KraftCard>
-      ) : null}
-      {ready && screen.entries.length === 0 ? (
-        <EmptyState
-          title="No ideas yet"
-          line={`Ideas on ${screen.projectName ?? 'this project'} will show up here.`}
+      <div className={styles.columns}>
+        <SubjectFilter
+          subjects={screen.subjects}
+          current={screen.subject}
+          onSelect={screen.selectSubject}
         />
-      ) : null}
-      {ready && screen.entries.length > 0 && screen.groups.length === 0 ? (
-        <div className={styles.centered}>
-          <Hand size="base" color="inkSoft">
-            {searching ? `Nothing matches “${screen.query.trim()}”.` : TAB_EMPTY[screen.tab]}
-          </Hand>
+        <div className={styles.main}>
+          {screen.load === 'loading' ? <SkeletonRows /> : null}
+          {screen.load === 'unreachable' ? (
+            <LoadError
+              line={`Couldn't reach ${screen.projectName ?? 'this project'}, so the ideas can't be read.`}
+              onRetry={screen.retry}
+            />
+          ) : null}
+          {ready && screen.entries.length === 0 ? (
+            <EmptyState
+              title="No ideas yet"
+              line={`Ideas on ${screen.projectName ?? 'this project'} will show up here.`}
+            />
+          ) : null}
+          {ready && screen.entries.length > 0 && screen.groups.length === 0 ? (
+            <div className={styles.centered}>
+              <Hand size="base" color="inkSoft">
+                {emptyLine}
+              </Hand>
+            </div>
+          ) : null}
+          {screen.groups.map((group) => {
+            const foldable = isFoldable(group.status) && !searching;
+            const isOpen = searching || screen.isOpen(group.status);
+            const count = group.entries.length;
+            const hidden = count - screen.limitOf(group.status);
+            return (
+              <div key={group.status} className={styles.group}>
+                <ListLabel
+                  onPress={foldable ? () => screen.toggle(group.status) : undefined}
+                  trailing={
+                    <Hand size="sm" bold color="inkSoft">
+                      {foldable ? `${count} ${isOpen ? '▾' : '▸'}` : String(count)}
+                    </Hand>
+                  }
+                >
+                  {STATUS_HEADING[group.status]}
+                </ListLabel>
+                {isOpen ? groupRows(group.entries.slice(0, screen.limitOf(group.status))) : null}
+                {isOpen && hidden > 0 ? (
+                  <Button
+                    label={`Show more (${hidden})`}
+                    accessibilityLabel={`Show more ${STATUS_HEADING[group.status].toLowerCase()}, ${hidden} hidden`}
+                    variant="secondary"
+                    size="sm"
+                    onPress={() => screen.showMore(group.status)}
+                    className={styles.more}
+                  />
+                ) : null}
+              </div>
+            );
+          })}
         </div>
-      ) : null}
-      {screen.groups.map((group) => {
-        const foldable = isFoldable(group.status) && !searching;
-        const isOpen = searching || screen.isOpen(group.status);
-        const count = group.entries.length;
-        const hidden = count - screen.limitOf(group.status);
-        return (
-          <div key={group.status} className={styles.group}>
-            <ListLabel
-              onPress={foldable ? () => screen.toggle(group.status) : undefined}
-              trailing={
-                <Hand size="sm" bold color="inkSoft">
-                  {foldable ? `${count} ${isOpen ? '▾' : '▸'}` : String(count)}
-                </Hand>
-              }
-            >
-              {STATUS_HEADING[group.status]}
-            </ListLabel>
-            {isOpen ? groupRows(group.entries.slice(0, screen.limitOf(group.status))) : null}
-            {isOpen && hidden > 0 ? (
-              <Button
-                label={`Show more (${hidden})`}
-                accessibilityLabel={`Show more ${STATUS_HEADING[group.status].toLowerCase()}, ${hidden} hidden`}
-                variant="secondary"
-                size="sm"
-                onPress={() => screen.showMore(group.status)}
-                className={styles.more}
-              />
-            ) : null}
-          </div>
-        );
-      })}
+      </div>
       {wide ? null : segments}
     </div>
   );

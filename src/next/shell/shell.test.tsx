@@ -415,6 +415,9 @@ describe('crumbsOf', () => {
       { label: 'TICKET-2', path: '/ideas/IDEA-3/tickets/TICKET-2' },
     ]);
     expect(crumbsOf('/roadmap/Offline%20mode', 'Roadmap').at(-1)?.label).toBe('Offline mode');
+    expect(crumbsOf('/log/task%3Ad220bd1b', 'Log').at(-1)?.label).toBe('Run');
+    expect(crumbsOf('/log/notification:2bdb', 'Log').at(-1)?.label).toBe('Reply');
+    expect(crumbsOf('/log/services/app', 'Log').at(-1)?.label).toBe('app');
   });
 });
 

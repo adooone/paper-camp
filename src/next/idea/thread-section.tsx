@@ -15,7 +15,7 @@ export function ThreadSection({ messages, onDiscuss }: ThreadSectionProps) {
     <div className={styles.section}>
       <ListLabel>Thread</ListLabel>
       {messages.length === 0 ? (
-        <Hand size="sm" color="inkSoft">
+        <Hand size="sm" color="inkSoft" className={styles.none}>
           Nothing in the thread yet.
         </Hand>
       ) : (

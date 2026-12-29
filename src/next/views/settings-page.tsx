@@ -22,6 +22,7 @@ import { Button } from '../ui/button';
 import { EmptyState } from '../ui/empty-state';
 import { Hand } from '../ui/hand';
 import { ListLabel, ListRow, Rows } from '../ui/list';
+import { LoadError } from '../ui/load-error';
 import { SkeletonRows } from '../ui/skeleton-rows';
 import { Stamp } from '../ui/stamp';
 import { Switch } from '../ui/switch';
@@ -56,18 +57,7 @@ export const SettingsPage = () => {
         ) : null}
         {screen.load.status === 'loading' ? <SkeletonRows count={2} /> : null}
         {screen.load.status === 'error' ? (
-          <div className={styles.note}>
-            <Hand size="sm" color="inkSoft">
-              This project has no config yet.
-            </Hand>
-            <Button
-              label="Try again"
-              variant="secondary"
-              size="sm"
-              onPress={() => void screen.reload()}
-              className={styles.inline}
-            />
-          </div>
+          <LoadError line="This project has no config yet." onRetry={() => void screen.reload()} />
         ) : null}
         {screen.kinds ? (
           <Rows>

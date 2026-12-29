@@ -48,14 +48,14 @@ function IdeaScreen({ ideaId, onBack }: IdeaColumnProps) {
   const screen = useIdeaScreen(ideaId);
   const navigate = useNavigate();
   const discuss = () => void navigate({ to: SCREEN_PATHS.chat, search: { about: ideaId } });
-  if (screen.load === 'loading') return <SkeletonRows />;
+  if (screen.load === 'loading') return <SkeletonRows page />;
   if (screen.load === 'failed' || !screen.idea) {
     return (
       <EmptyState
         title="Couldn't load this idea"
         line={`${ideaId} did not come back from this project.`}
-        actionLabel={onBack ? 'Back to ideas' : undefined}
-        onAction={onBack}
+        actionLabel={onBack ? 'Back to ideas' : 'Try again'}
+        onAction={onBack ?? (() => void screen.reload())}
       />
     );
   }

@@ -8,6 +8,7 @@ import { entityPath, runPath, SCREEN_PATHS } from '../shell/screens';
 import { Button } from '../ui/button';
 import { Hand } from '../ui/hand';
 import { ListLabel, ListRow, Rows } from '../ui/list';
+import { LoadError } from '../ui/load-error';
 import { SkeletonRows } from '../ui/skeleton-rows';
 import { Stamp } from '../ui/stamp';
 import styles from './overview-page.module.css';
@@ -33,6 +34,13 @@ const IdeaRows = ({ entries, onOpen }: IdeaRowsProps) =>
     );
   });
 
+const Count = ({ value }: { value: number }) =>
+  value > 0 ? (
+    <Hand size="sm" bold color="inkSoft">
+      {String(value)}
+    </Hand>
+  ) : null;
+
 export const OverviewPage = () => {
   const screen = useOverviewScreen();
   const navigate = useNavigate();
@@ -48,7 +56,7 @@ export const OverviewPage = () => {
   if (screen.load === 'loading') {
     return (
       <div className={styles.page}>
-        <SkeletonRows />
+        <SkeletonRows count={5} />
       </div>
     );
   }
@@ -56,12 +64,10 @@ export const OverviewPage = () => {
   return (
     <div className={styles.page}>
       {screen.load === 'unreachable' ? (
-        <div className={styles.note}>
-          <Hand size="sm" color="inkSoft">
-            Couldn't reach the daemon, so some of this may be missing.
-          </Hand>
-          <Button label="Try again" variant="secondary" size="sm" onPress={screen.retry} />
-        </div>
+        <LoadError
+          line="Couldn't reach the daemon, so some of this may be missing."
+          onRetry={screen.retry}
+        />
       ) : null}
 
       <div className={styles.columns}>
@@ -74,11 +80,19 @@ export const OverviewPage = () => {
           ) : null}
 
           <section className={styles.block} aria-label="Waiting on you">
-            <ListLabel>Waiting on you</ListLabel>
+            <ListLabel trailing={<Count value={waiting} />}>Waiting on you</ListLabel>
             {waiting === 0 ? (
-              <Hand size="sm" color="inkSoft" className={styles.quiet}>
-                Nothing needs you right now.
-              </Hand>
+              <Rows>
+                <ListRow
+                  title={
+                    <Hand size="sm" color="inkSoft">
+                      {screen.load === 'unreachable'
+                        ? "Couldn't be checked."
+                        : 'Nothing needs you right now.'}
+                    </Hand>
+                  }
+                />
+              </Rows>
             ) : (
               <Rows>
                 {runRows(screen.questions)}
@@ -99,28 +113,15 @@ export const OverviewPage = () => {
 
           {screen.inProgress.length > 0 ? (
             <section className={styles.block} aria-label="In progress">
-              <ListLabel>In progress</ListLabel>
+              <ListLabel trailing={<Count value={screen.inProgress.length} />}>
+                In progress
+              </ListLabel>
               <Rows>
                 <IdeaRows entries={screen.inProgress} onOpen={openIdea} />
               </Rows>
             </section>
           ) : null}
-        </div>
-        <div className={styles.column}>
-          <section className={styles.block} aria-label="Repository">
-            <ListLabel>Repository</ListLabel>
-            <Rows>
-              <ListRow
-                title={screen.repo?.branch ?? 'Git'}
-                detail={
-                  screen.repo?.line ??
-                  (screen.load === 'unreachable' ? "Couldn't be read." : 'Checking…')
-                }
-                accessibilityLabel="Open git"
-                onPress={openScreen(SCREEN_PATHS.git)}
-              />
-            </Rows>
-          </section>
+
           {screen.recentRuns.length > 0 ? (
             <section className={styles.block} aria-label="Recent runs">
               <ListLabel
@@ -138,6 +139,23 @@ export const OverviewPage = () => {
               <Rows>{runRows(screen.recentRuns)}</Rows>
             </section>
           ) : null}
+        </div>
+        <aside className={styles.column} aria-label="Repository and history">
+          <section className={styles.block} aria-label="Repository">
+            <ListLabel>Repository</ListLabel>
+            <Rows>
+              <ListRow
+                title={screen.repo?.branch ?? 'Git'}
+                detail={
+                  screen.repo?.line ??
+                  (screen.load === 'unreachable' ? "Couldn't be read." : 'Checking…')
+                }
+                accessibilityLabel="Open git"
+                onPress={openScreen(SCREEN_PATHS.git)}
+              />
+            </Rows>
+          </section>
+
           {screen.finished.length > 0 ? (
             <section className={styles.block} aria-label="Recently finished">
               <ListLabel
@@ -156,7 +174,6 @@ export const OverviewPage = () => {
                 {screen.finished.map((entry) => (
                   <ListRow
                     key={entry.id}
-                    eyebrow={entry.id}
                     title={entry.title}
                     trailing={
                       <Hand size="xs" color="inkFaint">
@@ -170,7 +187,7 @@ export const OverviewPage = () => {
               </Rows>
             </section>
           ) : null}
-        </div>
+        </aside>
       </div>
     </div>
   );

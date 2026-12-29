@@ -12,8 +12,8 @@ export function FullBody({ body }: { body: string }) {
       <DocMarkdown>{text}</DocMarkdown>
     </div>
   ) : (
-    <Hand size="base" color="inkSoft">
-      No body.
+    <Hand size="sm" color="inkSoft" className={styles.none}>
+      No description yet.
     </Hand>
   );
 }

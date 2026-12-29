@@ -52,18 +52,22 @@ export function IdeaView({
   if (aside) {
     return (
       <article className={styles.page}>
-        <div className={styles.main}>
-          <IdeaHeader idea={idea} activeIndex={screen.activeIndex} onOpenBoard={onOpenBoard} />
-          {error}
-          {tickets}
-          {phases}
-          <div className={styles.section}>
-            <ListLabel>Description</ListLabel>
-            <FullBody body={idea.body} />
+        <div className={styles.layout}>
+          <div className={styles.head}>
+            <IdeaHeader idea={idea} activeIndex={screen.activeIndex} onOpenBoard={onOpenBoard} />
+            {error}
           </div>
-          <ThreadSection messages={idea.thread ?? []} />
+          <div className={styles.main}>
+            {tickets}
+            {phases}
+            <div className={styles.section}>
+              <ListLabel>Description</ListLabel>
+              <FullBody body={idea.body} />
+            </div>
+            <ThreadSection messages={idea.thread ?? []} />
+          </div>
+          <div className={styles.side}>{aside}</div>
         </div>
-        {aside}
       </article>
     );
   }

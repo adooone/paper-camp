@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useNightReport } from '@/app/hooks/use-night-report';
 import { useWorklist } from '@/app/hooks/use-worklist';
+import { refreshIdeas } from '@/app/services/query-client';
 import { useAppStore } from '@/app/stores/app-store';
 import { describeSync } from '../shell/git-model';
 import {
@@ -41,7 +42,7 @@ export function useOverviewScreen(): OverviewScreenState {
               branch: branch || '(detached)',
               line: `${describeSync({ ahead, behind, diverged: false })} · ${changesLine(changed)}`,
             },
-      retry: () => void reload(),
+      retry: () => void Promise.all([reload(), refreshIdeas()]),
     };
   }, [
     loading,

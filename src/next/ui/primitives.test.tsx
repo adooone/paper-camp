@@ -7,6 +7,7 @@ import { EmptyState } from './empty-state';
 import { Hand } from './hand';
 import { KraftCard } from './kraft-card';
 import { ListLabel, ListRow } from './list';
+import { LoadError } from './load-error';
 import { NavIsland } from './nav-island';
 import { Paper } from './paper';
 import { Sheet } from './sheet';
@@ -205,8 +206,17 @@ describe('SkeletonRows', () => {
     const html = render(<SkeletonRows />);
     expect(html).toContain('role="progressbar"');
     expect(html).toContain('aria-label="Loading"');
-    const rows = (markup: string) => markup.split('<div').length - 2;
+    const rows = (markup: string) => markup.split('<div').length - 3;
     expect(rows(html)).toBe(3);
     expect(rows(render(<SkeletonRows count={5} />))).toBe(5);
+  });
+});
+
+describe('LoadError', () => {
+  it('announces the problem and offers a retry', () => {
+    const html = render(<LoadError line="Couldn't load stats." onRetry={noop} />);
+    expect(html).toContain('role="alert"');
+    expect(html).toContain('Couldn&#x27;t load stats.');
+    expect(html).toContain('>Try again</span>');
   });
 });

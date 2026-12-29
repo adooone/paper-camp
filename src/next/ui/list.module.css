@@ -90,6 +90,11 @@
     padding: 2px 4px;
   }
 
+  .labelText {
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
   .row {
     container-type: inline-size;
     padding: 6px 12px;

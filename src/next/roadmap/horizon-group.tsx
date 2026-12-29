@@ -9,24 +9,29 @@ import styles from './roadmap.module.css';
 
 interface HorizonGroupProps {
   horizon: ResolvedRoadmapHorizon;
-  selected?: string;
+  wide: boolean;
+  /** A search or a filter is on: `horizon.items` is then only a part of it. */
+  narrowed: boolean;
   onOpen: (name: string) => void;
 }
 
-export function HorizonGroup({ horizon, selected, onOpen }: HorizonGroupProps) {
-  const [shippedOpen, setShippedOpen] = useState(false);
+export function HorizonGroup({ horizon, wide, narrowed, onOpen }: HorizonGroupProps) {
+  const [unfolded, setUnfolded] = useState(false);
+  const shippedOpen = unfolded || narrowed;
   const open = horizon.items.filter((item) => item.state !== 'shipped');
   const shipped = horizon.items.filter((item) => item.state === 'shipped');
   const rows = (items: ResolvedRoadmapItem[]) => (
     <Rows>
       {items.map((item) => (
-        <ItemRow key={item.name} item={item} selected={item.name === selected} onOpen={onOpen} />
+        <ItemRow key={item.name} item={item} wide={wide} onOpen={onOpen} />
       ))}
     </Rows>
   );
   return (
     <div className={styles.group}>
-      <ListLabel trailing={<Stamp meaning="idle">{rollupFigure(horizon.rollup)}</Stamp>}>
+      <ListLabel
+        trailing={wide ? undefined : <Stamp meaning="idle">{rollupFigure(horizon.rollup)}</Stamp>}
+      >
         {horizon.title}
       </ListLabel>
       <div className={styles.note}>
@@ -35,14 +40,16 @@ export function HorizonGroup({ horizon, selected, onOpen }: HorizonGroupProps) {
             {horizon.intro}
           </Hand>
         ) : null}
-        <Hand size="xs" color="inkFaint">
-          {horizonSummary(horizon)}
-        </Hand>
+        {narrowed ? null : (
+          <Hand size="xs" color="inkFaint">
+            {horizonSummary(horizon)}
+          </Hand>
+        )}
       </div>
       {horizon.items.length === 0 ? (
         <div className={styles.note}>
           <Hand size="sm" color="inkSoft">
-            Nothing here matches.
+            No items here yet.
           </Hand>
         </div>
       ) : null}
@@ -50,7 +57,7 @@ export function HorizonGroup({ horizon, selected, onOpen }: HorizonGroupProps) {
       {shipped.length > 0 ? (
         <>
           <ListLabel
-            onPress={() => setShippedOpen((value) => !value)}
+            onPress={narrowed ? undefined : () => setUnfolded((value) => !value)}
             trailing={<Stamp meaning="done">{String(shipped.length)}</Stamp>}
           >
             {shippedOpen ? 'Shipped ▾' : 'Shipped ▸'}

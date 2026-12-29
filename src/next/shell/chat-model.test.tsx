@@ -16,6 +16,7 @@ import {
   permissionPrompt,
   placeholderFor,
 } from './chat-model';
+import { dayHeading, formatTime } from './dates';
 
 const noop = () => {};
 
@@ -58,6 +59,7 @@ const screen = (extra: Partial<ChatScreenState> = {}): ChatScreenState => ({
   retryOutbox: noop,
   choose: noop,
   openIdea: noop,
+  answerAbout: noop,
   stopWalk: noop,
   reload: noop,
   ...extra,
@@ -96,9 +98,19 @@ describe('chat model', () => {
   });
 
   it('shows the clock time of a dated message', () => {
-    expect(messageTime('2026-11-02T09:15')).toBe('09:15');
+    expect(messageTime('2026-11-02T09:15')).toBe(formatTime('2026-11-02T09:15:00Z'));
     expect(messageTime('2026-11-02')).toBe('2026-11-02');
     expect(messageTime(undefined)).toBe('');
+  });
+
+  it('names a day once, and the last two in words', () => {
+    const now = new Date(2026, 10, 4, 12);
+    const at = (day: number, hour = 12) => new Date(2026, 10, day, hour).toISOString().slice(0, 16);
+    expect(dayHeading(at(4), undefined, now)).toBe('Today');
+    expect(dayHeading(at(3), undefined, now)).toBe('Yesterday');
+    expect(dayHeading(at(3, 14), at(3), now)).toBeNull();
+    expect(dayHeading(at(2), at(1), now)).toContain('2');
+    expect(dayHeading(undefined, at(1), now)).toBeNull();
   });
 
   it('words the allow prompt from the target, falling back to the tool', () => {
@@ -134,10 +146,46 @@ describe('ChatView', () => {
     expect(html).toContain('>you<');
     expect(html).toContain('>agent<');
     expect(html).toContain('Green — Matches the brand');
-    expect(html).toContain('aria-label="Answer about IDEA-7"');
+    expect(html).toContain('>Answer about IDEA-7<');
     expect(html).toContain('aria-label="Chat composer"');
     expect(html).toContain('placeholder="Chat with Scout"');
     expect(html).toContain('>Send<');
+  });
+
+  it('stops asking once a question is resolved', () => {
+    const items = chatItems([
+      { kind: 'question', from: 'agent', state: 'resolved', entityId: 'IDEA-7', text: 'Which?' },
+    ]);
+    const html = renderToStaticMarkup(<ChatView screen={screen({ items })} />);
+    expect(html).toContain('Scout asked');
+    expect(html).toContain('>Open IDEA-7<');
+    expect(html).not.toContain('Answer about');
+  });
+
+  it("formats a question's text and options", () => {
+    const items = chatItems([
+      {
+        kind: 'question',
+        from: 'agent',
+        state: 'open',
+        text: 'Pin `react` for IDEA-8?',
+        options: [{ label: 'Use `overrides`', consequence: 'temporary' }],
+      },
+    ]);
+    const html = renderToStaticMarkup(<ChatView screen={screen({ items })} />);
+    expect(html).toContain('<code>react</code>');
+    expect(html).toMatch(/<button[^>]*>IDEA-8<\/button>/);
+    expect(html).toContain('Use <code>overrides</code> — temporary');
+  });
+
+  it("renders an agent's markdown and links the ideas it names", () => {
+    const items = chatItems([
+      { kind: 'chat', from: 'agent', text: '**Done** with IDEA-7, see `IDEA-8`.' },
+    ]);
+    const html = renderToStaticMarkup(<ChatView screen={screen({ items })} />);
+    expect(html).toContain('<strong>Done</strong>');
+    expect(html).toMatch(/<button[^>]*>IDEA-7<\/button>/);
+    expect(html).toContain('<code>IDEA-8</code>');
   });
 
   it('shows the delivery state under the newest user message', () => {

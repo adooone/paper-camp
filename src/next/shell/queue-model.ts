@@ -1,5 +1,6 @@
 import type { BatchPreview, BatchPreviewItem } from '@/app/services/batch-api';
 import type { BatchBacklogItem } from '@/core/batch-readiness';
+import type { Figure } from '../queue/figures-panel';
 import type { StampMeaning } from '../ui/stamp';
 
 export const QUEUE_TABS = ['queue', 'backlog'] as const;
@@ -34,7 +35,7 @@ export const needsSync = (level: BatchPreview['git']['level']): boolean =>
   level === 'behind' || level === 'diverged';
 
 export const formatCost = (usd: number | null): string =>
-  usd === null ? '—' : `$${usd > 0 && usd < 0.01 ? '<0.01' : usd.toFixed(2)}`;
+  usd === null ? '—' : usd > 0 && usd < 0.01 ? '<$0.01' : `$${usd.toFixed(2)}`;
 
 export const readyIds = (order: BatchPreviewItem[]): string[] =>
   order.filter((item) => item.readiness.ready).map((item) => item.id);
@@ -54,9 +55,34 @@ export const queueTotals = (
 export const totalsLine = (totals: ReturnType<typeof queueTotals>): string =>
   `${totals.count} ${totals.count === 1 ? 'idea' : 'ideas'} · ${totals.phases} ${totals.phases === 1 ? 'phase' : 'phases'} · ~${formatCost(totals.costUsd)}`;
 
-export const moveTarget = (index: number, direction: 1 | -1, length: number): number | null => {
-  const target = index + direction;
-  return target < 0 || target >= length ? null : target + 1;
+export const queueFigures = (totals: ReturnType<typeof queueTotals>): Figure[] => [
+  { label: 'Ideas', value: String(totals.count) },
+  { label: 'Phases', value: String(totals.phases) },
+  { label: 'Estimated cost', value: `~${formatCost(totals.costUsd)}` },
+];
+
+export const backlogFigures = (backlog: BatchBacklogItem[]): Figure[] => {
+  const unplanned = unplannedIds(backlog).length;
+  return [
+    { label: 'Need a plan', value: String(unplanned) },
+    { label: 'Ready to mark planned', value: String(backlog.length - unplanned) },
+  ];
+};
+
+const waitsOnAnother = (item: BatchPreviewItem): boolean =>
+  !item.readiness.ready && item.readiness.reason === 'needs';
+
+/** The one-based slot past the next movable idea: settled ones are not on the page, and
+ *  ones waiting on another idea have no place in the saved order. */
+export const moveTarget = (
+  order: readonly BatchPreviewItem[],
+  id: string,
+  direction: 1 | -1,
+): number | null => {
+  const movable = splitRunnable(order).runnable.filter((item) => !waitsOnAnother(item));
+  const at = movable.findIndex((item) => item.id === id);
+  const neighbour = at === -1 ? undefined : movable[at + direction];
+  return neighbour ? order.indexOf(neighbour) + 1 : null;
 };
 
 export const itemDetail = (item: BatchPreviewItem): string =>

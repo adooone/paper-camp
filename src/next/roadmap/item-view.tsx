@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { useMediaQuery } from '@/app/hooks/use-media-query';
 import type { ResolvedIdea } from '@/types/index';
 import { DocMarkdown } from '../docs/doc-markdown';
 import { useRoadmapItemActions } from '../hooks/use-roadmap-item-screen';
 import { BackHeader } from '../shell/back-header';
 import {
   closedIdeas,
+  ideaProgress,
   ideaStatusStamp,
   itemDetail,
   itemFacts,
@@ -12,12 +14,15 @@ import {
   openIdeas,
   type RoadmapItemPlace,
 } from '../shell/roadmap-model';
+import { WIDE_QUERY } from '../shell/screens';
 import { Button } from '../ui/button';
+import { DetailTitle } from '../ui/detail-title';
 import { Hand } from '../ui/hand';
 import { KraftCard } from '../ui/kraft-card';
 import { ListLabel, ListRow, Rows } from '../ui/list';
 import { Sheet } from '../ui/sheet';
 import { Stamp } from '../ui/stamp';
+import { ItemActions, ItemFacts, type ItemSheet } from './item-facts';
 import { EditForm, MoveForm, PromoteForm, RemoveForm } from './item-sheets';
 import styles from './roadmap.module.css';
 import { ThoughtsSection } from './thoughts-section';
@@ -37,34 +42,45 @@ interface ItemViewProps {
   onRemoved: () => void;
 }
 
-const ideaProgress = (idea: ResolvedIdea): string =>
-  idea.phases.length === 0
-    ? 'drafted'
-    : `${idea.phases.filter((phase) => phase.done).length} / ${idea.phases.length} phases`;
-
 interface IdeaRowsProps {
   ideas: ResolvedIdea[];
   onOpen: (id: string) => void;
 }
 
-const IdeaRows = ({ ideas, onOpen }: IdeaRowsProps) => (
-  <Rows>
-    {ideas.map((idea) => {
-      const stamp = ideaStatusStamp(idea.status);
-      return (
-        <ListRow
-          key={idea.id}
-          eyebrow={idea.id}
-          title={idea.title}
-          detail={ideaProgress(idea)}
-          trailing={<Stamp meaning={stamp.meaning}>{stamp.label}</Stamp>}
-          accessibilityLabel={`Open ${idea.id}`}
-          onPress={() => onOpen(idea.id)}
+const IDEAS_SHOWN = 15;
+
+const IdeaRows = ({ ideas, onOpen }: IdeaRowsProps) => {
+  const [all, setAll] = useState(false);
+  return (
+    <>
+      <Rows>
+        {(all ? ideas : ideas.slice(0, IDEAS_SHOWN)).map((idea) => {
+          const stamp = ideaStatusStamp(idea.status);
+          return (
+            <ListRow
+              key={idea.id}
+              eyebrow={idea.id}
+              title={idea.title}
+              detail={ideaProgress(idea)}
+              trailing={<Stamp meaning={stamp.meaning}>{stamp.label}</Stamp>}
+              accessibilityLabel={`Open ${idea.id}`}
+              onPress={() => onOpen(idea.id)}
+            />
+          );
+        })}
+      </Rows>
+      {ideas.length > IDEAS_SHOWN ? (
+        <Button
+          label={all ? 'Show fewer' : `Show all ${ideas.length}`}
+          variant="secondary"
+          size="sm"
+          onPress={() => setAll((value) => !value)}
+          className={styles.more}
         />
-      );
-    })}
-  </Rows>
-);
+      ) : null}
+    </>
+  );
+};
 
 export function ItemView({
   place,
@@ -77,99 +93,89 @@ export function ItemView({
   const { item, horizonTitle } = place;
   const actions = useRoadmapItemActions(place);
   const [sheet, setSheet] = useState<OpenSheet | null>(null);
-  const [shippedOpen, setShippedOpen] = useState(false);
   const close = () => setSheet(null);
   const editable = horizonTitle !== null;
   const stamp = itemStateStamp(item);
   const open = openIdeas(item);
   const closed = closedIdeas(item);
+  const [unfolded, setUnfolded] = useState<boolean | null>(null);
+  // With nothing open, the closed ideas are what there is to read.
+  const closedOpen = unfolded ?? open.length === 0;
+  const wide = useMediaQuery(WIDE_QUERY);
+  const controls = {
+    place,
+    actions,
+    canMove: otherHorizons.length > 0,
+    onOpen: (kind: ItemSheet) => setSheet({ kind }),
+  };
   const form = { place, actions, onClose: close };
 
   return (
     <article className={styles.item}>
       <BackHeader onBack={onBack} label="Roadmap" />
       <div className={styles.itemBody}>
-        <div className={styles.itemHead}>
-          <Hand as="h2" size="xl" bold>
-            {item.name}
-          </Hand>
-          {editable ? <Stamp meaning={stamp.meaning}>{stamp.label}</Stamp> : null}
+        <div className={styles.columns}>
+          {wide ? <ItemFacts {...controls} /> : null}
+          <div className={styles.itemMain}>
+            <div className={styles.itemHead}>
+              <DetailTitle>{item.name}</DetailTitle>
+              {editable && !wide ? <Stamp meaning={stamp.meaning}>{stamp.label}</Stamp> : null}
+            </div>
+            {editable && !wide ? <ItemActions {...controls} /> : null}
+            {actions.error ? (
+              <Hand size="sm" color="danger">
+                {actions.error}
+              </Hand>
+            ) : null}
+            {wide ? (
+              <div className={styles.group}>
+                <ListLabel>Description</ListLabel>
+                {item.description ? (
+                  <DocMarkdown>{item.description}</DocMarkdown>
+                ) : (
+                  <div className={styles.note}>
+                    <Hand size="sm" color="inkSoft">
+                      No description yet.
+                    </Hand>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <KraftCard>
+                {item.description ? <DocMarkdown>{item.description}</DocMarkdown> : null}
+                <Hand size="sm" color="inkSoft">
+                  {itemDetail(item)}
+                </Hand>
+                <Hand size="xs" color="inkFaint">
+                  {itemFacts(place)}
+                </Hand>
+              </KraftCard>
+            )}
+            {open.length > 0 ? (
+              <div className={styles.group}>
+                <ListLabel>Open ideas</ListLabel>
+                <IdeaRows ideas={open} onOpen={onOpenIdea} />
+              </div>
+            ) : null}
+            <ThoughtsSection
+              thoughts={item.candidates}
+              editable={editable}
+              actions={actions}
+              onPromote={(thought) => setSheet({ kind: 'promote', thought })}
+            />
+            {closed.length > 0 ? (
+              <div className={styles.group}>
+                <ListLabel
+                  onPress={() => setUnfolded(!closedOpen)}
+                  trailing={<Stamp meaning="done">{String(closed.length)}</Stamp>}
+                >
+                  {closedOpen ? 'Closed ideas ▾' : 'Closed ideas ▸'}
+                </ListLabel>
+                {closedOpen ? <IdeaRows ideas={closed} onOpen={onOpenIdea} /> : null}
+              </div>
+            ) : null}
+          </div>
         </div>
-        {editable ? (
-          <div className={styles.itemActions}>
-            <Button
-              label="Promote to idea"
-              size="sm"
-              disabled={actions.busy}
-              onPress={() => setSheet({ kind: 'promote' })}
-            />
-            <Button
-              label="Edit"
-              variant="secondary"
-              size="sm"
-              disabled={actions.busy}
-              onPress={() => setSheet({ kind: 'edit' })}
-            />
-            <Button
-              label="Move"
-              variant="secondary"
-              size="sm"
-              disabled={actions.busy || otherHorizons.length === 0}
-              onPress={() => setSheet({ kind: 'move' })}
-            />
-            <Button
-              label={item.shippedOn === undefined ? 'Mark shipped' : 'Reopen'}
-              variant="secondary"
-              size="sm"
-              disabled={actions.busy}
-              onPress={() => void actions.toggleShipped()}
-            />
-            <Button
-              label="Remove"
-              variant="ghost"
-              size="sm"
-              disabled={actions.busy}
-              onPress={() => setSheet({ kind: 'remove' })}
-            />
-          </div>
-        ) : null}
-        {actions.error ? (
-          <Hand size="sm" color="danger">
-            {actions.error}
-          </Hand>
-        ) : null}
-        <KraftCard>
-          {item.description ? <DocMarkdown>{item.description}</DocMarkdown> : null}
-          <Hand size="sm" color="inkSoft">
-            {itemDetail(item)}
-          </Hand>
-          <Hand size="xs" color="inkFaint">
-            {itemFacts(place)}
-          </Hand>
-        </KraftCard>
-        {open.length > 0 ? (
-          <div className={styles.group}>
-            <ListLabel>Open</ListLabel>
-            <IdeaRows ideas={open} onOpen={onOpenIdea} />
-          </div>
-        ) : null}
-        <ThoughtsSection
-          thoughts={item.candidates}
-          editable={editable}
-          actions={actions}
-          onPromote={(thought) => setSheet({ kind: 'promote', thought })}
-        />
-        {closed.length > 0 ? (
-          <div className={styles.group}>
-            <ListLabel
-              onPress={() => setShippedOpen((value) => !value)}
-              trailing={<Stamp meaning="done">{String(closed.length)}</Stamp>}
-            >
-              {shippedOpen ? 'Shipped ▾' : 'Shipped ▸'}
-            </ListLabel>
-            {shippedOpen ? <IdeaRows ideas={closed} onOpen={onOpenIdea} /> : null}
-          </div>
-        ) : null}
       </div>
       <Sheet visible={sheet !== null} onRequestClose={close} label={item.name}>
         {sheet?.kind === 'edit' ? <EditForm {...form} onRenamed={onRenamed} /> : null}

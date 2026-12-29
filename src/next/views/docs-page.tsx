@@ -1,35 +1,116 @@
 import { useMatchRoute, useNavigate, useParams } from '@tanstack/react-router';
+import { useMediaQuery } from '@/app/hooks/use-media-query';
+import { DocResults } from '../docs/doc-results';
 import styles from '../docs/docs.module.css';
 import { useDocsScreen } from '../hooks/use-docs-screen';
 import { useProjectName } from '../hooks/use-project-name';
 import { BackHeader } from '../shell/back-header';
-import { resultsLine } from '../shell/docs-model';
+import { formatWhen } from '../shell/dates';
+import { LATEST_RELEASES } from '../shell/docs-model';
 import { PageControls } from '../shell/page-controls';
-import { docPath, RELEASES_PATH, SCREEN_PATHS } from '../shell/screens';
-import { EmptyState } from '../ui/empty-state';
+import { docPath, RELEASES_PATH, SCREEN_PATHS, WIDE_QUERY } from '../shell/screens';
+import { Button } from '../ui/button';
 import { Field } from '../ui/form';
 import { Hand } from '../ui/hand';
 import { ListLabel, ListRow, Rows } from '../ui/list';
+import { LoadError } from '../ui/load-error';
 import { SkeletonRows } from '../ui/skeleton-rows';
 import { Split } from '../ui/split';
-import { Stamp } from '../ui/stamp';
 import { DocColumn } from './doc-column';
 import { ReleasesColumn } from './releases-column';
-
-const Chevron = () => (
-  <Hand size="lg" color="inkFaint">
-    ›
-  </Hand>
-);
 
 export const DocsPage = () => {
   const screen = useDocsScreen();
   const projectName = useProjectName();
   const navigate = useNavigate();
-  const searching = screen.query.trim() !== '';
+  const wide = useMediaQuery(WIDE_QUERY);
   const { doc } = useParams({ strict: false }) as { doc?: string };
   const releases = useMatchRoute()({ to: RELEASES_PATH }) !== false;
-  const open = (name: string) => () => void navigate({ to: docPath(name) });
+  const versions = screen.releaseVersions;
+  const open = (name: string, id = '') =>
+    void navigate({ to: docPath(name), hash: id || undefined });
+  const openReleases = (version?: string) => void navigate({ to: RELEASES_PATH, hash: version });
+
+  const latest = wide ? (
+    <aside className={styles.group} aria-label="Latest releases">
+      <ListLabel>Latest releases</ListLabel>
+      <Rows>
+        {versions.slice(0, LATEST_RELEASES).map((version) => {
+          const date = screen.releaseDates.get(version);
+          return (
+            <ListRow
+              key={version}
+              title={version}
+              trailing={
+                date ? (
+                  <Hand size="xs" color="inkSoft">
+                    {formatWhen(date)}
+                  </Hand>
+                ) : undefined
+              }
+              accessibilityLabel={`Open release ${version}`}
+              onPress={() => openReleases(version)}
+            />
+          );
+        })}
+      </Rows>
+      <Button
+        label={`All ${versions.length} releases`}
+        variant="ghost"
+        size="sm"
+        onPress={() => openReleases()}
+        className={styles.allReleases}
+      />
+    </aside>
+  ) : (
+    <div className={styles.group}>
+      <ListLabel>Release notes</ListLabel>
+      <ListRow
+        title="Releases"
+        detail={`${versions.length} so far, newest first`}
+        accessibilityLabel="Open the releases"
+        onPress={() => openReleases()}
+      />
+    </div>
+  );
+
+  const docRows = (
+    <div className={styles.group}>
+      <ListLabel>In this repository</ListLabel>
+      {screen.docs.length === 0 ? (
+        <div className={styles.note}>
+          <Hand size="sm" color="inkSoft">
+            No README, USAGE, MAIN, CHANGELOG or LICENSE file at the project root yet.
+          </Hand>
+        </div>
+      ) : (
+        <Rows>
+          {screen.docs.map(({ name, title, lead }) => (
+            <ListRow
+              key={name}
+              title={title}
+              detail={
+                lead ? (
+                  <Hand size="sm" color="inkSoft" className={styles.lead}>
+                    {lead}
+                  </Hand>
+                ) : undefined
+              }
+              trailing={
+                title === name ? undefined : (
+                  <Hand size="xs" color="inkFaint">
+                    {name}
+                  </Hand>
+                )
+              }
+              accessibilityLabel={`Open ${name}`}
+              onPress={() => open(name)}
+            />
+          ))}
+        </Rows>
+      )}
+    </div>
+  );
 
   const list = (
     <div className={styles.page}>
@@ -50,80 +131,31 @@ export const DocsPage = () => {
           }
         />
         {screen.load === 'loading' ? <SkeletonRows /> : null}
-        {screen.load === 'ready' && searching ? (
-          screen.matches.length === 0 ? (
-            <EmptyState
-              title="No results"
-              line={`Nothing in the docs matches "${screen.query.trim()}".`}
-            />
-          ) : (
-            <div className={styles.group}>
-              <ListLabel>{resultsLine(screen.matches.length, screen.query)}</ListLabel>
-              <Rows>
-                {screen.matches.map((match) => (
-                  <ListRow
-                    key={match.name}
-                    title={match.name}
-                    detail={match.snippet}
-                    selected={match.name === doc}
-                    accessibilityLabel={`Open ${match.name}`}
-                    onPress={open(match.name)}
-                  />
-                ))}
-              </Rows>
-            </div>
-          )
+        {screen.load === 'unreachable' ? (
+          <LoadError line="Couldn't load the docs." onRetry={screen.reload} />
         ) : null}
-        {screen.load === 'ready' && !searching ? (
-          <>
-            <div className={styles.group}>
-              <ListLabel>Repo docs</ListLabel>
-              {screen.docs.length === 0 ? (
-                <div className={styles.note}>
-                  <Hand size="sm" color="inkSoft">
-                    No docs in the repository yet.
-                  </Hand>
-                </div>
-              ) : null}
-              {screen.docs.length > 0 ? (
-                <Rows>
-                  {screen.docs.map(({ name }) => (
-                    <ListRow
-                      key={name}
-                      title={name}
-                      trailing={<Chevron />}
-                      selected={name === doc}
-                      accessibilityLabel={`Open ${name}`}
-                      onPress={open(name)}
-                    />
-                  ))}
-                </Rows>
-              ) : null}
+        {screen.load === 'ready' ? (
+          <div className={versions.length > 0 ? styles.columns : styles.main}>
+            {wide && versions.length > 0 ? latest : null}
+            <div className={styles.main}>
+              {screen.query.trim() ? (
+                <DocResults matches={screen.matches} query={screen.query} onOpen={open} />
+              ) : (
+                docRows
+              )}
             </div>
-            <div className={styles.group}>
-              <ListLabel>Release notes</ListLabel>
-              <ListRow
-                title="Releases"
-                detail="Every release, newest first"
-                trailing={
-                  screen.releaseVersions.length > 0 ? (
-                    <Stamp meaning="idle">{String(screen.releaseVersions.length)}</Stamp>
-                  ) : (
-                    <Chevron />
-                  )
-                }
-                selected={releases}
-                accessibilityLabel="Open the releases"
-                onPress={() => void navigate({ to: RELEASES_PATH })}
-              />
-            </div>
-          </>
+            {!wide && versions.length > 0 && !screen.query.trim() ? latest : null}
+          </div>
         ) : null}
       </div>
     </div>
   );
 
-  const detail = releases ? <ReleasesColumn /> : doc ? <DocColumn name={doc} /> : null;
+  const detail = releases ? (
+    <ReleasesColumn screen={screen} />
+  ) : doc ? (
+    <DocColumn name={doc} screen={screen} />
+  ) : null;
 
   return (
     <Split

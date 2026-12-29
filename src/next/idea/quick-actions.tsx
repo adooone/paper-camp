@@ -3,13 +3,11 @@ import type { ReactNode } from 'react';
 import type { PlanStatus } from '@/types/index';
 import type { IdeaQuickActions } from '../hooks/use-idea-quick-actions';
 import { ideaStatusMeaning } from '../shell/idea-model';
-import { STATUS_LABEL } from '../shell/ideas-model';
+import { NO_SUBJECT, STATUS_LABEL } from '../shell/ideas-model';
 import { waitingNote } from '../shell/quick-actions-model';
 import { Hand } from '../ui/hand';
 import { Stamp } from '../ui/stamp';
 import styles from './quick-actions.module.css';
-
-const NO_SUBJECT = '';
 
 interface QuickItemProps {
   icon: ReactNode;
@@ -128,7 +126,7 @@ export function QuickActionsPanel({
       </div>
       <div className={styles.fields}>
         <label className={styles.field}>
-          <Hand size="xs" bold color="inkSoft" className={styles.fieldLabel}>
+          <Hand size="xs" bold color="inkSoft">
             Subject
           </Hand>
           <select
@@ -147,7 +145,7 @@ export function QuickActionsPanel({
         </label>
         {quick.showOrder ? (
           <label className={styles.field}>
-            <Hand size="xs" bold color="inkSoft" className={styles.fieldLabel}>
+            <Hand size="xs" bold color="inkSoft">
               Run order
             </Hand>
             <input

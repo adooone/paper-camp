@@ -1,3 +1,4 @@
+import { type DiffHunk, parsePatch, rawContentHunks } from '@/app/utils/parse-diff';
 import type { FileDiffEntry } from '@/types/index';
 
 export const COLLAPSE_LINE_THRESHOLD = 60;
@@ -8,7 +9,9 @@ export function diffBody(entry: FileDiffEntry): DiffBody {
   if (entry.binary) return { kind: 'note', text: 'Binary file not shown.' };
   if (entry.contentKind === 'too-large')
     return { kind: 'note', text: 'File too large to preview.' };
-  if (entry.patch.trim() !== '') return { kind: 'code', code: entry.patch.replace(/\n$/, '') };
+  if (diffHunks(entry.patch, entry.contentKind === 'raw').hunks.length > 0) {
+    return { kind: 'code', code: entry.patch };
+  }
   if (entry.renameSource) {
     const unchanged = entry.additions === 0 && entry.deletions === 0;
     return {
@@ -20,6 +23,22 @@ export function diffBody(entry: FileDiffEntry): DiffBody {
   }
   return { kind: 'note', text: 'No changes to preview.' };
 }
+
+const CUT_MARK = '\n... (truncated)';
+
+/** The daemon cuts a long patch and says so in its last line. */
+export function diffHunks(patch: string, raw: boolean): { hunks: DiffHunk[]; truncated: boolean } {
+  const truncated = patch.endsWith(CUT_MARK);
+  const text = truncated ? patch.slice(0, -CUT_MARK.length) : patch;
+  return { hunks: raw ? rawContentHunks(text) : parsePatch(text), truncated };
+}
+
+/** Where a hunk sits, without git's `@@` ranges: the line numbers say those. */
+export const hunkLabel = (header: string): string =>
+  header === '' ? '' : header.replace(/^@@.*?@@ ?/, '') || '⋯';
+
+export const stagedFiles = (files: FileDiffEntry[]): FileDiffEntry[] =>
+  files.filter((file) => file.staged);
 
 export function isDiffCollapsed(
   entry: FileDiffEntry,

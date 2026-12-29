@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import type { ResolvedRoadmapHorizon, ResolvedRoadmapItem } from '@/types/index';
+import type { ResolvedRoadmap, ResolvedRoadmapHorizon, ResolvedRoadmapItem } from '@/types/index';
 import {
   goalLine,
   horizonSummary,
+  isNameTaken,
   itemDetail,
   itemExceptionStamp,
+  itemFigures,
   itemStateStamp,
   matchesSearch,
   openUnfiled,
   rollupFigure,
+  stateOptions,
+  visibleHorizons,
 } from './roadmap-model';
 
 const item = (extra: Partial<ResolvedRoadmapItem> = {}): ResolvedRoadmapItem => ({
@@ -49,6 +53,14 @@ describe('item copy', () => {
     );
     expect(itemDetail(item({ candidates: ['a', 'b'] }))).toBe(
       '1 of 4 shipped · 3 open · 2 thoughts',
+    );
+  });
+
+  it('leaves the zeros out', () => {
+    const rollup = { total: 4, done: 4, open: 0 };
+    expect(itemDetail(item({ rollup }))).toBe('4 of 4 shipped');
+    expect(horizonSummary({ title: 'Now', intro: '', items: [item()], rollup })).toBe(
+      '4 of 4 ideas shipped',
     );
   });
 
@@ -102,5 +114,55 @@ describe('itemExceptionStamp', () => {
       label: 'ready to ship',
       meaning: 'running',
     });
+  });
+});
+
+describe('narrowing the map', () => {
+  const horizon = (title: string, items: ResolvedRoadmapItem[]): ResolvedRoadmapHorizon => ({
+    title,
+    intro: '',
+    items,
+    rollup: { total: 0, done: 0, open: 0 },
+  });
+  const horizons = [
+    horizon('Horizon 1 — Now', [item({ readyToShip: true }), item({ name: 'Sync' })]),
+    horizon('Horizon 2 — Later', [item({ name: 'Hosting', state: 'not-started' })]),
+    horizon('Horizon 3 — Someday', []),
+  ];
+  const roadmap: ResolvedRoadmap = {
+    goal: '',
+    horizons,
+    standingConcerns: [item({ name: 'Testing' })],
+    unfiled: [],
+  };
+
+  it('counts only the states in use, with ready to ship apart from in progress', () => {
+    expect(stateOptions(roadmap).map(({ id, count }) => [id, count])).toEqual([
+      ['in-progress', 1],
+      ['ready', 1],
+      ['not-started', 1],
+    ]);
+  });
+
+  it('keeps an empty horizon until something narrows the list', () => {
+    expect(visibleHorizons(horizons, '', null)).toHaveLength(3);
+    expect(visibleHorizons(horizons, '', 'ready').map((entry) => entry.title)).toEqual([
+      'Horizon 1 — Now',
+    ]);
+    expect(visibleHorizons(horizons, 'hosting', null)[0]?.items).toHaveLength(1);
+    expect(visibleHorizons(horizons, 'hosting', 'ready')).toEqual([]);
+  });
+
+  it('knows a name in use on any horizon or concern', () => {
+    expect(isNameTaken(roadmap, ' sync ')).toBe(true);
+    expect(isNameTaken(roadmap, 'testing')).toBe(true);
+    expect(isNameTaken(roadmap, 'New')).toBe(false);
+  });
+
+  it('leaves the horizon and state out for a standing concern', () => {
+    const labels = (horizonTitle: string | null) =>
+      itemFigures({ item: item(), horizonTitle }).map((figure) => figure.label);
+    expect(labels('Horizon 1 — Now')).toEqual(['Horizon', 'State', 'Ideas shipped']);
+    expect(labels(null)).toEqual(['Ideas shipped']);
   });
 });

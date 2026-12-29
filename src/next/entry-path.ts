@@ -8,6 +8,6 @@ export function nextBasepath(mountPrefix: string): string {
 
 export function nextEntryFallback(pathname: string): string | null {
   if (pathname !== NEXT_PATH && !pathname.startsWith(`${NEXT_PATH}/`)) return null;
-  const lastSegment = pathname.slice(pathname.lastIndexOf('/') + 1);
-  return lastSegment.includes('.') ? null : NEXT_INDEX;
+  // Files sit directly under /next/; a dot any deeper belongs to a doc or a roadmap item.
+  return /^\/next\/[^/]*\.[^/]*$/.test(pathname) ? null : NEXT_INDEX;
 }

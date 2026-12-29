@@ -5,6 +5,13 @@
   padding: 16px 16px 68px;
 }
 
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
 .group {
   display: flex;
   flex-direction: column;
@@ -32,18 +39,39 @@
   text-align: center;
 }
 
-.retry {
-  margin-top: 10px;
-  align-self: flex-start;
-}
-
 @media (min-width: 1024px) {
   .listColumn {
-    gap: 12px;
-    padding: 8px 16px 16px;
+    container-type: inline-size;
+    padding: 8px 16px 24px;
+  }
+
+  .columns {
+    display: grid;
+    gap: var(--next-section-gap) 32px;
+    align-items: start;
+  }
+
+  .main {
+    gap: var(--next-section-gap);
+  }
+
+  .centered {
+    padding: 0 4px;
+    text-align: left;
   }
 
   .group {
     gap: 4px;
+  }
+}
+
+@container (min-width: 780px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .main {
+    grid-row: 1;
+    grid-column: 1;
   }
 }

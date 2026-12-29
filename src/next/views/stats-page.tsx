@@ -8,6 +8,7 @@ import { StatTile } from '../stats/stat-tile';
 import styles from '../stats/stats.module.css';
 import { Button } from '../ui/button';
 import { Hand } from '../ui/hand';
+import { LoadError } from '../ui/load-error';
 import { SkeletonRows } from '../ui/skeleton-rows';
 
 export const StatsPage = () => {
@@ -28,18 +29,7 @@ export const StatsPage = () => {
         </Hand>
         {screen.load === 'loading' ? <SkeletonRows /> : null}
         {screen.load === 'unreachable' ? (
-          <div className={styles.note}>
-            <Hand size="sm" color="inkSoft">
-              Couldn't load stats.
-            </Hand>
-            <Button
-              label="Try again"
-              variant="secondary"
-              size="sm"
-              onPress={screen.reload}
-              className={styles.inline}
-            />
-          </div>
+          <LoadError line="Couldn't load stats." onRetry={screen.reload} />
         ) : null}
         {stats ? (
           <>

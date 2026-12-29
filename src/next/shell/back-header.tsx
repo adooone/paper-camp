@@ -6,12 +6,11 @@ interface BackHeaderProps {
   onBack: () => void;
   label?: string;
   trailing?: ReactNode;
-  keepWide?: boolean;
 }
 
-export function BackHeader({ onBack, label, trailing, keepWide }: BackHeaderProps) {
+export function BackHeader({ onBack, label, trailing }: BackHeaderProps) {
   return (
-    <div className={keepWide ? styles.header : `${styles.header} ${styles.phoneOnly}`}>
+    <div className={styles.header}>
       <button type="button" onClick={onBack} className={styles.back}>
         <Hand size="base" bold color="inkSoft">
           ← Back

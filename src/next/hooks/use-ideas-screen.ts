@@ -12,6 +12,9 @@ import {
   ideaGroups,
   isFoldable,
   matchesQuery,
+  matchesSubject,
+  type SubjectCount,
+  subjectCounts,
   tabCounts,
   type WorkTab,
 } from '../shell/ideas-model';
@@ -31,6 +34,9 @@ export interface IdeasScreenState {
   selectTab: (tab: WorkTab) => void;
   query: string;
   setQuery: (query: string) => void;
+  subjects: SubjectCount[];
+  subject: string | null;
+  selectSubject: (subject: string | null) => void;
   limitOf: (status: PlanStatus) => number;
   showMore: (status: PlanStatus) => void;
   add: (title: string, content: string) => Promise<AddedIdea>;
@@ -46,28 +52,45 @@ export function useIdeasScreen(): IdeasScreenState {
   const { worklist, worklistError } = useWorklist();
   const [chosenTab, setTab] = useState<WorkTab | null>(null);
   const [query, setQueryText] = useState('');
+  const [subject, setSubject] = useState<string | null>(null);
   const [pages, setPages] = useState<Partial<Record<PlanStatus, number>>>({});
   const [expanded, setExpanded] = useState<Partial<Record<PlanStatus, boolean>>>({});
 
   const load: IdeasLoad = worklist ? 'ready' : worklistError ? 'unreachable' : 'loading';
   const entries = useMemo(() => worklist ?? [], [worklist]);
-  const matches = useMemo(
+  const found = useMemo(
     () => entries.filter((entry) => matchesQuery(entry, query)),
     [entries, query],
+  );
+  const matches = useMemo(
+    () => found.filter((entry) => matchesSubject(entry, subject)),
+    [found, subject],
   );
   const counts = useMemo(() => (worklist ? tabCounts(matches) : null), [worklist, matches]);
   const tab = chosenTab ?? firstFilledTab(counts);
   const groups = useMemo(() => ideaGroups(matches, tab), [matches, tab]);
 
+  const subjects = useMemo(() => subjectCounts(found, tab, subject), [found, tab, subject]);
+
+  const selectSubject = useCallback(
+    (next: string | null) => {
+      setSubject(next);
+      setPages({});
+      setTab(tab);
+    },
+    [tab],
+  );
   const setQuery = useCallback(
     (next: string) => {
-      const found = tabCounts(entries.filter((entry) => matchesQuery(entry, next)));
+      const left = tabCounts(
+        entries.filter((entry) => matchesQuery(entry, next) && matchesSubject(entry, subject)),
+      );
       setQueryText(next);
       setPages({});
       // Leaves a tab the search emptied, so matches elsewhere are never hidden.
-      setTab((current) => (current && found[current] > 0 ? current : null));
+      setTab((current) => (current && left[current] > 0 ? current : null));
     },
-    [entries],
+    [entries, subject],
   );
   const limitOf = useCallback(
     (status: PlanStatus) => (pages[status] ?? 1) * GROUP_PAGE_SIZE,
@@ -109,6 +132,9 @@ export function useIdeasScreen(): IdeasScreenState {
     selectTab: setTab,
     query,
     setQuery,
+    subjects,
+    subject,
+    selectSubject,
     limitOf,
     showMore,
     add,

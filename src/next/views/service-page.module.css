@@ -11,6 +11,13 @@
   padding: 0 16px 68px;
 }
 
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
 .head {
   display: flex;
   align-items: center;
@@ -38,6 +45,23 @@
 
 @media (min-width: 1024px) {
   .content {
-    padding-bottom: 24px;
+    padding: 8px 16px 24px;
+    container-type: inline-size;
+  }
+
+  .columns {
+    display: grid;
+    gap: var(--next-section-gap) 32px;
+    align-items: start;
+  }
+
+  .main {
+    gap: var(--next-section-gap);
+  }
+}
+
+@container (min-width: 780px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 280px;
   }
 }

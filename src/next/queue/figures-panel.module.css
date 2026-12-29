@@ -1,0 +1,36 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--next-stroke-strong);
+  border-radius: var(--next-radius-lg);
+  background-color: color-mix(in srgb, var(--next-kraft) 14%, var(--next-surface));
+}
+
+.figures {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.figure {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.value {
+  overflow-wrap: anywhere;
+  margin: 0;
+  text-align: right;
+}

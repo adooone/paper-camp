@@ -1,28 +1,22 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 8px 16px 16px;
+  gap: var(--next-section-gap);
+  padding: 8px 16px 24px;
   container-type: inline-size;
 }
 
 .columns {
   display: grid;
-  gap: 18px 24px;
+  gap: var(--next-section-gap) 32px;
   align-items: start;
 }
 
 .column {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--next-section-gap);
   min-width: 0;
-}
-
-@container (min-width: 780px) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
 }
 
 .block {
@@ -32,12 +26,8 @@
   min-width: 0;
 }
 
-.note {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.quiet {
-  padding: 0 4px;
+@container (min-width: 780px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
 }

@@ -6,11 +6,11 @@ import { Stamp } from '../ui/stamp';
 
 interface ItemRowProps {
   item: ResolvedRoadmapItem;
-  selected?: boolean;
+  wide: boolean;
   onOpen: (name: string) => void;
 }
 
-export function ItemRow({ item, selected, onOpen }: ItemRowProps) {
+export function ItemRow({ item, wide, onOpen }: ItemRowProps) {
   const stamp = itemExceptionStamp(item);
   return (
     <ListRow
@@ -22,14 +22,24 @@ export function ItemRow({ item, selected, onOpen }: ItemRowProps) {
               {plainInline(item.description)}
             </Hand>
           ) : null}
-          <Hand size="xs" color="inkFaint">
-            {itemDetail(item)}
-          </Hand>
+          {wide ? null : (
+            <Hand size="xs" color="inkFaint">
+              {itemDetail(item)}
+            </Hand>
+          )}
         </>
       }
-      trailing={stamp ? <Stamp meaning={stamp.meaning}>{stamp.label}</Stamp> : undefined}
+      trailing={
+        <>
+          {wide ? (
+            <Hand size="xs" color="inkFaint">
+              {itemDetail(item)}
+            </Hand>
+          ) : null}
+          {stamp ? <Stamp meaning={stamp.meaning}>{stamp.label}</Stamp> : null}
+        </>
+      }
       muted={item.state === 'shipped'}
-      selected={selected}
       accessibilityLabel={`Open ${item.name}`}
       onPress={() => onOpen(item.name)}
     />

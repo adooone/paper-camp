@@ -1,30 +1,39 @@
 import { useNavigate } from '@tanstack/react-router';
-import { DocMarkdown } from '../docs/doc-markdown';
-import { DocSheet } from '../docs/doc-sheet';
+import { useMemo } from 'react';
+import { useMediaQuery } from '@/app/hooks/use-media-query';
+import { DocReader } from '../docs/doc-reader';
 import styles from '../docs/docs.module.css';
-import { useDocsScreen } from '../hooks/use-docs-screen';
+import { useDocsNav } from '../hooks/use-docs-nav';
+import type { DocsScreenState } from '../hooks/use-docs-screen';
 import { BackHeader } from '../shell/back-header';
-import { isMarkdownDoc } from '../shell/docs-model';
-import { SCREEN_PATHS } from '../shell/screens';
+import { SCREEN_PATHS, WIDE_QUERY } from '../shell/screens';
 import { EmptyState } from '../ui/empty-state';
+import { LoadError } from '../ui/load-error';
 import { SkeletonRows } from '../ui/skeleton-rows';
 
 interface DocColumnProps {
   name: string;
+  screen: DocsScreenState;
 }
 
-export const DocColumn = ({ name }: DocColumnProps) => {
-  const screen = useDocsScreen();
+export const DocColumn = ({ name, screen }: DocColumnProps) => {
   const navigate = useNavigate();
-  const file = screen.docs.find((candidate) => candidate.name === name);
+  const wide = useMediaQuery(WIDE_QUERY);
+  const { docs, load } = screen;
+  const doc = docs.find((candidate) => candidate.name === name);
+  const names = useMemo(() => docs.map((candidate) => candidate.name), [docs]);
+  const nav = useDocsNav(docs, name, screen.releaseVersions.length);
   const toDocs = () => void navigate({ to: SCREEN_PATHS.docs });
 
   return (
     <div className={styles.page}>
       <BackHeader onBack={toDocs} label="Docs" />
       <div className={styles.content}>
-        {screen.load === 'loading' ? <SkeletonRows /> : null}
-        {screen.load === 'ready' && !file ? (
+        {load === 'loading' ? <SkeletonRows /> : null}
+        {load === 'unreachable' ? (
+          <LoadError line="Couldn't load the docs." onRetry={screen.reload} />
+        ) : null}
+        {load === 'ready' && !doc ? (
           <EmptyState
             title="Couldn't find this doc"
             line="It is no longer in the repository."
@@ -32,15 +41,7 @@ export const DocColumn = ({ name }: DocColumnProps) => {
             onAction={toDocs}
           />
         ) : null}
-        {file ? (
-          <DocSheet title={file.name}>
-            {isMarkdownDoc(file.name) ? (
-              <DocMarkdown>{file.content}</DocMarkdown>
-            ) : (
-              <pre className={styles.plain}>{file.content}</pre>
-            )}
-          </DocSheet>
-        ) : null}
+        {doc ? <DocReader key={name} doc={doc} names={names} nav={nav} wide={wide} /> : null}
       </div>
     </div>
   );

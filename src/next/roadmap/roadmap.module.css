@@ -25,10 +25,6 @@
   padding: 0 4px;
 }
 
-.inline {
-  align-self: flex-start;
-}
-
 .item {
   display: flex;
   flex-direction: column;
@@ -61,18 +57,80 @@
   gap: 8px;
 }
 
+.columns,
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.itemMain {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.addItem {
+  flex-shrink: 0;
+}
+
+.more {
+  align-self: center;
+  margin-top: 8px;
+}
+
 @media (min-width: 1024px) {
   .content {
-    gap: 12px;
-    padding: 8px 16px 16px;
+    gap: var(--next-section-gap);
+    padding: 8px 16px 24px;
+    container-type: inline-size;
+  }
+
+  .itemBody {
+    padding: 8px 16px 24px;
+    container-type: inline-size;
+  }
+
+  .columns {
+    display: grid;
+    gap: var(--next-section-gap) 32px;
+    align-items: start;
+  }
+
+  .main,
+  .side,
+  .itemMain {
+    gap: var(--next-section-gap);
   }
 
   .group {
     gap: 4px;
   }
+}
 
-  .itemBody {
-    max-width: var(--next-reading-width);
-    padding: 8px 16px 24px;
+/* The filter pins itself where it is alone in its column; here it would slide over the concerns. */
+.side > aside {
+  position: static;
+}
+
+@container (min-width: 780px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .columns > :last-child {
+    grid-row: 1;
+    grid-column: 1;
   }
 }

@@ -1,22 +1,19 @@
 import type { LogRowType } from '@/types/index';
-import {
-  KIND_OPTIONS,
-  type LogFilterState,
-  STATUS_FILTERS,
-  type StatusFilter,
-} from '../shell/run-model';
+import { type LogFilterState, STATUS_FILTERS, type StatusFilter } from '../shell/run-model';
 import { Hand } from '../ui/hand';
+import type { SideFilterOption } from '../ui/side-filter';
 import styles from './runs.module.css';
 
 const ALL_KINDS = '';
 
 interface LogFiltersProps {
   filters: LogFilterState;
+  kinds: SideFilterOption[];
   onStatus: (status: StatusFilter) => void;
   onKind: (kind: LogRowType | null) => void;
 }
 
-export function LogStatusFilter({ filters, onStatus }: Omit<LogFiltersProps, 'onKind'>) {
+function LogStatusFilter({ filters, onStatus }: Pick<LogFiltersProps, 'filters' | 'onStatus'>) {
   return (
     <fieldset aria-label="Status" className={styles.statusSwitch}>
       {STATUS_FILTERS.map((option) => {
@@ -39,19 +36,16 @@ export function LogStatusFilter({ filters, onStatus }: Omit<LogFiltersProps, 'on
   );
 }
 
-export function LogKindFilter({ filters, onKind }: Omit<LogFiltersProps, 'onStatus'>) {
+function LogKindFilter({ filters, kinds, onKind }: Omit<LogFiltersProps, 'onStatus'>) {
   return (
     <select
       aria-label="Kind"
       value={filters.kind ?? ALL_KINDS}
-      onChange={(event) => {
-        const picked = KIND_OPTIONS.find((option) => option.id === event.target.value);
-        onKind(picked?.id ?? null);
-      }}
+      onChange={(event) => onKind((event.target.value || null) as LogRowType | null)}
       className={styles.kind}
     >
       <option value={ALL_KINDS}>Every kind</option>
-      {KIND_OPTIONS.map((option) => (
+      {kinds.map((option) => (
         <option key={option.id} value={option.id}>
           {option.label}
         </option>
@@ -60,11 +54,11 @@ export function LogKindFilter({ filters, onKind }: Omit<LogFiltersProps, 'onStat
   );
 }
 
-export function LogFilters({ filters, onStatus, onKind }: LogFiltersProps) {
+export function LogFilters({ filters, kinds, onStatus, onKind }: LogFiltersProps) {
   return (
     <div className={styles.filters}>
       <LogStatusFilter filters={filters} onStatus={onStatus} />
-      <LogKindFilter filters={filters} onKind={onKind} />
+      <LogKindFilter filters={filters} kinds={kinds} onKind={onKind} />
     </div>
   );
 }

@@ -117,6 +117,14 @@ const CRUMB_WORDS: Record<string, string | null> = {
   releases: 'Releases',
 };
 
+/** A log entry's id is `kind:uuid`; only its kind means anything to a reader. */
+const ENTRY_WORDS: Record<string, string> = {
+  task: 'Run',
+  running: 'Run',
+  notification: 'Reply',
+  question: 'Question',
+};
+
 const safeDecode = (segment: string): string => {
   try {
     return decodeURIComponent(segment);
@@ -134,7 +142,9 @@ export function crumbsOf(pathname: string, rootLabel: string): Crumb[] {
     path = `${path}/${segment}`;
     const word = CRUMB_WORDS[segment];
     if (word === null) continue;
-    crumbs.push({ label: word ?? safeDecode(segment), path });
+    const text = safeDecode(segment);
+    const entry = segments[0] === 'log' ? ENTRY_WORDS[text.split(':')[0]] : undefined;
+    crumbs.push({ label: word ?? entry ?? text, path });
   }
   return crumbs;
 }

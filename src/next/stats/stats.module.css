@@ -11,18 +11,6 @@
   padding: 0 16px 68px;
 }
 
-.note {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 0 4px;
-}
-
-.inline {
-  align-self: flex-start;
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -72,8 +60,17 @@
 }
 
 @media (min-width: 1024px) {
+  .title {
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .grid {
+    align-items: stretch;
+  }
+
   .content {
-    gap: 12px;
+    gap: var(--next-section-gap);
     padding: 8px 16px 24px;
   }
 }

@@ -1,7 +1,10 @@
+import { useMediaQuery } from '@/app/hooks/use-media-query';
 import type { ThreadMessage } from '@/types/index';
 import { bubbleStamp, DELIVERY_LABEL, type DeliveryStatus, messageTime } from '../shell/chat-model';
+import { WIDE_QUERY } from '../shell/screens';
 import { Hand } from '../ui/hand';
 import { Stamp } from '../ui/stamp';
+import { AgentText } from './agent-text';
 import styles from './chat.module.css';
 import { LinkedText } from './linked-text';
 
@@ -20,6 +23,7 @@ export function MessageBubble({
   onRetry,
   onOpenIdea,
 }: MessageBubbleProps) {
+  const wide = useMediaQuery(WIDE_QUERY);
   const fromYou = message.from !== 'agent';
   const stamp = bubbleStamp(message);
   const failed = delivery === 'failed';
@@ -32,14 +36,24 @@ export function MessageBubble({
     <div className={`${styles.bubbleRow} ${fromYou ? styles.rowYou : styles.rowAgent}`}>
       <div className={`${styles.bubble} ${fromYou ? styles.bubbleYou : styles.bubbleAgent}`}>
         <div className={styles.meta}>
-          <Stamp meaning={stamp.meaning}>{stamp.label}</Stamp>
+          {wide && message.kind === 'chat' ? (
+            <Hand size="xs" bold color="inkSoft">
+              {fromYou ? 'You' : 'Scout'}
+            </Hand>
+          ) : (
+            <Stamp meaning={stamp.meaning}>{stamp.label}</Stamp>
+          )}
           <Hand size="xs" color="inkSoft" font="hand">
             {messageTime(message.date)}
           </Hand>
         </div>
-        <Hand size="base" className={styles.prose}>
-          <LinkedText text={message.text} onOpenIdea={onOpenIdea} />
-        </Hand>
+        {fromYou ? (
+          <Hand size="base" className={styles.prose}>
+            <LinkedText text={message.text} onOpenIdea={onOpenIdea} />
+          </Hand>
+        ) : (
+          <AgentText text={message.text} onOpenIdea={onOpenIdea} />
+        )}
       </div>
       {fromYou && note ? (
         failed ? (

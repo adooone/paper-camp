@@ -19,10 +19,6 @@
   padding: 0 4px;
 }
 
-.inline {
-  align-self: flex-start;
-}
-
 .sliderBlock {
   display: flex;
   flex-direction: column;
@@ -216,7 +212,13 @@
 }
 
 @media (min-width: 1024px) {
+  .choiceLabel {
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
   .page {
+    gap: var(--next-section-gap);
     padding: 8px 16px 24px;
   }
 
@@ -228,7 +230,7 @@
 
   .columns > * {
     break-inside: avoid;
-    margin-bottom: 20px;
+    margin-bottom: var(--next-section-gap);
   }
 
   .list {

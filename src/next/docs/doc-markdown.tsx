@@ -17,10 +17,18 @@ const components: Components = {
   ),
 };
 
-export function DocMarkdown({ children }: { children: string }) {
+interface DocMarkdownProps {
+  children: string;
+  components?: Components;
+}
+
+export function DocMarkdown({ children, components: extra }: DocMarkdownProps) {
   return (
     <div className={styles.prose}>
-      <ReactMarkdown components={components} remarkPlugins={remarkPlugins}>
+      <ReactMarkdown
+        components={extra ? { ...components, ...extra } : components}
+        remarkPlugins={remarkPlugins}
+      >
         {children}
       </ReactMarkdown>
     </div>

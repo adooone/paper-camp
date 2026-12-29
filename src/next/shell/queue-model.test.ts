@@ -33,7 +33,7 @@ const blocked = (id: string): BatchPreviewItem =>
 describe('queue model', () => {
   it('formats a cost estimate, with a floor for fractions of a cent', () => {
     expect(formatCost(null)).toBe('—');
-    expect(formatCost(0.004)).toBe('$<0.01');
+    expect(formatCost(0.004)).toBe('<$0.01');
     expect(formatCost(0)).toBe('$0.00');
     expect(formatCost(2.456)).toBe('$2.46');
   });
@@ -51,10 +51,24 @@ describe('queue model', () => {
   });
 
   it('turns a move into the one-based slot, and nothing past either end', () => {
-    expect(moveTarget(1, -1, 3)).toBe(1);
-    expect(moveTarget(1, 1, 3)).toBe(3);
-    expect(moveTarget(0, -1, 3)).toBeNull();
-    expect(moveTarget(2, 1, 3)).toBeNull();
+    const order = [item('A'), item('B'), item('C')];
+    expect(moveTarget(order, 'B', -1)).toBe(1);
+    expect(moveTarget(order, 'B', 1)).toBe(3);
+    expect(moveTarget(order, 'A', -1)).toBeNull();
+    expect(moveTarget(order, 'C', 1)).toBeNull();
+    expect(moveTarget(order, 'Z', 1)).toBeNull();
+  });
+
+  it('steps over an idea the page leaves out of the order', () => {
+    const order = [item('A'), item('B', { phaseCount: 0 }), item('C')];
+    expect(moveTarget(order, 'A', 1)).toBe(3);
+    expect(moveTarget(order, 'C', -1)).toBe(1);
+  });
+
+  it('leaves an idea waiting on another where it is', () => {
+    const order = [item('A'), item('B'), blocked('C')];
+    expect(moveTarget(order, 'C', -1)).toBeNull();
+    expect(moveTarget(order, 'B', 1)).toBeNull();
   });
 
   it('describes an item and stamps its readiness', () => {

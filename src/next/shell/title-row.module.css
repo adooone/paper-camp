@@ -64,17 +64,27 @@
     top: 0;
     z-index: 20;
     padding: var(--next-bar-height) 0 4px;
-    background-color: var(--next-ground);
+  }
+
+  .pinned::before,
+  .pinned::after {
+    position: absolute;
+    /* Pages start 8px below the row, so the fade never covers content at rest. */
+    inset: 0 0 -8px;
+    mask-image: linear-gradient(var(--next-ground) calc(100% - 16px), transparent);
+    content: "";
+    pointer-events: none;
   }
 
   .pinned::before {
-    position: absolute;
-    inset: 0;
+    z-index: -2;
+    background-color: var(--next-ground);
+  }
+
+  .pinned::after {
     z-index: -1;
     background-image: var(--next-grain);
     opacity: var(--next-grain-opacity);
-    content: "";
-    pointer-events: none;
   }
 }
 

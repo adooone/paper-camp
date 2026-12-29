@@ -11,8 +11,12 @@
   padding: 0 16px 24px;
 }
 
+.columns,
 .column {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
 }
 
 .list {
@@ -36,14 +40,15 @@
   padding-top: 4px;
 }
 
+.more {
+  align-self: center;
+  margin-top: 8px;
+}
+
 .headSide {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.inline {
-  align-self: flex-start;
 }
 
 .sheetBody {
@@ -100,21 +105,37 @@
 
 @media (min-width: 1024px) {
   .content {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 18px;
-    align-items: start;
     padding: 8px 16px 24px;
+    container-type: inline-size;
+  }
+
+  .columns {
+    display: grid;
+    gap: var(--next-section-gap) 32px;
+    align-items: start;
   }
 
   .column {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    min-width: 0;
+    gap: var(--next-section-gap);
   }
 
   .list {
     gap: 4px;
+  }
+
+  .actions {
+    justify-content: flex-end;
+    padding-top: 0;
+  }
+}
+
+@container (min-width: 780px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .columns > :last-child {
+    grid-row: 1;
+    grid-column: 1;
   }
 }

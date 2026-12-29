@@ -50,6 +50,12 @@
   padding: var(--next-ghost-pad, 6px 10px);
 }
 
+@media (min-width: 1024px) {
+  .button {
+    --next-text-base: var(--next-text-sm);
+  }
+}
+
 @media (hover: hover) {
   .primary:hover:not(:disabled) {
     background-color: color-mix(in srgb, var(--next-kraft) 86%, var(--next-elevated));

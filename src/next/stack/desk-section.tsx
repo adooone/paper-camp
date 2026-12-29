@@ -10,6 +10,7 @@ import { serviceStatus } from '@/core/service-status';
 import type { ServiceState } from '@/types/index';
 import { useServiceAction } from '../hooks/use-service-action';
 import { SCREEN_PATHS, servicePath } from '../shell/screens';
+import { serviceUrl } from '../shell/service-url';
 import { ciView, deskChangeLines, SERVICE_ACTION_LABEL } from '../shell/stack-model';
 import { Button } from '../ui/button';
 import { IconButton } from '../ui/icon-button';
@@ -40,7 +41,7 @@ function ServiceRow({ service, client }: { service: ServiceState; client: Servic
       </button>
       {service.port ? (
         <a
-          href={`http://localhost:${service.port}`}
+          href={serviceUrl(service.port)}
           target="_blank"
           rel="noreferrer"
           className={`${styles.mono} ${styles.lineLink}`}

@@ -2,7 +2,7 @@ import { scoutSecretsValue } from '@/app/features/settings/views/desk-ci-editor'
 import { TextFieldCell } from '@/app/features/settings/views/desk-table-cells';
 import { useCiRelease } from '@/app/hooks/use-ci-release';
 import type { DeskCi } from '@/types/index';
-import { ListRow } from '../ui/list';
+import { ListRow, Rows } from '../ui/list';
 import { Switch } from '../ui/switch';
 import styles from './settings.module.css';
 
@@ -20,7 +20,7 @@ const Field = ({ value, onCommit }: { value: string; onCommit: (value: string) =
 export const CiCard = ({ ci, onSave }: CiCardProps) => {
   const { ci: release } = useCiRelease();
   return (
-    <>
+    <Rows>
       <ListRow
         title="Repo"
         trailing={<Field value={ci.repo} onCommit={(repo) => onSave({ ...ci, repo })} />}
@@ -57,6 +57,6 @@ export const CiCard = ({ ci, onSave }: CiCardProps) => {
       {ci.draftPr ? (
         <ListRow title="Scout secrets" detail={scoutSecretsValue(release?.draftPr ?? null)} />
       ) : null}
-    </>
+    </Rows>
   );
 };

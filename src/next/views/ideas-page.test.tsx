@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlanStatus, WorklistEntry } from '@/types/index';
-import { ideaGroups, tabCounts } from '../shell/ideas-model';
+import { ideaGroups, subjectCounts, tabCounts } from '../shell/ideas-model';
 import { IdeasPage } from './ideas-page';
 
 const useIdeasScreen = vi.hoisted(() => vi.fn());
@@ -27,7 +27,7 @@ const entries = (count: number, status: PlanStatus): WorklistEntry[] =>
     active: false,
   }));
 
-const renderPage = (list: WorklistEntry[], query = '') => {
+const renderPage = (list: WorklistEntry[], query = '', subject: string | null = null) => {
   useIdeasScreen.mockReturnValue({
     projectName: 'demo',
     load: 'ready',
@@ -36,6 +36,8 @@ const renderPage = (list: WorklistEntry[], query = '') => {
     counts: tabCounts(list),
     tab: 'done',
     query,
+    subjects: subjectCounts(list, 'done', subject),
+    subject,
     limitOf: () => 30,
     isOpen: (status: PlanStatus) => status !== 'dropped',
   });
@@ -68,5 +70,34 @@ describe('IdeasPage', () => {
   it('opens the folded dropped group while searching', () => {
     expect(rowCount(renderPage(entries(2, 'dropped')))).toBe(0);
     expect(rowCount(renderPage(entries(2, 'dropped'), 'idea'))).toBe(2);
+  });
+
+  it('lists subjects by use and marks the chosen one', () => {
+    const [first, second, third] = entries(3, 'done');
+    const list = [
+      { ...first, subject: 'Testing' },
+      { ...second, subject: 'App UI' },
+      { ...third, subject: 'App UI' },
+    ];
+    const html = renderPage(list, '', 'Testing');
+    expect(html.indexOf('App UI')).toBeLessThan(html.indexOf('Testing'));
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+  });
+
+  it('leaves the subject filter out when no idea has one', () => {
+    expect(renderPage(entries(2, 'done'))).not.toContain('Filter by subject');
+  });
+});
+
+describe('subjectCounts', () => {
+  it('counts only the open tab, puts ideas without a subject last and keeps the chosen one', () => {
+    const [first, second, third] = entries(3, 'done');
+    const [planned] = entries(1, 'planned');
+    const list = [first, second, { ...third, subject: 'App UI' }, { ...planned, subject: 'Docs' }];
+    expect(subjectCounts(list, 'done', 'Docs')).toEqual([
+      { subject: 'App UI', count: 1 },
+      { subject: 'Docs', count: 0 },
+      { subject: '', count: 2 },
+    ]);
   });
 });

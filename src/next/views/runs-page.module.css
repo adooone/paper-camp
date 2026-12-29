@@ -22,13 +22,36 @@
   margin-top: 8px;
 }
 
-.centered {
-  padding: 24px;
-  text-align: center;
+@media (min-width: 1024px) {
+  .listColumn {
+    container-type: inline-size;
+    padding: 8px 16px 24px;
+  }
+
+  .columns {
+    display: grid;
+    gap: var(--next-section-gap) 32px;
+    align-items: start;
+  }
+
+  .rows {
+    gap: var(--next-section-gap);
+    min-width: 0;
+    padding: 0;
+  }
+
+  .group {
+    gap: 4px;
+  }
 }
 
-@media (min-width: 1024px) {
+@container (min-width: 780px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
   .rows {
-    padding: 0 16px 16px;
+    grid-row: 1;
+    grid-column: 1;
   }
 }

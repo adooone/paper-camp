@@ -1,6 +1,4 @@
 .panel {
-  position: sticky;
-  top: calc(var(--next-bar-height, 0px) + var(--next-crumb-height, 0px) + 12px);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -19,7 +17,7 @@
 
 .items {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   margin: 0 -6px;
   padding-top: 8px;
   border-top: 1px solid var(--next-stroke-soft);
@@ -29,7 +27,6 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  width: 100%;
   padding: 6px;
   border-radius: var(--next-radius-md);
   color: var(--next-ink);
@@ -74,7 +71,7 @@
 
 .fields {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--next-stroke-soft);
@@ -82,13 +79,9 @@
 
 .field {
   display: flex;
+  flex: 1 1 180px;
   flex-direction: column;
   gap: 4px;
-}
-
-.fieldLabel {
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
 }
 
 .input {
@@ -106,4 +99,19 @@
 .input:focus-visible {
   outline: 2px solid var(--next-sketch-ink);
   outline-offset: 1px;
+}
+
+@container (min-width: 780px) {
+  .panel {
+    position: sticky;
+    top: calc(var(--next-bar-height, 0px) + var(--next-crumb-height, 0px) + 12px);
+  }
+
+  .item {
+    width: 100%;
+  }
+
+  .field {
+    flex-basis: 100%;
+  }
 }

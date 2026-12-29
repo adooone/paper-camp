@@ -1,0 +1,8 @@
+@media (min-width: 1024px) {
+  .title.title {
+    font-family: var(--next-font-title);
+    font-size: var(--next-text-xl);
+    font-weight: var(--next-weight-title);
+    line-height: var(--next-leading-title);
+  }
+}

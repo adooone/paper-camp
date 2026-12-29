@@ -48,6 +48,18 @@
   padding-left: 22px;
 }
 
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose ul:has(> li > input[type="checkbox"]) {
+  list-style: none;
+}
+
 .prose li {
   margin-bottom: 4px;
 }
@@ -55,6 +67,21 @@
 .prose a {
   color: var(--next-sketch-ink);
   text-decoration: underline;
+}
+
+.link {
+  display: inline;
+  padding: 0;
+  color: var(--next-sketch-ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--next-sketch-ink);
+  outline-offset: 1px;
 }
 
 .prose code {

@@ -1,6 +1,7 @@
 import type { ChatTurnInfo } from '@/app/features/chat/hooks/use-chat-stage';
 import { STAGE_LABEL, TAIL_LINES } from '../shell/chat-model';
 import { Hand } from '../ui/hand';
+import { AgentText } from './agent-text';
 import styles from './chat.module.css';
 
 export function TurnView({ turn }: { turn: ChatTurnInfo }) {
@@ -24,11 +25,7 @@ export function TurnView({ turn }: { turn: ChatTurnInfo }) {
           {tool}
         </Hand>
       ))}
-      {turn.text ? (
-        <Hand size="base" className={styles.prose}>
-          {turn.text}
-        </Hand>
-      ) : null}
+      {turn.text ? <AgentText text={turn.text} /> : null}
     </div>
   );
 }

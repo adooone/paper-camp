@@ -78,7 +78,7 @@
 
 @media (min-width: 1024px) {
   .content {
-    gap: 12px;
+    gap: var(--next-section-gap);
     padding: 8px 16px 24px;
   }
 

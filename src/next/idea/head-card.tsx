@@ -1,6 +1,7 @@
 import type { EntityDetailEntry, PlanStatus } from '@/types/index';
 import { formatProgress, ideaStatusMeaning } from '../shell/idea-model';
 import { STATUS_LABEL } from '../shell/ideas-model';
+import { DetailTitle } from '../ui/detail-title';
 import { Hand } from '../ui/hand';
 import { KraftCard } from '../ui/kraft-card';
 import { Stamp } from '../ui/stamp';
@@ -64,9 +65,7 @@ export function IdeaHeader({ idea, activeIndex, onOpenBoard }: Omit<HeadCardProp
       <Hand size="sm" color="inkFaint">
         {[idea.id, idea.type].filter(Boolean).join(' · ')}
       </Hand>
-      <Hand as="h2" font="display" size="2xl">
-        {idea.title}
-      </Hand>
+      <DetailTitle>{idea.title}</DetailTitle>
       {boardId && onOpenBoard ? (
         <button
           type="button"

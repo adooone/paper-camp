@@ -17,12 +17,32 @@
   gap: 8px;
 }
 
-.note {
+.main {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 0 4px;
+  gap: 16px;
+  min-width: 0;
+}
+
+.link {
+  max-width: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--next-sketch-ink);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
 }
 
 .toolbar {
@@ -55,11 +75,28 @@
 
 @media (min-width: 1024px) {
   .content {
-    gap: 12px;
+    gap: var(--next-section-gap);
     padding: 8px 16px 24px;
+    container-type: inline-size;
+  }
+
+  .columns {
+    display: grid;
+    gap: var(--next-section-gap) 32px;
+    align-items: start;
+  }
+
+  .main {
+    gap: var(--next-section-gap);
   }
 
   .group {
     gap: 4px;
+  }
+}
+
+@container (min-width: 780px) {
+  .columns:has(> section) {
+    grid-template-columns: minmax(0, 1fr) 280px;
   }
 }

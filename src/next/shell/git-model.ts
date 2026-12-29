@@ -1,4 +1,10 @@
-import type { BranchHygieneStatus, GitStatusEntry } from '@/types/index';
+import type {
+  BranchHygieneStatus,
+  GitLogCommit,
+  GitStashEntry,
+  GitStatusEntry,
+} from '@/types/index';
+import type { Figure } from '../queue/figures-panel';
 import type { StampMeaning } from '../ui/stamp';
 
 export interface GitSync {
@@ -75,6 +81,59 @@ export function describeEntryStatus(entry: GitStatusEntry): LabelledStamp {
     ? { label: 'staged', meaning: 'done' }
     : { label: 'modified', meaning: 'running' };
 }
+
+const isConflict = ({ status }: GitStatusEntry): boolean =>
+  status.includes('U') || status === 'AA' || status === 'DD';
+
+/** Conflicts first: they block every other action. */
+export const conflictsFirst = (entries: GitStatusEntry[]): GitStatusEntry[] => [
+  ...entries.filter(isConflict),
+  ...entries.filter((entry) => !isConflict(entry)),
+];
+
+export function splitPath(path: string): { name: string; folder: string } {
+  const at = path.replace(/\/$/, '').lastIndexOf('/');
+  return { name: path.slice(at + 1), folder: at === -1 ? '' : path.slice(0, at) };
+}
+
+export function branchFigures(repo: GitSync & { branch: string; hygiene: string }): Figure[] {
+  const figures: Figure[] = [
+    { label: 'Branch', value: repo.branch || '(detached)' },
+    { label: 'Remote', value: repo.diverged ? 'Diverged' : describeSync(repo) },
+  ];
+  // "clean" and "dirty" only repeat the list of changes.
+  if (!['fine', 'clean-on-main', 'dirty'].includes(repo.hygiene)) {
+    figures.push({
+      label: 'State',
+      value: hygieneStamp(repo.hygiene as BranchHygieneStatus).label,
+    });
+  }
+  return figures;
+}
+
+export const stashTitle = ({ own, message }: Pick<GitStashEntry, 'own' | 'message'>): string =>
+  own ? 'Set aside by Paper Camp' : message;
+
+export const stashAge = (days: number): string =>
+  days <= 0 ? 'today' : days === 1 ? '1 day old' : `${days} days old`;
+
+/** Sync moves uncommitted work or changes the branch, so only then does it ask first. */
+export const syncNeedsAsking = (branch: string, changed: number): boolean =>
+  changed > 0 || branch !== 'main';
+
+export function syncWarning(branch: string, changed: number): string {
+  const steps = [
+    branch === 'main' ? null : `This leaves ${branch || 'the detached commit'} for main.`,
+    changed > 0
+      ? `Your ${changed === 1 ? 'uncommitted change is' : `${changed} uncommitted changes are`} set aside while main updates, then put back. Changes in papercamp/ are committed first.`
+      : null,
+    changed > 0 ? 'If they clash with main, they stay in a stash.' : null,
+  ];
+  return steps.filter(Boolean).join(' ');
+}
+
+export const commitFacts = ({ prefix, ideaId }: Pick<GitLogCommit, 'prefix' | 'ideaId'>): string =>
+  commitEyebrow([prefix, ideaId]);
 
 export const ACTION_DONE: Record<GitAction, string> = {
   pull: 'Pulled.',

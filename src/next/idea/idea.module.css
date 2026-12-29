@@ -185,19 +185,39 @@
 }
 
 .page {
+  padding: 8px 16px 24px;
+  container-type: inline-size;
+}
+
+.layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  align-items: start;
-  gap: 32px;
-  padding: 8px 16px 32px;
+  grid-template-areas:
+    "head"
+    "side"
+    "main";
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--next-section-gap) 32px;
+}
+
+.head {
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.side {
+  grid-area: side;
+  min-width: 0;
 }
 
 .main {
+  grid-area: main;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--next-section-gap);
   min-width: 0;
-  max-width: 760px;
 }
 
 .ideaHeader {
@@ -216,8 +236,12 @@
     padding: 0;
   }
 
-  .page .actionBar {
-    flex-direction: column;
+  .section {
+    gap: 4px;
+  }
+
+  .none {
+    padding: 0 4px;
   }
 
   .page .actionBar > * {
@@ -254,5 +278,19 @@
   .phaseBox {
     width: 18px;
     height: 18px;
+  }
+}
+
+@container (min-width: 780px) {
+  .layout {
+    grid-template-areas:
+      "head side"
+      "main side";
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .page .actionBar {
+    flex-direction: column;
   }
 }

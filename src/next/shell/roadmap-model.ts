@@ -1,4 +1,4 @@
-import { formatFactDate } from '@/app/features/roadmap/helpers';
+import { formatFactDate, stripHorizonPrefix } from '@/app/features/roadmap/helpers';
 import type {
   PlanStatus,
   ResolvedIdea,
@@ -8,6 +8,7 @@ import type {
   RoadmapItemRef,
   RoadmapRollup,
 } from '@/types/index';
+import type { Figure } from '../queue/figures-panel';
 import type { StampMeaning } from '../ui/stamp';
 
 interface LabelledStamp {
@@ -52,8 +53,9 @@ export const itemDetail = (item: ResolvedRoadmapItem): string => {
   const parts = [
     item.rollup.total === 0
       ? 'No ideas yet'
-      : `${item.rollup.done} of ${item.rollup.total} shipped · ${item.rollup.open} open`,
+      : `${item.rollup.done} of ${item.rollup.total} shipped`,
   ];
+  if (item.rollup.open > 0) parts.push(`${item.rollup.open} open`);
   if (item.candidates.length > 0) {
     parts.push(
       `${item.candidates.length} ${plural(item.candidates.length, 'thought', 'thoughts')}`,
@@ -99,6 +101,81 @@ export const itemFacts = (place: RoadmapItemPlace): string => {
     .join(' · ');
 };
 
+const ideasShipped = ({ total, done }: RoadmapRollup): string =>
+  total === 0 ? 'None yet' : `${done} of ${total}`;
+
+export const itemFigures = ({ item, horizonTitle }: RoadmapItemPlace): Figure[] => {
+  const created = item.ideas.map((idea) => idea.created).sort();
+  const figures: Figure[] = [];
+  if (horizonTitle !== null) {
+    figures.push(
+      { label: 'Horizon', value: stripHorizonPrefix(horizonTitle) },
+      { label: 'State', value: itemStateStamp(item).label },
+    );
+  }
+  figures.push({ label: 'Ideas shipped', value: ideasShipped(item.rollup) });
+  if (created.length > 0) {
+    figures.push({ label: 'First idea', value: formatFactDate(created[0]) });
+  }
+  if (created.length > 1) {
+    figures.push({ label: 'Last idea', value: formatFactDate(created[created.length - 1]) });
+  }
+  if (item.shippedOn) figures.push({ label: 'Shipped', value: formatFactDate(item.shippedOn) });
+  return figures;
+};
+
+export type ItemFilter = 'ready' | ResolvedRoadmapItem['state'];
+
+const filterOf = (item: ResolvedRoadmapItem): ItemFilter =>
+  item.state === 'in-progress' && item.readyToShip ? 'ready' : item.state;
+
+const FILTERS: { id: ItemFilter; label: string }[] = [
+  { id: 'in-progress', label: 'In progress' },
+  { id: 'ready', label: 'Ready to ship' },
+  { id: 'not-started', label: 'Not started' },
+  { id: 'shipped', label: 'Shipped' },
+];
+
+export const stateOptions = (
+  roadmap: ResolvedRoadmap,
+): { id: ItemFilter; label: string; count: number }[] => {
+  const states = roadmap.horizons.flatMap((horizon) => horizon.items).map(filterOf);
+  return FILTERS.map((option) => ({
+    ...option,
+    count: states.filter((state) => state === option.id).length,
+  })).filter((option) => option.count > 0);
+};
+
+/** With a search or a filter on, only the horizons that still hold something. */
+export const visibleHorizons = (
+  horizons: ResolvedRoadmapHorizon[],
+  search: string,
+  filter: string | null,
+): ResolvedRoadmapHorizon[] => {
+  if (search.trim() === '' && filter === null) return horizons;
+  return horizons
+    .map((horizon) => ({
+      ...horizon,
+      items: horizon.items.filter(
+        (item) => matchesSearch(item, search) && (filter === null || filterOf(item) === filter),
+      ),
+    }))
+    .filter((horizon) => horizon.items.length > 0);
+};
+
+export const isNameTaken = (roadmap: ResolvedRoadmap, name: string): boolean =>
+  [...roadmap.horizons.flatMap((horizon) => horizon.items), ...roadmap.standingConcerns].some(
+    (item) => item.name.toLowerCase() === name.trim().toLowerCase(),
+  );
+
+/** A description is one bullet in ROADMAP.md, so it can't hold a line break. */
+export const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim();
+
+export const ideaProgress = (idea: ResolvedIdea): string | undefined => {
+  if (idea.phases.length === 0) return isClosed(idea) ? undefined : 'drafted';
+  return `${idea.phases.filter((phase) => phase.done).length} / ${idea.phases.length} phases`;
+};
+
 export const NO_SUBJECT = '';
 
 export const subjectChoices = (
@@ -111,7 +188,11 @@ export const subjectChoices = (
 
 export const horizonSummary = (horizon: ResolvedRoadmapHorizon): string => {
   const notStarted = horizon.items.filter((item) => item.state === 'not-started').length;
-  return `${horizon.rollup.done} of ${horizon.rollup.total} ideas shipped · ${notStarted} ${plural(notStarted, 'item', 'items')} not started`;
+  const { done, total } = horizon.rollup;
+  const shipped = total === 0 ? 'No ideas yet' : `${done} of ${total} ideas shipped`;
+  return notStarted === 0
+    ? shipped
+    : `${shipped} · ${notStarted} ${plural(notStarted, 'item', 'items')} not started`;
 };
 
 export const openUnfiled = (unfiled: RoadmapItemRef[]): RoadmapItemRef[] =>

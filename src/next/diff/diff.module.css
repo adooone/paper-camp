@@ -19,18 +19,6 @@
   padding: 0 4px;
 }
 
-.note {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 0 4px;
-}
-
-.inline {
-  align-self: flex-start;
-}
-
 .board {
   display: flex;
   flex-direction: column;
@@ -68,7 +56,7 @@
 }
 
 .path {
-  color: var(--pui-chalk-chalk);
+  color: var(--next-ink);
   font-family: var(--next-font-mono);
   font-size: var(--next-text-sm);
   overflow-wrap: anywhere;
@@ -82,7 +70,7 @@
 }
 
 .counts {
-  color: var(--pui-chalk-muted);
+  color: var(--next-ink-faint);
   font-family: var(--next-font-mono);
   font-size: var(--next-text-xs);
 }
@@ -95,13 +83,124 @@
 }
 
 .empty {
-  color: var(--pui-chalk-muted);
+  color: var(--next-ink-faint);
   font-size: var(--next-text-sm);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lines {
+  overflow-x: auto;
+  border: 1px solid var(--next-stroke-soft);
+  border-radius: var(--next-radius-md);
+  background-color: var(--next-surface);
+  color: var(--next-ink);
+  font-family: var(--next-font-mono);
+  font-size: var(--next-text-xs);
+  line-height: 1.6;
+}
+
+/* As wide as its longest line, so a tint runs to the end while scrolling sideways. */
+.hunk {
+  width: max-content;
+  min-width: 100%;
+}
+
+.hunkHead {
+  padding: 2px 10px 2px 58px;
+  background-color: var(--next-stroke-soft);
+  color: var(--next-ink-soft);
+  white-space: pre;
+}
+
+.line {
+  padding-right: 10px;
+  white-space: pre;
+}
+
+.line::before {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 48px;
+  margin-right: 10px;
+  padding-right: 8px;
+  border-right: 1px solid var(--next-stroke-soft);
+  color: var(--next-ink-soft);
+  text-align: right;
+  content: attr(data-line);
+}
+
+.add {
+  background-color: var(--next-wash-green);
+}
+
+.remove {
+  background-color: var(--next-wash-rose);
 }
 
 @media (min-width: 1024px) {
   .content {
-    gap: 12px;
     padding: 8px 16px 24px;
+    container-type: inline-size;
+  }
+
+  .columns {
+    display: grid;
+    gap: var(--next-section-gap) 32px;
+    align-items: start;
+  }
+
+  .main {
+    gap: 12px;
+  }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .cards .file {
+    gap: 0;
+    overflow: clip;
+    border: 1px solid var(--next-stroke-strong);
+    border-radius: var(--next-radius-md);
+    background-color: var(--next-surface);
+  }
+
+  .cards .fileHead {
+    position: sticky;
+    top: calc(var(--next-bar-height) + var(--next-title-height) + 8px);
+    z-index: 1;
+    align-items: center;
+    padding: 6px 8px 6px 12px;
+    background-color: var(--next-elevated);
+  }
+
+  .cards .lines {
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  .cards .empty {
+    padding: 8px 12px;
+    border-top: 1px solid var(--next-stroke-soft);
+  }
+}
+
+@container (min-width: 780px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .columns > .main {
+    grid-row: 1;
+    grid-column: 1;
   }
 }

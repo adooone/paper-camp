@@ -63,13 +63,15 @@ export function LineBoard({ lines, failed, live, label, empty, onRetry }: LineBo
           <Hand size="xs" font="mono" color="inkFaint">
             {lines ? countLine(count) : ''}
           </Hand>
-          <Button
-            label={following ? 'Following' : 'Follow'}
-            variant={following ? 'secondary' : 'ghost'}
-            size="xs"
-            disabled={count === 0}
-            onPress={() => setFollowing((value) => !value)}
-          />
+          {live ? (
+            <Button
+              label={following ? 'Following' : 'Follow'}
+              variant={following ? 'secondary' : 'ghost'}
+              size="xs"
+              disabled={count === 0}
+              onPress={() => setFollowing((value) => !value)}
+            />
+          ) : null}
           <Button
             label={copyLabel}
             variant="ghost"

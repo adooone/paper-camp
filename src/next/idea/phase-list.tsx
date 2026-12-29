@@ -79,7 +79,7 @@ export function PhaseList({ idea, activeIndex, tail, liveKind }: PhaseListProps)
     <div className={styles.section}>
       <ListLabel>Phases</ListLabel>
       {idea.phases.length === 0 && !liveKind ? (
-        <Hand size="sm" color="inkSoft">
+        <Hand size="sm" color="inkSoft" className={styles.none}>
           No phases yet.
         </Hand>
       ) : null}

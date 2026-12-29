@@ -58,12 +58,16 @@ describe('the two desk entries', () => {
 });
 
 describe('nextEntryFallback', () => {
-  it.each(['/next', '/next/', '/next/ui', '/next/ideas/IDEA-3'])(
-    'sends %s to the second entry',
-    (pathname) => {
-      expect(nextEntryFallback(pathname)).toBe('/next/index.html');
-    },
-  );
+  it.each([
+    '/next',
+    '/next/',
+    '/next/ui',
+    '/next/ideas/IDEA-3',
+    '/next/docs/USAGE.md',
+    '/next/roadmap/Node%2022.1',
+  ])('sends %s to the second entry', (pathname) => {
+    expect(nextEntryFallback(pathname)).toBe('/next/index.html');
+  });
 
   it.each(['/', '/ideas/IDEA-3', '/nextcloud', '/next/index.html', '/next/sw.js'])(
     'leaves %s to the first entry or the file it names',

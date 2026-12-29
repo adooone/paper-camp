@@ -1,41 +1,69 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { projectQueryKey, queryClient } from '@/app/services/query-client';
+import { getRuntimeConnection } from '@/app/services/runtime-connection';
 import { useAppStore } from '@/app/stores/app-store';
-import { type DocMatch, type RepoDoc, searchDocs } from '../shell/docs-model';
+import {
+  type DocMatch,
+  type ReadDoc,
+  readDoc,
+  releaseDates,
+  searchDocs,
+} from '../shell/docs-model';
+
+type Load = 'loading' | 'unreachable' | 'ready';
 
 export interface DocsScreenState {
-  load: 'loading' | 'ready';
-  docs: RepoDoc[];
+  load: Load;
+  docs: ReadDoc[];
+  releasesLoad: Load;
   releaseVersions: string[];
-  releasesLoading: boolean;
+  releaseDates: Map<string, string>;
   query: string;
   setQuery: (query: string) => void;
   matches: DocMatch[];
+  reload: () => void;
 }
 
+// The store answers a failed read with an empty list, so only the query knows it failed.
+const loadOf = (resource: string, count: number, settled: boolean): Load => {
+  if (count > 0) return 'ready';
+  if (!settled) return 'loading';
+  const key = projectQueryKey(getRuntimeConnection().runtimeUrl, resource);
+  return queryClient.getQueryState(key)?.status === 'error' ? 'unreachable' : 'ready';
+};
+
 export function useDocsScreen(): DocsScreenState {
-  const docs = useAppStore((state) => state.repoDocs);
-  const loading = useAppStore((state) => state.repoDocsLoading);
+  const files = useAppStore((state) => state.repoDocs);
   const releaseVersions = useAppStore((state) => state.releaseVersions);
-  const releasesLoading = useAppStore((state) => state.releaseVersionsLoading);
   const loadRepoDocs = useAppStore((state) => state.loadRepoDocs);
   const loadReleaseVersions = useAppStore((state) => state.loadReleaseVersions);
-  const [query, setQuery] = useState('');
+  const query = useAppStore((state) => state.docSearchQuery);
+  const setQuery = useAppStore((state) => state.setDocSearchQuery);
+  const [docsSettled, setDocsSettled] = useState(false);
+  const [releasesSettled, setReleasesSettled] = useState(false);
 
-  useEffect(() => {
-    void loadRepoDocs();
-    void loadReleaseVersions();
+  const reload = useCallback(() => {
+    setDocsSettled(false);
+    setReleasesSettled(false);
+    void loadRepoDocs().finally(() => setDocsSettled(true));
+    void loadReleaseVersions().finally(() => setReleasesSettled(true));
   }, [loadRepoDocs, loadReleaseVersions]);
 
-  return useMemo(
-    () => ({
-      load: loading && docs.length === 0 ? 'loading' : 'ready',
-      docs,
-      releaseVersions,
-      releasesLoading,
-      query,
-      setQuery,
-      matches: searchDocs(docs, query),
-    }),
-    [loading, docs, releaseVersions, releasesLoading, query],
-  );
+  useEffect(reload, [reload]);
+
+  const docs = useMemo(() => files.map(readDoc), [files]);
+  const dates = useMemo(() => releaseDates(files), [files]);
+  const matches = useMemo(() => searchDocs(docs, query), [docs, query]);
+
+  return {
+    load: loadOf('repo-docs', docs.length, docsSettled),
+    docs,
+    releasesLoad: loadOf('release-versions', releaseVersions.length, releasesSettled),
+    releaseVersions,
+    releaseDates: dates,
+    query,
+    setQuery,
+    matches,
+    reload,
+  };
 }

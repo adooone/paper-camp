@@ -5,7 +5,7 @@ import { ideaStatusMeaning } from '../shell/idea-model';
 import { progressOf, STATUS_LABEL, statusOf } from '../shell/ideas-model';
 import { Button } from '../ui/button';
 import { Hand } from '../ui/hand';
-import { ListLabel, ListRow } from '../ui/list';
+import { ListLabel, ListRow, Rows } from '../ui/list';
 import { Stamp } from '../ui/stamp';
 import { AddTicketSheet } from './add-ticket-sheet';
 import styles from './idea.module.css';
@@ -33,24 +33,26 @@ export function TicketList({ tickets, onOpen, onAdd }: TicketListProps) {
         Tickets
       </ListLabel>
       {tickets.length === 0 ? (
-        <Hand size="sm" color="inkSoft">
+        <Hand size="sm" color="inkSoft" className={styles.none}>
           No tickets yet — add one to start the decomposition.
         </Hand>
       ) : (
-        tickets.map((ticket) => {
-          const status = statusOf(ticket);
-          return (
-            <ListRow
-              key={ticket.id}
-              eyebrow={ticket.id}
-              title={ticket.title}
-              detail={progressOf(ticket) ?? undefined}
-              trailing={<Stamp meaning={ideaStatusMeaning(status)}>{STATUS_LABEL[status]}</Stamp>}
-              accessibilityLabel={`Open ${ticket.title}`}
-              onPress={() => onOpen(ticket)}
-            />
-          );
-        })
+        <Rows>
+          {tickets.map((ticket) => {
+            const status = statusOf(ticket);
+            return (
+              <ListRow
+                key={ticket.id}
+                eyebrow={ticket.id}
+                title={ticket.title}
+                detail={progressOf(ticket) ?? undefined}
+                trailing={<Stamp meaning={ideaStatusMeaning(status)}>{STATUS_LABEL[status]}</Stamp>}
+                accessibilityLabel={`Open ${ticket.title}`}
+                onPress={() => onOpen(ticket)}
+              />
+            );
+          })}
+        </Rows>
       )}
     </div>
   );

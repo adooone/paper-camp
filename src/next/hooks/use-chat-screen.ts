@@ -60,6 +60,7 @@ export interface ChatScreenState {
   retryOutbox: (entry: OutboxEntry) => void;
   choose: (choice: ChatPermissionChoice) => void;
   openIdea: (ideaId: string) => void;
+  answerAbout: (ideaId: string) => void;
   stopWalk: () => void;
   reload: () => void;
 }
@@ -67,12 +68,17 @@ export interface ChatScreenState {
 interface ChatScreenOptions {
   about: string | undefined;
   onAboutConsumed: () => void;
+  onOpenIdea: (ideaId: string) => void;
 }
 
 const failure = (cause: unknown): string =>
   cause instanceof Error ? oneLineErrorSummary(cause.message) : 'Action failed.';
 
-export function useChatScreen({ about, onAboutConsumed }: ChatScreenOptions): ChatScreenState {
+export function useChatScreen({
+  about,
+  onAboutConsumed,
+  onOpenIdea,
+}: ChatScreenOptions): ChatScreenState {
   useAgentStatusStream();
   const projectName = useProjectName();
   const { chatThread, chatError } = useChat();
@@ -214,7 +220,7 @@ export function useChatScreen({ about, onAboutConsumed }: ChatScreenOptions): Ch
     void deliver(entry);
   }, [draft, sending, runCommand, deliver]);
 
-  const openIdea = useCallback(
+  const answerAbout = useCallback(
     (ideaId: string) => setDraft((current) => withIdeaPrefix(current, ideaId)),
     [],
   );
@@ -254,7 +260,8 @@ export function useChatScreen({ about, onAboutConsumed }: ChatScreenOptions): Ch
     retryTurn,
     retryOutbox: (entry) => void deliver(entry),
     choose,
-    openIdea,
+    openIdea: onOpenIdea,
+    answerAbout,
     stopWalk,
     reload: () => void reload(),
   };

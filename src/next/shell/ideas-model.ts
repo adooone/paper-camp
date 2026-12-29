@@ -79,6 +79,42 @@ export const matchesQuery = (entry: WorklistEntry, query: string): boolean => {
   return entry.title.toLowerCase().includes(needle) || entry.id.toLowerCase().includes(needle);
 };
 
+export const NO_SUBJECT = '';
+
+export interface SubjectCount {
+  subject: string;
+  count: number;
+}
+
+export const subjectLabel = (subject: string): string =>
+  subject === NO_SUBJECT ? 'No subject' : subject;
+
+export const matchesSubject = (entry: WorklistEntry, subject: string | null): boolean =>
+  subject === null || (entry.subject ?? NO_SUBJECT) === subject;
+
+/** Subjects in a tab, most used first. The chosen one stays listed so it can be cleared. */
+export const subjectCounts = (
+  entries: readonly WorklistEntry[],
+  tab: WorkTab,
+  chosen: string | null,
+): SubjectCount[] => {
+  const counts = new Map<string, number>(chosen === null ? [] : [[chosen, 0]]);
+  for (const entry of entries) {
+    if (!TAB_STATUSES[tab].includes(statusOf(entry))) continue;
+    const subject = entry.subject ?? NO_SUBJECT;
+    counts.set(subject, (counts.get(subject) ?? 0) + 1);
+  }
+  if (chosen === null && counts.size === 1 && counts.has(NO_SUBJECT)) return [];
+  return [...counts]
+    .map(([subject, count]) => ({ subject, count }))
+    .sort(
+      (a, b) =>
+        Number(a.subject === NO_SUBJECT) - Number(b.subject === NO_SUBJECT) ||
+        b.count - a.count ||
+        a.subject.localeCompare(b.subject),
+    );
+};
+
 const dayOf = (entry: WorklistEntry): string => entry.updated ?? entry.created;
 
 /** Dates carry no time of day, so ids settle entries touched on the same day. */

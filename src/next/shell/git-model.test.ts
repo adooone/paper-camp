@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
+  branchFigures,
   commitEyebrow,
+  conflictsFirst,
   describeDivergence,
   describeEntryStatus,
   describeSync,
   hygieneStamp,
+  splitPath,
+  stashTitle,
+  syncNeedsAsking,
   syncStamp,
+  syncWarning,
 } from './git-model';
 
 const sync = (ahead: number, behind: number, diverged = false) => ({ ahead, behind, diverged });
@@ -61,5 +67,48 @@ describe('commitEyebrow', () => {
   it('joins what a commit has', () => {
     expect(commitEyebrow(['feat', null, '2h ago'])).toBe('feat · 2h ago');
     expect(commitEyebrow(['', 'IDEA-3', ''])).toBe('IDEA-3');
+  });
+});
+
+describe('the working tree', () => {
+  it('puts conflicts first and keeps the rest in order', () => {
+    const entries = ['a', 'b', 'c'].map((path, index) => ({
+      path,
+      status: index === 1 ? 'UU' : ' M',
+      staged: false,
+    }));
+    expect(conflictsFirst(entries).map((entry) => entry.path)).toEqual(['b', 'a', 'c']);
+  });
+
+  it('splits a path, a new folder included', () => {
+    expect(splitPath('src/next/a.ts')).toEqual({ name: 'a.ts', folder: 'src/next' });
+    expect(splitPath('README.md')).toEqual({ name: 'README.md', folder: '' });
+    expect(splitPath('src/new/')).toEqual({ name: 'new/', folder: 'src' });
+  });
+
+  it('asks before a sync that moves work or leaves a branch', () => {
+    expect(syncNeedsAsking('main', 0)).toBe(false);
+    expect(syncNeedsAsking('main', 3)).toBe(true);
+    expect(syncNeedsAsking('feat/x', 0)).toBe(true);
+    expect(syncWarning('main', 3)).toContain('3 uncommitted changes are set aside');
+    expect(syncWarning('feat/x', 0)).toBe('This leaves feat/x for main.');
+  });
+});
+
+describe('the side panel', () => {
+  it('names the state only when it says more than the list of changes', () => {
+    const repo = { ...sync(0, 0), branch: 'main' };
+    expect(branchFigures({ ...repo, hygiene: 'dirty' }).map((figure) => figure.label)).toEqual([
+      'Branch',
+      'Remote',
+    ]);
+    expect(branchFigures({ ...repo, hygiene: 'stale-merged' }).at(-1)?.value).toBe('stale');
+  });
+
+  it("titles the daemon's own stash in words", () => {
+    expect(stashTitle({ own: true, message: 'papercamp-reconcile' })).toBe(
+      'Set aside by Paper Camp',
+    );
+    expect(stashTitle({ own: false, message: 'WIP' })).toBe('WIP');
   });
 });

@@ -6,18 +6,23 @@ import { EntryView } from '../runs/entry-view';
 import { LogFilters } from '../runs/run-filters';
 import {
   applyFilters,
+  byPeriod,
   discussTarget,
   EMPTY_FILTERS,
   earnsStamp,
+  entryFigures,
   entryMetrics,
-  KIND_OPTIONS,
+  kindCounts,
+  laterRunFor,
   liveTaskFor,
   outcomeLabel,
   outcomeMeaning,
   parkedFor,
+  rowDetail,
   rowTitle,
   STATUS_FILTERS,
   splitRows,
+  statusSegments,
 } from './run-model';
 
 const noop = () => {};
@@ -82,6 +87,29 @@ const questionRow = (): LogRow => ({
   },
 });
 
+const replyRow = (text: string): LogRow => ({
+  id: 'notification:n1',
+  timestamp: '2026-11-02T12:00:00.000Z',
+  type: 'reply',
+  entityId: 'IDEA-7',
+  entityTitle: 'Make it sing',
+  title: text,
+  outcome: 'done',
+  source: {
+    kind: 'reply',
+    notification: {
+      id: 'n1',
+      kind: 'reply',
+      entityId: 'IDEA-7',
+      entityTitle: 'Make it sing',
+      text,
+      date: '2026-11-02T12:00:00.000Z',
+      read: false,
+      push: false,
+    },
+  },
+});
+
 const runningRow = (): LogRow => ({
   id: 'running:r1',
   timestamp: '2026-11-02T10:00:00.000Z',
@@ -95,11 +123,11 @@ const runningRow = (): LogRow => ({
 
 const screen = (extra: Partial<EntryScreenState> = {}): EntryScreenState => ({
   live: null,
+  laterRun: null,
   discussId: undefined,
   busy: null,
   error: null,
   stop: noop,
-  markRead: noop,
   ...extra,
 });
 
@@ -114,17 +142,38 @@ describe('filters', () => {
     ]);
   });
 
-  it('lists only kinds the desk log can carry, in words', () => {
-    expect(KIND_OPTIONS.map((option) => option.label)).toEqual([
-      'phase',
-      'feedback',
-      'run all',
-      'audit',
-      'PR review',
-      'sync',
-      'reply',
-      'question',
+  it('offers the kinds the log holds under the chosen status, keeping the picked one', () => {
+    const fix = taskRow({ id: 'task:t2', type: 'issue-fix', outcome: 'error' });
+    const rows = [taskRow(), runningRow(), fix, questionRow()];
+    expect(kindCounts(rows, EMPTY_FILTERS)).toEqual([
+      { id: 'phase', label: 'Phase', count: 2 },
+      { id: 'issue-fix', label: 'Issue fix', count: 1 },
+      { id: 'question', label: 'Question', count: 1 },
     ]);
+    expect(kindCounts(rows, { status: 'error', kind: 'phase' })).toEqual([
+      { id: 'issue-fix', label: 'Issue fix', count: 1 },
+      { id: 'phase', label: 'Phase', count: 0 },
+    ]);
+  });
+
+  it('finds an interrupted run under failed', () => {
+    const rows = [taskRow(), taskRow({ id: 'task:t2', outcome: 'interrupted' })];
+    expect(applyFilters(rows, { status: 'error', kind: null }).map((row) => row.id)).toEqual([
+      'task:t2',
+    ]);
+    const segments = statusSegments(rows, null);
+    expect(segments.find((segment) => segment.id === 'error')?.count).toBe(1);
+    expect(segments.find((segment) => segment.id === 'done')?.count).toBeUndefined();
+  });
+
+  it('groups settled rows by today, yesterday, then month', () => {
+    const at = (day: number, month = 10) => new Date(2026, month, day, 12).toISOString();
+    const rows = [at(20), at(19), at(9), at(2), at(30, 9)].map((timestamp, index) =>
+      taskRow({ id: `task:${index}`, timestamp }),
+    );
+    const periods = byPeriod(rows, new Date(2026, 10, 20, 18));
+    expect(periods.map((period) => period.rows.length)).toEqual([1, 1, 2, 1]);
+    expect(periods.slice(0, 2).map((period) => period.heading)).toEqual(['Today', 'Yesterday']);
   });
 
   it('keeps only the matching status and kind', () => {
@@ -163,10 +212,11 @@ describe('rows', () => {
     expect(rowTitle(taskRow({ entityTitle: undefined, title: 'Raw' }))).toBe('Raw');
   });
 
-  it('finds the live task behind a finished row of the same idea', () => {
+  it('keeps a finished row apart from a later run on the same idea', () => {
     const live = task({ id: 'r2' });
-    expect(liveTaskFor(taskRow(), [live])).toBe(live);
-    expect(liveTaskFor(taskRow(), [task({ planId: 'IDEA-9' })])).toBeNull();
+    expect(liveTaskFor(taskRow(), [live])).toBeNull();
+    expect(laterRunFor(taskRow(), [live])).toBe(live);
+    expect(laterRunFor(taskRow(), [task({ planId: 'IDEA-9' })])).toBeNull();
     expect(liveTaskFor(runningRow(), [])?.id).toBe('r1');
     expect(liveTaskFor(questionRow(), [live])).toBeNull();
   });
@@ -187,7 +237,7 @@ describe('rows', () => {
       'tokens',
       'cost',
     ]);
-    expect(metrics.find((metric) => metric.label === 'duration')?.value).toBe('12.5s');
+    expect(metrics.find((metric) => metric.label === 'duration')?.value).toBe('13s');
     expect(metrics.find((metric) => metric.label === 'tokens')?.value).toBe('150');
     expect(metrics.find((metric) => metric.label === 'cost')?.value).toBe('$0.50');
     const bare = entryMetrics(entry({ usage: undefined, endedAt: undefined }));
@@ -204,25 +254,37 @@ describe('rows', () => {
 describe('LogFilters', () => {
   it('presses the chosen status and selects the chosen kind', () => {
     const html = renderToStaticMarkup(
-      <LogFilters filters={{ status: 'error', kind: 'sync' }} onStatus={noop} onKind={noop} />,
+      <LogFilters
+        filters={{ status: 'error', kind: 'sync' }}
+        kinds={[{ id: 'sync', label: 'Sync', count: 0 }]}
+        onStatus={noop}
+        onKind={noop}
+      />,
     );
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(html.match(/<button/g)).toHaveLength(STATUS_FILTERS.length);
-    expect(html).toContain('<option value="sync" selected="">sync</option>');
+    expect(html).toContain('<option value="sync" selected="">Sync</option>');
   });
 });
 
 describe('EntryView', () => {
   const render = (row: LogRow, state: EntryScreenState, onBack?: () => void) =>
     renderToStaticMarkup(
-      <EntryView row={row} screen={state} onBack={onBack} onOpenIdea={noop} onDiscuss={noop} />,
+      <EntryView
+        row={row}
+        screen={state}
+        onBack={onBack}
+        onOpenIdea={noop}
+        onOpenRun={noop}
+        onDiscuss={noop}
+      />,
     );
 
   it('shows a finished run as a card with metrics and a way to the idea', () => {
     const html = render(taskRow(), screen(), noop);
     expect(html).toContain('Make it sing');
     expect(html).toContain('phase · claude-code');
-    expect(html).toContain('Open idea IDEA-7');
+    expect(html).toContain('Open IDEA-7');
     expect(html).toContain('← Back');
     expect(html).not.toContain('Output');
     expect(html).not.toContain('Stop');
@@ -242,33 +304,59 @@ describe('EntryView', () => {
     expect(html).toContain('Discuss in chat');
   });
 
-  it('offers mark read for an unread reply and disables it once read', () => {
-    const reply = (read: boolean): LogRow => ({
-      id: 'notification:n1',
-      timestamp: '2026-11-02T12:00:00.000Z',
-      type: 'reply',
-      entityId: 'IDEA-7',
-      entityTitle: 'Make it sing',
-      title: 'Hello',
-      outcome: 'done',
-      unread: !read,
-      source: {
-        kind: 'reply',
-        notification: {
-          id: 'n1',
-          kind: 'reply',
-          entityId: 'IDEA-7',
-          entityTitle: 'Make it sing',
-          text: 'Hello',
-          date: '2026-11-02T12:00:00.000Z',
-          read,
-          push: false,
-        },
-      },
+  it('opens a reply as formatted text with its idea', () => {
+    const html = render(replyRow('**Done**, see IDEA-8'), screen());
+    expect(html).toContain('<strong>Done</strong>');
+    expect(html).toContain('IDEA-8</button>');
+    expect(html).toContain('Open IDEA-7');
+  });
+
+  it('says why a run failed', () => {
+    const row = taskRow({
+      outcome: 'error',
+      source: { kind: 'task', entry: entry({ outcome: 'error', reason: 'Tests failed' }) },
     });
-    expect(render(reply(false), screen())).toContain('Mark read');
-    const read = render(reply(true), screen());
-    expect(read).toContain('Already read');
-    expect(read).toContain('disabled');
+    expect(render(row, screen())).toContain('Tests failed');
+  });
+
+  it('offers the later run instead of controlling it from a finished one', () => {
+    const html = render(taskRow(), screen({ laterRun: task({ id: 'r2' }) }));
+    expect(html).toContain('Open the run in progress');
+    expect(html).not.toContain('>Stop<');
+  });
+
+  it('moves the facts beside the entry on a wide screen', () => {
+    const html = renderToStaticMarkup(
+      <EntryView
+        row={taskRow()}
+        screen={screen()}
+        wide
+        onOpenIdea={noop}
+        onOpenRun={noop}
+        onDiscuss={noop}
+      />,
+    );
+    expect(html).toContain('aria-label="Details"');
+    expect(html.match(/13s/g)).toHaveLength(1);
+  });
+});
+
+describe('row details', () => {
+  it('previews a reply as one plain line', () => {
+    expect(rowDetail(replyRow('**Got it**\n\n- see `x`'))).toBe('Got it - see x');
+  });
+
+  it('sums up a run, or says why it failed', () => {
+    expect(rowDetail(taskRow({ durationMs: 12_500, costUsd: 0.5 }))).toBe('phase · 13s · $0.50');
+    const failed = taskRow({
+      outcome: 'error',
+      source: { kind: 'task', entry: entry({ reason: 'Tests failed' }) },
+    });
+    expect(rowDetail(failed)).toBe('phase · Tests failed');
+  });
+
+  it('lists only the facts a run has', () => {
+    const bare = taskRow({ source: { kind: 'task', entry: entry({ usage: undefined }) } });
+    expect(entryFigures(bare).map((figure) => figure.label)).toEqual(['Kind', 'Started', 'Ended']);
   });
 });

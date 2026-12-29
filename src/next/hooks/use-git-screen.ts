@@ -33,6 +33,10 @@ export interface GitScreenState {
   load: 'loading' | 'unreachable' | 'ready';
   repo: GitRepo | null;
   commits: GitLogCommit[];
+  commitsFailed: boolean;
+  hasMoreCommits: boolean;
+  loadingMoreCommits: boolean;
+  moreCommits: () => void;
   running: GitAction | null;
   outcome: GitOutcome | null;
   handingOff: boolean;
@@ -86,6 +90,9 @@ export function useGitScreen(): GitScreenState {
   const hygiene = useAppStore((state) => state.gitBranchHygiene);
   const commits = useAppStore((state) => state.gitLogCommits);
   const logFailed = useAppStore((state) => state.gitLogLoadFailed);
+  const hasMoreCommits = useAppStore((state) => state.gitLogHasMore);
+  const loadingMoreCommits = useAppStore((state) => state.gitLogLoadingMore);
+  const loadMoreGitLog = useAppStore((state) => state.loadMoreGitLog);
   const running = useAppStore((state) => state.activeGitAction);
   const setRunning = useAppStore((state) => state.setActiveGitAction);
   const loadGitStatus = useAppStore((state) => state.loadGitStatus);
@@ -162,6 +169,10 @@ export function useGitScreen(): GitScreenState {
       load: repo ? 'ready' : logFailed ? 'unreachable' : 'loading',
       repo,
       commits: commits ?? [],
+      commitsFailed: commits === null && logFailed,
+      hasMoreCommits,
+      loadingMoreCommits,
+      moreCommits: () => void loadMoreGitLog(),
       running,
       outcome,
       handingOff,
@@ -185,6 +196,9 @@ export function useGitScreen(): GitScreenState {
     hygiene,
     commits,
     logFailed,
+    hasMoreCommits,
+    loadingMoreCommits,
+    loadMoreGitLog,
     running,
     outcome,
     handingOff,

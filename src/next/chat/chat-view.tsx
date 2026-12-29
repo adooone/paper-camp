@@ -1,9 +1,12 @@
+import { Fragment } from 'react';
 import type { ChatScreenState } from '../hooks/use-chat-screen';
 import { useStickToBottom } from '../hooks/use-stick-to-bottom';
 import { emptyLine } from '../shell/chat-model';
+import { dayHeading } from '../shell/dates';
 import { Button } from '../ui/button';
 import { EmptyState } from '../ui/empty-state';
 import { Hand } from '../ui/hand';
+import { LoadError } from '../ui/load-error';
 import { SkeletonRows } from '../ui/skeleton-rows';
 import styles from './chat.module.css';
 import { Composer } from './composer';
@@ -20,12 +23,10 @@ function Thread({ screen }: ChatViewProps) {
   if (screen.load === 'loading') return <SkeletonRows />;
   if (screen.load === 'unreachable') {
     return (
-      <div className={styles.empty}>
-        <Hand size="lg" color="inkSoft">
-          Couldn't reach {screen.projectName ?? 'this project'}.
-        </Hand>
-        <Button label="Try again" variant="secondary" onPress={screen.reload} />
-      </div>
+      <LoadError
+        line={`Couldn't reach ${screen.projectName ?? 'this project'}.`}
+        onRetry={screen.reload}
+      />
     );
   }
   if (screen.items.length === 0 && screen.outbox.length === 0) {
@@ -33,19 +34,32 @@ function Thread({ screen }: ChatViewProps) {
   }
   return (
     <>
-      {screen.items.map(({ id, message }) =>
-        message.kind === 'question' ? (
-          <QuestionCard key={id} message={message} onOpenIdea={screen.openIdea} />
-        ) : (
-          <MessageBubble
-            key={id}
-            message={message}
-            delivery={id === screen.newestUserId ? (screen.delivery ?? undefined) : undefined}
-            onRetry={screen.retryTurn}
-            onOpenIdea={screen.openIdea}
-          />
-        ),
-      )}
+      {screen.items.map(({ id, message }, at) => {
+        const day = dayHeading(message.date, screen.items[at - 1]?.message.date);
+        return (
+          <Fragment key={id}>
+            {day ? (
+              <Hand size="xs" color="inkSoft" className={styles.day}>
+                {day}
+              </Hand>
+            ) : null}
+            {message.kind === 'question' ? (
+              <QuestionCard
+                message={message}
+                onOpenIdea={screen.openIdea}
+                onAnswer={screen.answerAbout}
+              />
+            ) : (
+              <MessageBubble
+                message={message}
+                delivery={id === screen.newestUserId ? (screen.delivery ?? undefined) : undefined}
+                onRetry={screen.retryTurn}
+                onOpenIdea={screen.openIdea}
+              />
+            )}
+          </Fragment>
+        );
+      })}
       {screen.outbox.map((entry) => (
         <MessageBubble
           key={entry.id}

@@ -1,9 +1,17 @@
 import { type ReactNode, useState } from 'react';
+import { stripHorizonPrefix } from '@/app/features/roadmap/helpers';
 import { useSubjectVocabulary } from '@/app/hooks/use-subject-vocabulary';
+import type { ResolvedRoadmap } from '@/types/index';
 import type { RoadmapItemActions } from '../hooks/use-roadmap-item-screen';
-import { NO_SUBJECT, type RoadmapItemPlace, subjectChoices } from '../shell/roadmap-model';
+import {
+  isNameTaken,
+  NO_SUBJECT,
+  oneLine,
+  type RoadmapItemPlace,
+  subjectChoices,
+} from '../shell/roadmap-model';
 import { Button } from '../ui/button';
-import { ChoiceChips, Field, SheetActions, SheetBody } from '../ui/form';
+import { ChoiceChips, Field, SheetActions, SheetBody, TextArea } from '../ui/form';
 import { Hand } from '../ui/hand';
 
 interface SheetFormProps {
@@ -76,7 +84,7 @@ interface EditFormProps extends SheetFormProps {
 export function EditForm({ place, actions, onClose, onRenamed }: EditFormProps) {
   const { item } = place;
   const [name, setName] = useState(item.name);
-  const [description, setDescription] = useState(item.description);
+  const [description, setDescription] = useState(oneLine(item.description));
   const [confirming, setConfirming] = useState(false);
   const { error, submit } = useSubmit(onClose);
   const renamed = name.trim() !== item.name;
@@ -88,7 +96,7 @@ export function EditForm({ place, actions, onClose, onRenamed }: EditFormProps) 
       return;
     }
     void submit(
-      () => actions.save(name.trim(), description.trim()),
+      () => actions.save(name.trim(), oneLine(description)),
       () => {
         onClose();
         if (renamed) onRenamed(name.trim());
@@ -108,11 +116,10 @@ export function EditForm({ place, actions, onClose, onRenamed }: EditFormProps) 
       onClose={onClose}
     >
       <Field label="Name" value={name} onChange={setName} disabled={actions.busy || confirming} />
-      <Field
+      <TextArea
         label="Description"
         value={description}
         onChange={setDescription}
-        onSubmit={save}
         placeholder="Description…"
         disabled={actions.busy || confirming}
       />
@@ -121,6 +128,68 @@ export function EditForm({ place, actions, onClose, onRenamed }: EditFormProps) 
           Renames the subject of {affected} {affected === 1 ? 'idea' : 'ideas'}.
         </Hand>
       ) : null}
+    </FormFrame>
+  );
+}
+
+interface AddFormProps {
+  roadmap: ResolvedRoadmap;
+  onAdd: (horizon: string, name: string, description: string) => Promise<string | null>;
+  onClose: () => void;
+}
+
+export function AddForm({ roadmap, onAdd, onClose }: AddFormProps) {
+  const [horizon, setHorizon] = useState(roadmap.horizons[0]?.title);
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [busy, setBusy] = useState(false);
+  const { error, submit } = useSubmit(onClose);
+  const taken = isNameTaken(roadmap, name);
+  const ready = horizon !== undefined && name.trim() !== '' && !taken;
+
+  const add = async () => {
+    if (!ready || busy) return;
+    setBusy(true);
+    await submit(() => onAdd(horizon, name.trim(), oneLine(description)));
+    setBusy(false);
+  };
+
+  return (
+    <FormFrame
+      title="Add to the roadmap"
+      error={taken ? 'The roadmap already has an item with this name.' : error}
+      submitLabel="Add item"
+      busyLabel="Adding…"
+      busy={busy}
+      disabled={!ready}
+      onSubmit={() => void add()}
+      onClose={onClose}
+    >
+      <ChoiceChips
+        label="Horizon"
+        options={roadmap.horizons.map(({ title }) => ({
+          value: title,
+          label: stripHorizonPrefix(title),
+        }))}
+        value={horizon}
+        onChange={setHorizon}
+        disabled={busy}
+      />
+      <Field
+        label="Name"
+        value={name}
+        onChange={setName}
+        onSubmit={() => void add()}
+        placeholder="Item name…"
+        disabled={busy}
+      />
+      <TextArea
+        label="Description"
+        value={description}
+        onChange={setDescription}
+        placeholder="What it is for, in a sentence or two…"
+        disabled={busy}
+      />
     </FormFrame>
   );
 }

@@ -7,13 +7,20 @@ import styles from './git.module.css';
 
 interface CommitSheetProps {
   visible: boolean;
-  entries: GitStatusEntry[];
+  entries: Pick<GitStatusEntry, 'path'>[];
+  scope?: string;
   onClose: () => void;
   suggest: (files: string[]) => Promise<{ title: string; message: string }>;
   commit: (files: string[], title: string, message: string) => Promise<string | null>;
 }
 
-function CommitForm({ entries, onClose, suggest, commit }: Omit<CommitSheetProps, 'visible'>) {
+function CommitForm({
+  entries,
+  scope = 'Everything in the working tree goes into one commit.',
+  onClose,
+  suggest,
+  commit,
+}: Omit<CommitSheetProps, 'visible'>) {
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState<'suggest' | 'commit' | null>(null);
@@ -48,7 +55,7 @@ function CommitForm({ entries, onClose, suggest, commit }: Omit<CommitSheetProps
         Commit {entries.length} {entries.length === 1 ? 'change' : 'changes'}
       </Hand>
       <Hand size="sm" color="inkSoft">
-        Everything in the working tree goes into one commit.
+        {scope}
       </Hand>
       {/* folk-ui's Input is a sketched field; the phone's commit fields are plain stroked inputs. */}
       <input
