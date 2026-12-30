@@ -9,7 +9,7 @@ import type {
   NotificationSettingKind,
   PaperCampConfig,
 } from '@/types/index';
-import { notificationKinds, type PushPermission, resolvedAgents } from '../shell/settings-model';
+import { notificationKinds, resolvedAgents } from '../shell/settings-model';
 import { useProjectName } from './use-project-name';
 
 export type ConfigLoad =
@@ -27,7 +27,6 @@ export interface SettingsMachine {
 export interface SettingsScreenState {
   projectName: string | null;
   load: ConfigLoad;
-  permission: PushPermission;
   kinds: Record<NotificationSettingKind, boolean> | null;
   agents: ReturnType<typeof resolvedAgents> | null;
   pendingKind: NotificationSettingKind | null;
@@ -39,11 +38,6 @@ export interface SettingsScreenState {
   unpair: (machine: SettingsMachine) => void;
 }
 
-const readPermission = (): PushPermission =>
-  typeof window !== 'undefined' && 'Notification' in window && 'PushManager' in window
-    ? Notification.permission
-    : 'unsupported';
-
 export function useSettingsScreen(): SettingsScreenState {
   const projectName = useProjectName();
   const { runtimeUrl } = useRuntimeConnection();
@@ -52,7 +46,6 @@ export function useSettingsScreen(): SettingsScreenState {
   const [pendingKind, setPendingKind] = useState<NotificationSettingKind | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [unpaired, setUnpaired] = useState<string[]>([]);
-  const [permission] = useState(readPermission);
 
   const reload = useCallback(async () => {
     const config = await fetchConfig();
@@ -115,7 +108,6 @@ export function useSettingsScreen(): SettingsScreenState {
   return {
     projectName,
     load,
-    permission,
     kinds,
     agents,
     pendingKind,

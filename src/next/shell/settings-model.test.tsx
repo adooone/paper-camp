@@ -7,7 +7,7 @@ import {
   daemonDetail,
   describeAgent,
   notificationKinds,
-  pushStamp,
+  pushDetail,
   resolvedAgents,
   scaleAtRatio,
   scaleRatio,
@@ -17,11 +17,15 @@ import {
 
 const config = (patch: Partial<PaperCampConfig>): PaperCampConfig => patch as PaperCampConfig;
 
-describe('pushStamp', () => {
-  it('words the browser permission the way the phone words its push status', () => {
-    expect(pushStamp('granted')).toEqual({ meaning: 'done', label: 'allowed' });
-    expect(pushStamp('default')).toEqual({ meaning: 'parked', label: 'asking' });
-    expect(pushStamp('denied')).toEqual({ meaning: 'failed', label: 'off' });
+describe('pushDetail', () => {
+  const push = { supported: true, permission: 'granted', subscribed: true } as const;
+
+  it('says whether this browser gets notifications, and why not', () => {
+    expect(pushDetail(push, true)).toContain('On');
+    expect(pushDetail({ ...push, subscribed: false }, true)).toContain('Off');
+    expect(pushDetail({ ...push, permission: 'denied' }, true)).toContain('Blocked');
+    expect(pushDetail({ ...push, supported: false }, true)).toContain('no push');
+    expect(pushDetail({ ...push, supported: false }, false)).toContain('https');
   });
 });
 

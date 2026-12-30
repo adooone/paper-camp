@@ -38,7 +38,7 @@ export const ServiceTable = ({
       columns={[
         {
           key: 'name',
-          width: 3,
+          width: 4,
           header: 'Name',
           cell: (row) => (
             <TextFieldCell value={row.name} onCommit={(v) => onSave(row.id, { ...row, name: v })} />
@@ -53,7 +53,7 @@ export const ServiceTable = ({
         },
         {
           key: 'port',
-          width: 2,
+          width: 3,
           header: 'Port',
           cell: (row) => (
             <TextFieldCell
@@ -75,7 +75,7 @@ export const ServiceTable = ({
         },
         {
           key: 'actions',
-          width: 1,
+          width: 3,
           header: '',
           align: 'end',
           cell: (row) => (
@@ -101,7 +101,7 @@ export const CheckTable = ({
       columns={[
         {
           key: 'name',
-          width: 3,
+          width: 4,
           header: 'Name',
           cell: (row) => (
             <TextFieldCell value={row.name} onCommit={(v) => onSave(row.id, { ...row, name: v })} />
@@ -126,7 +126,7 @@ export const CheckTable = ({
         },
         {
           key: 'actions',
-          width: 1,
+          width: 3,
           header: '',
           align: 'end',
           cell: (row) => (

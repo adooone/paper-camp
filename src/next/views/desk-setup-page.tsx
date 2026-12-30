@@ -6,6 +6,7 @@ import { CiCard } from '../settings/ci-card';
 import { CheckTable, ServiceTable } from '../settings/desk-tables';
 import styles from '../settings/settings.module.css';
 import { BackHeader } from '../shell/back-header';
+import { PageControls } from '../shell/page-controls';
 import { SCREEN_PATHS } from '../shell/screens';
 import { discoverLabel } from '../shell/settings-model';
 import { Button } from '../ui/button';
@@ -30,73 +31,102 @@ export const DeskSetupPage = () => {
       {config === undefined ? <SkeletonRows /> : null}
       {config === null ? (
         <EmptyState
-          title="No config yet"
-          line="Run paper-camp init in this project's directory first."
+          title="No config to show"
+          line="Couldn't read this project's config. If the project is new, run paper-camp init in its folder first."
         />
       ) : null}
       {config ? (
         <>
-          <div className={styles.toolbar}>
-            <Button
-              label={discoverLabel(desk.discovering, Boolean(config.desk))}
-              variant="secondary"
-              size="sm"
-              disabled={desk.discovering}
-              onPress={() => void desk.startDiscovery()}
-            />
-          </div>
-
-          <div className={styles.list}>
-            <ListLabel
-              trailing={
-                <Button label="+ Add" variant="ghost" size="xs" onPress={desk.addService} />
-              }
-            >
-              Services
-            </ListLabel>
-            <KraftCard padding={0}>
-              {desk.services.length === 0 ? (
-                <div className={styles.note}>
-                  <Hand size="sm" color="inkSoft">
-                    No services yet.
-                  </Hand>
-                </div>
-              ) : (
-                <ServiceTable
-                  rows={desk.services}
-                  onSave={desk.updateService}
-                  onRemove={desk.removeService}
+          <PageControls
+            actions={
+              <div className={styles.toolbar}>
+                <Button
+                  label={discoverLabel(desk.discovering, Boolean(config.desk))}
+                  variant="secondary"
+                  size="sm"
+                  disabled={desk.discovering}
+                  onPress={() => void desk.startDiscovery()}
                 />
-              )}
-            </KraftCard>
-          </div>
+              </div>
+            }
+          />
 
-          <div className={styles.list}>
-            <ListLabel
-              trailing={<Button label="+ Add" variant="ghost" size="xs" onPress={desk.addCheck} />}
-            >
-              Checks
-            </ListLabel>
-            <KraftCard padding={0}>
-              {desk.checks.length === 0 ? (
-                <div className={styles.note}>
-                  <Hand size="sm" color="inkSoft">
-                    No checks yet.
-                  </Hand>
-                </div>
-              ) : (
-                <CheckTable
-                  rows={desk.checks}
-                  onSave={desk.updateCheck}
-                  onRemove={desk.removeCheck}
-                />
-              )}
-            </KraftCard>
-          </div>
+          <div className={styles.columns}>
+            <div className={styles.main}>
+              <section className={styles.list} aria-label="Services">
+                <ListLabel
+                  trailing={
+                    <Button
+                      label="+ Add"
+                      variant="ghost"
+                      size="xs"
+                      accessibilityLabel="Add a service"
+                      onPress={desk.addService}
+                    />
+                  }
+                >
+                  Services
+                </ListLabel>
+                <KraftCard padding={0}>
+                  {desk.services.length === 0 ? (
+                    <div className={styles.empty}>
+                      <Hand size="sm" color="inkSoft">
+                        No services yet.
+                      </Hand>
+                    </div>
+                  ) : (
+                    <ServiceTable
+                      rows={desk.services}
+                      onSave={desk.updateService}
+                      onRemove={desk.removeService}
+                    />
+                  )}
+                </KraftCard>
+              </section>
 
-          <div className={styles.list}>
-            <ListLabel>CI</ListLabel>
-            <CiCard ci={desk.ci} onSave={desk.updateCi} />
+              <section className={styles.list} aria-label="Checks">
+                <ListLabel
+                  trailing={
+                    <Button
+                      label="+ Add"
+                      variant="ghost"
+                      size="xs"
+                      accessibilityLabel="Add a check"
+                      onPress={desk.addCheck}
+                    />
+                  }
+                >
+                  Checks
+                </ListLabel>
+                <KraftCard padding={0}>
+                  {desk.checks.length === 0 ? (
+                    <div className={styles.empty}>
+                      <Hand size="sm" color="inkSoft">
+                        No checks yet.
+                      </Hand>
+                    </div>
+                  ) : (
+                    <CheckTable
+                      rows={desk.checks}
+                      onSave={desk.updateCheck}
+                      onRemove={desk.removeCheck}
+                    />
+                  )}
+                </KraftCard>
+              </section>
+              <div className={styles.note}>
+                <Hand size="xs" color="inkFaint">
+                  Changes save as you leave a field. A row needs a name and a command to be kept.
+                </Hand>
+              </div>
+            </div>
+
+            <aside className={styles.side} aria-label="CI">
+              <section className={styles.list}>
+                <ListLabel>CI</ListLabel>
+                <CiCard ci={desk.ci} onSave={desk.updateCi} />
+              </section>
+            </aside>
           </div>
 
           {desk.proposal && desk.diff ? (

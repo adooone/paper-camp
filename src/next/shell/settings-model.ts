@@ -10,10 +10,7 @@ import {
   type NotificationSettingKind,
   type PaperCampConfig,
 } from '@/types/index';
-import type { StampMeaning } from '../ui/stamp';
 import { TEXT_SCALE_ORDER, type TextScaleId } from '../ui/typography';
-
-export type PushPermission = NotificationPermission | 'unsupported';
 
 export const AGENT_ROLES: readonly DefaultAgentKey[] = ['build', 'plan', 'chat', 'quick'];
 
@@ -51,14 +48,23 @@ export const NOTIFICATION_KIND_LABELS: Record<
 export const discoverLabel = (discovering: boolean, configured: boolean): string =>
   discovering ? 'Discovering…' : configured ? 'Re-scan with discovery' : 'Discover from project';
 
-const PUSH_STAMPS: Record<PushPermission, { meaning: StampMeaning; label: string }> = {
-  granted: { meaning: 'done', label: 'allowed' },
-  default: { meaning: 'parked', label: 'asking' },
-  denied: { meaning: 'failed', label: 'off' },
-  unsupported: { meaning: 'idle', label: 'unavailable' },
-};
+export interface PushState {
+  supported: boolean;
+  permission: NotificationPermission;
+  subscribed: boolean;
+}
 
-export const pushStamp = (permission: PushPermission) => PUSH_STAMPS[permission];
+/** Browsers hide push from plain http addresses, which is the usual reason it is missing. */
+export function pushDetail(
+  { supported, permission, subscribed }: PushState,
+  secure: boolean,
+): string {
+  if (!supported) {
+    return secure ? 'This browser has no push notifications' : 'Needs an https address';
+  }
+  if (permission === 'denied') return "Blocked in the browser's site settings";
+  return subscribed ? 'On, for the events below' : 'Off on this browser';
+}
 
 export const notificationKinds = (
   config: PaperCampConfig,

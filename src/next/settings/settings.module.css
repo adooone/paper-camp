@@ -5,6 +5,15 @@
   padding: 16px 16px 32px;
 }
 
+.columns,
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
 .list {
   display: flex;
   flex-direction: column;
@@ -204,6 +213,16 @@
   max-width: 100%;
 }
 
+.value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty {
+  padding: 12px 14px;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -220,24 +239,46 @@
   .page {
     gap: var(--next-section-gap);
     padding: 8px 16px 24px;
+    container-type: inline-size;
   }
 
   .columns {
-    display: block;
-    columns: 2 380px;
-    column-gap: 24px;
+    display: grid;
+    gap: var(--next-section-gap) 32px;
+    align-items: start;
   }
 
-  .columns > * {
-    break-inside: avoid;
-    margin-bottom: var(--next-section-gap);
+  .main,
+  .side {
+    gap: var(--next-section-gap);
   }
 
   .list {
     gap: 4px;
   }
+}
 
-  .list > button {
-    align-self: flex-start;
+@container (min-width: 780px) {
+  .columns {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .main {
+    grid-row: 1 / -1;
+    grid-column: 1;
+  }
+
+  .side {
+    grid-column: 2;
+  }
+
+  .side .choice {
+    flex: 0 1 calc(50% - 4px);
+    min-height: 56px;
+  }
+
+  .side .field {
+    width: 150px;
   }
 }
