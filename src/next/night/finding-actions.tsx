@@ -14,7 +14,7 @@ import styles from './night.module.css';
 
 export function FixAll({ findings }: { findings: NightSuggestionEntry[] }) {
   const { toast } = useToast();
-  const { activeTask, launching, launchFix } = useFindingFixTask(findings);
+  const { activeTask, launching, launchFix } = useFindingFixTask(findings, { stay: true });
   const fixing = launching || Boolean(activeTask);
   const fix = async () => {
     try {
@@ -30,7 +30,13 @@ export function FixAll({ findings }: { findings: NightSuggestionEntry[] }) {
   return fixing ? (
     <Stamp meaning="running">fixing…</Stamp>
   ) : (
-    <Button label="Fix all" size="xs" accessibilityLabel="Fix every finding" onPress={fix} />
+    <Button
+      label={`Fix all ${findings.length}`}
+      variant="secondary"
+      size="xs"
+      accessibilityLabel={`Fix every finding in ${findings[0]?.chunk}`}
+      onPress={fix}
+    />
   );
 }
 
@@ -40,7 +46,7 @@ export function FindingActions({ finding }: { finding: NightSuggestionEntry }) {
   const launchIdeaExtend = useAppStore((state) => state.launchIdeaExtend);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { activeTask, launching, launchFix } = useFindingFixTask([finding]);
+  const { activeTask, launching, launchFix } = useFindingFixTask([finding], { stay: true });
   const [pending, setPending] = useState<'promote' | 'dismiss' | null>(null);
   const fixing = launching || Boolean(activeTask);
   const disabled = fixing || pending !== null;

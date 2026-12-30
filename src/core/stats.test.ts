@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { EntityEntry, RunUsage, TaskLogEntry } from '../types/index';
 import {
@@ -7,6 +10,7 @@ import {
   medianPhaseCostUsd,
   medianPhaseDurationMs,
   mostExpensiveIdeas,
+  readTestCoverage,
   tasksPerWeek,
   usagePerWeek,
 } from './stats';
@@ -284,5 +288,22 @@ describe('mostExpensiveIdeas', () => {
       logEntry({ planId: `IDEA-${n}`, usage: usage({ inputTokens: n * 100, outputTokens: n }) }),
     );
     expect(mostExpensiveIdeas(entries, 2)).toHaveLength(2);
+  });
+});
+
+describe('readTestCoverage', () => {
+  it('reads the percentage with the day it was measured', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'papercamp-coverage-'));
+    try {
+      expect(await readTestCoverage(root)).toEqual({ pct: null, at: null });
+      const path = join(root, 'coverage', 'coverage-summary.json');
+      mkdirSync(join(root, 'coverage'));
+      writeFileSync(path, JSON.stringify({ total: { lines: { pct: 81.4 } } }));
+      const at = new Date('2026-09-08T18:17:00.000Z');
+      utimesSync(path, at, at);
+      expect(await readTestCoverage(root)).toEqual({ pct: 81.4, at: at.toISOString() });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

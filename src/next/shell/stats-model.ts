@@ -1,25 +1,9 @@
 import { formatDuration, formatTokens } from '@/core/phase-run';
-import { capacityLevel, resetsAtMs } from '@/core/rate-limit';
 import { WEEKS_SHOWN } from '@/core/stats-window';
-import type { EntityStatus, ProjectStats, RateLimitWindowKey } from '@/types/index';
+import type { ChunkHealth, EntityStatus, ProjectStats } from '@/types/index';
+import type { Figure } from '../queue/figures-panel';
 import type { StampMeaning } from '../ui/stamp';
-
-export interface StatLine {
-  label: string;
-  value: string;
-  detail?: string;
-  meaning?: StampMeaning;
-}
-
-export interface StatTile {
-  key: string;
-  title: string;
-  figure?: string;
-  figureLabel?: string;
-  lines: StatLine[];
-  empty?: string;
-  stamp?: { label: string; meaning: StampMeaning };
-}
+import { formatWhen } from './dates';
 
 const STATUS_ORDER: EntityStatus[] = [
   'open',
@@ -41,18 +25,16 @@ const STATUS_LABEL: Record<EntityStatus, string> = {
   dropped: 'Dropped',
 };
 
-const WINDOWS: { key: RateLimitWindowKey; label: string }[] = [
-  { key: 'five_hour', label: '5-hour limit' },
-  { key: 'seven_day', label: 'Weekly' },
-];
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-const CAPACITY_MEANING: Record<ReturnType<typeof capacityLevel>, StampMeaning> = {
-  allowed: 'done',
-  warning: 'parked',
-  rejected: 'failed',
-};
+const count = (value: number): string => value.toLocaleString();
 
 const percent = (value: number): string => `${Math.round(value)}%`;
+
+const minutes = (value: number): string => formatDuration(value * 60_000);
+
+const sum = <T>(items: T[], of: (item: T) => number): number =>
+  items.reduce((total, item) => total + of(item), 0);
 
 export const healthMeaning = (score: number): StampMeaning => {
   if (score >= 67) return 'failed';
@@ -60,149 +42,117 @@ export const healthMeaning = (score: number): StampMeaning => {
   return 'done';
 };
 
-const chunkSignals = (chunk: ProjectStats['nightHealth']['chunks'][number]): string => {
-  const { churnCommits, lines, coveragePct } = chunk.signals;
-  const coverage = coveragePct === null ? 'coverage unknown' : `${percent(coveragePct)} covered`;
-  const reviewed = chunk.lastReviewedAt
-    ? `reviewed ${new Date(chunk.lastReviewedAt).toLocaleDateString()}`
-    : 'never reviewed';
-  return `${churnCommits} commits/30d · ${lines} lines · ${coverage} · ${reviewed}`;
-};
+/** Monday noon UTC of an ISO week such as `2026-W48`: the fourth of January is always in week 1. */
+export function weekStart(week: string): number {
+  const [year = 0, number = 1] = week.split('-W').map(Number);
+  const fourth = new Date(Date.UTC(year, 0, 4, 12));
+  const sinceMonday = (fourth.getUTCDay() || 7) - 1;
+  return fourth.getTime() - (sinceMonday * WEEK_MS) / 7 + (number - 1) * WEEK_MS;
+}
 
-const capacityTile = (capacity: ProjectStats['capacity']): StatTile => {
-  if (capacity === null) {
+export interface WeekBar {
+  key: string;
+  label: string;
+  runs: number;
+  failed: number;
+  share: number;
+  detail: string;
+}
+
+/** Up to the last twelve weeks, the ones without a run included, newest first. */
+export function weekBars(
+  { tasksPerWeek, usagePerWeek }: ProjectStats,
+  now = Date.now(),
+): WeekBar[] {
+  const runs = new Map(tasksPerWeek.map((week) => [weekStart(week.week), week]));
+  const usage = new Map(usagePerWeek.map((week) => [weekStart(week.week), week]));
+  if (runs.size === 0) return [];
+  const starts: number[] = [];
+  const first = Math.min(...runs.keys());
+  const last = Math.max(...runs.keys());
+  // Noon on Monday, so a Monday morning still belongs to the week it opens.
+  for (let at = first; at <= Math.max(last, now + WEEK_MS / 14); at += WEEK_MS) starts.push(at);
+  const shown = starts.slice(-WEEKS_SHOWN).reverse();
+  const most = Math.max(1, ...shown.map((at) => runs.get(at)?.count ?? 0));
+  return shown.map((at) => {
+    const week = runs.get(at);
+    const used = usage.get(at);
+    const tokens = used ? used.inputTokens + used.outputTokens : 0;
     return {
-      key: 'capacity',
-      title: 'Claude capacity',
-      lines: [],
-      empty: 'No agent run has reported capacity yet.',
+      key: String(at),
+      label: formatWhen(new Date(at).toISOString()),
+      runs: week?.count ?? 0,
+      failed: week?.failedCount ?? 0,
+      share: (week?.count ?? 0) / most,
+      detail: [
+        used?.agentMinutes ? minutes(used.agentMinutes) : null,
+        tokens > 0 ? `${formatTokens(tokens)} tokens` : null,
+      ]
+        .filter(Boolean)
+        .join(' · '),
     };
-  }
-  const lines = WINDOWS.flatMap(({ key, label }): StatLine[] => {
-    const window = capacity.snapshot.unifiedWindows?.[key];
-    if (!window) return [];
-    const resets =
-      window.resetsAt === undefined
-        ? undefined
-        : `resets ${new Date(resetsAtMs(window.resetsAt)).toLocaleTimeString()}`;
-    return [{ label, value: percent(window.utilization * 100), detail: resets }];
   });
-  return {
-    key: 'capacity',
-    title: 'Claude capacity',
-    stamp: {
-      label: capacity.snapshot.overage
-        ? `${capacity.snapshot.status} · overage`
-        : capacity.snapshot.status,
-      meaning: CAPACITY_MEANING[capacityLevel(capacity.snapshot.status)],
-    },
-    lines,
-  };
-};
+}
 
-export function statTiles(stats: ProjectStats): StatTile[] {
-  const statuses = STATUS_ORDER.filter((status) => stats.entitiesByStatus[status]);
+export function agentFigures(stats: ProjectStats): Figure[] {
+  const { tasksPerWeek, usagePerWeek, medianPhaseDurationMs } = stats;
+  const runs = sum(tasksPerWeek, (week) => week.count);
+  if (runs === 0) return [];
+  const failed = sum(tasksPerWeek, (week) => week.failedCount);
+  const time = sum(usagePerWeek, (week) => week.agentMinutes);
+  const cost = sum(usagePerWeek, (week) => week.costUsd);
   return [
-    {
-      key: 'coverage',
-      title: 'Test coverage',
-      figure: stats.testCoveragePct === null ? '—' : percent(stats.testCoveragePct),
-      figureLabel: 'line coverage',
-      lines: [],
-      empty:
-        stats.testCoveragePct === null
-          ? 'Run `pnpm test` to generate a coverage report.'
-          : undefined,
-    },
-    {
-      key: 'comments',
-      title: 'Comment ratio',
-      figure: percent(stats.comments.ratio * 100),
-      figureLabel: 'of source lines',
-      lines: [
-        { label: 'Comment lines', value: String(stats.comments.commentLines) },
-        { label: 'Source lines', value: String(stats.comments.sourceLines) },
-      ],
-    },
-    {
-      key: 'size',
-      title: 'Codebase size',
-      lines: [
-        { label: 'Source lines', value: String(stats.comments.sourceLines) },
-        { label: 'Test lines', value: String(stats.testLines) },
-      ],
-    },
-    {
-      key: 'status',
-      title: 'Entities by status',
-      lines: statuses.map((status) => ({
-        label: STATUS_LABEL[status],
-        value: String(stats.entitiesByStatus[status]),
-      })),
-      empty: statuses.length === 0 ? 'No entities yet.' : undefined,
-    },
-    {
-      key: 'notes',
-      title: 'Notes',
-      lines: [
-        { label: 'Open questions', value: String(stats.openQuestions) },
-        { label: 'Decisions', value: String(stats.decisions) },
-      ],
-    },
-    {
-      key: 'median',
-      title: 'Median phase duration',
-      figure:
-        stats.medianPhaseDurationMs === null ? '—' : formatDuration(stats.medianPhaseDurationMs),
-      lines: [],
-      empty: stats.medianPhaseDurationMs === null ? 'No phase runs recorded yet.' : undefined,
-    },
-    {
-      key: 'tasks',
-      title: 'Tasks per week',
-      figure:
-        stats.tasksPerWeek.length === 0
-          ? undefined
-          : String(stats.tasksPerWeek.reduce((sum, week) => sum + week.count, 0)),
-      figureLabel: stats.tasksPerWeek.length === 0 ? undefined : 'runs in total',
-      lines: stats.tasksPerWeek.slice(-WEEKS_SHOWN).map((week) => ({
-        label: week.week,
-        value: String(week.count),
-        detail: week.failedCount > 0 ? `${week.failedCount} failed` : undefined,
-      })),
-      empty: stats.tasksPerWeek.length === 0 ? 'No tasks run yet.' : undefined,
-    },
-    {
-      key: 'usage',
-      title: 'Usage per week',
-      lines: stats.usagePerWeek.slice(-WEEKS_SHOWN).map((week) => ({
-        label: week.week,
-        value: `${week.agentMinutes}m`,
-        detail: `${formatTokens(week.inputTokens)} in · ${formatTokens(week.outputTokens)} out`,
-      })),
-      empty: stats.usagePerWeek.length === 0 ? 'No usage recorded yet.' : undefined,
-    },
-    {
-      key: 'expensive',
-      title: 'Most expensive ideas',
-      lines: stats.mostExpensiveIdeas.map((idea) => ({
-        label: idea.planId,
-        value: `${formatTokens(idea.inputTokens)} in · ${formatTokens(idea.outputTokens)} out`,
-        detail: idea.planTitle,
-      })),
-      empty: stats.mostExpensiveIdeas.length === 0 ? 'No usage recorded yet.' : undefined,
-    },
-    capacityTile(stats.capacity),
-    {
-      key: 'health',
-      title: 'Code health',
-      lines: stats.nightHealth.chunks.map((chunk) => ({
-        label: chunk.path,
-        value: String(chunk.score),
-        meaning: healthMeaning(chunk.score),
-        detail: chunkSignals(chunk),
-      })),
-      empty: stats.nightHealth.chunks.length === 0 ? 'No chunks found under src/.' : undefined,
-    },
+    { label: 'Runs', value: count(runs) },
+    ...(failed > 0 ? [{ label: 'Failed', value: count(failed) }] : []),
+    ...(time > 0 ? [{ label: 'Agent time', value: minutes(time) }] : []),
+    ...(cost > 0 ? [{ label: 'Cost', value: `$${cost.toFixed(2)}` }] : []),
+    ...(medianPhaseDurationMs === null
+      ? []
+      : [{ label: 'Typical phase', value: formatDuration(medianPhaseDurationMs) }]),
   ];
 }
+
+export const ideaFigures = (stats: ProjectStats): Figure[] => [
+  ...STATUS_ORDER.flatMap((status) => {
+    const total = stats.entitiesByStatus[status];
+    return total ? [{ label: STATUS_LABEL[status], value: count(total) }] : [];
+  }),
+  { label: 'Open questions', value: count(stats.openQuestions) },
+  { label: 'Decisions', value: count(stats.decisions) },
+];
+
+export const codeFigures = (stats: ProjectStats): Figure[] => [
+  { label: 'Source lines', value: count(stats.comments.sourceLines) },
+  { label: 'Test lines', value: count(stats.testLines) },
+  { label: 'Comments', value: percent(stats.comments.ratio * 100) },
+  {
+    label: 'Test coverage',
+    value: stats.testCoveragePct === null ? 'not measured' : percent(stats.testCoveragePct),
+  },
+];
+
+/** Coverage is only as fresh as the last report, which nothing here renews. */
+export function coverageNote({ testCoveragePct, testCoverageAt }: ProjectStats): string | null {
+  if (testCoveragePct === null) return 'Coverage appears after a test run that writes a report.';
+  return testCoverageAt ? `Coverage was measured ${formatWhen(testCoverageAt)}.` : null;
+}
+
+export const reviewedLine = (chunk: ChunkHealth): string =>
+  chunk.lastReviewedAt ? `reviewed ${formatWhen(chunk.lastReviewedAt)}` : 'never reviewed';
+
+export function chunkSignals(chunk: ChunkHealth): string {
+  const { churnCommits, lines, coveragePct } = chunk.signals;
+  return [
+    `${churnCommits} ${churnCommits === 1 ? 'commit' : 'commits'} in 30 days`,
+    `${count(lines)} lines`,
+    coveragePct === null ? 'coverage unknown' : `${percent(coveragePct)} covered`,
+    reviewedLine(chunk),
+  ].join(' · ');
+}
+
+export const costLine = ({
+  inputTokens,
+  outputTokens,
+  durationMs,
+}: ProjectStats['mostExpensiveIdeas'][number]): string =>
+  `${formatTokens(inputTokens + outputTokens)} tokens · ${formatDuration(durationMs)}`;

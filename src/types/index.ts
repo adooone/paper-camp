@@ -418,6 +418,8 @@ export interface ProjectStats {
   testLines: number;
   /** Null when no coverage report has been emitted yet (run `pnpm test:all -- --coverage`). */
   testCoveragePct: number | null;
+  /** When that report was written; absent from a server older than this field. */
+  testCoverageAt?: string | null;
   entitiesByStatus: Partial<Record<EntityStatus, number>>;
   openQuestions: number;
   decisions: number;

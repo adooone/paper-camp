@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { lstat, readdir, readFile } from 'node:fs/promises';
+import { lstat, readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type {
   CommentStats,
@@ -68,16 +68,16 @@ function runCommentStats(root: string): Promise<CommentStats> {
   });
 }
 
-async function readTestCoveragePct(root: string): Promise<number | null> {
-  const raw = await readFile(join(root, 'coverage', 'coverage-summary.json'), 'utf-8').catch(
-    () => null,
-  );
-  if (!raw) return null;
+export async function readTestCoverage(
+  root: string,
+): Promise<{ pct: number | null; at: string | null }> {
+  const path = join(root, 'coverage', 'coverage-summary.json');
   try {
-    const { total } = JSON.parse(raw);
-    return total?.lines?.pct ?? null;
+    const { total } = JSON.parse(await readFile(path, 'utf-8'));
+    const pct = total?.lines?.pct ?? null;
+    return { pct, at: pct === null ? null : (await stat(path)).mtime.toISOString() };
   } catch {
-    return null;
+    return { pct: null, at: null };
   }
 }
 
@@ -243,11 +243,11 @@ export function mostExpensiveIdeas(entries: TaskLogEntry[], limit = 5): IdeaCost
 }
 
 export async function computeProjectStats(root: string): Promise<ProjectStats> {
-  const [comments, testLines, testCoveragePct, { entries }, taskLogRaw, nightHealth, capacity] =
+  const [comments, testLines, coverage, { entries }, taskLogRaw, nightHealth, capacity] =
     await Promise.all([
       runCommentStats(root),
       countTestLines(root),
-      readTestCoveragePct(root),
+      readTestCoverage(root),
       readCorpus(root, { live: true }),
       readFile(localFile(root, 'tasks.log'), 'utf-8').catch(() => ''),
       computeNightHealthMap(root),
@@ -259,7 +259,8 @@ export async function computeProjectStats(root: string): Promise<ProjectStats> {
     generatedAt: new Date().toISOString(),
     comments,
     testLines,
-    testCoveragePct,
+    testCoveragePct: coverage.pct,
+    testCoverageAt: coverage.at,
     entitiesByStatus: countEntitiesByStatus(entries),
     openQuestions,
     decisions,

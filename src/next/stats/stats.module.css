@@ -11,66 +11,102 @@
   padding: 0 16px 68px;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
-  align-items: start;
+.columns,
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
 }
 
-.tile {
+.group {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.tileHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.title {
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-
-.figure {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.line {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.lineMain {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.footer {
+.note {
   padding: 0 4px;
 }
 
+.weeks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--next-stroke-strong);
+  border-radius: var(--next-radius-md);
+  background-color: var(--next-surface);
+  list-style: none;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 64px;
+  gap: 0 12px;
+  align-items: center;
+}
+
+.track {
+  border-left: 1px solid var(--next-stroke-strong);
+}
+
+.bar {
+  display: block;
+  min-width: 4px;
+  height: 12px;
+  border-radius: 0 4px 4px 0;
+  background-color: var(--next-kraft-deep);
+}
+
+.weekDetail {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  gap: 0 8px;
+}
+
 @media (min-width: 1024px) {
-  .title {
-    letter-spacing: normal;
-    text-transform: none;
-  }
-
-  .grid {
-    align-items: stretch;
-  }
-
   .content {
     gap: var(--next-section-gap);
     padding: 8px 16px 24px;
+    container-type: inline-size;
+  }
+
+  .columns {
+    display: grid;
+    gap: var(--next-section-gap) 32px;
+    align-items: start;
+  }
+
+  .main,
+  .side {
+    gap: var(--next-section-gap);
+  }
+
+  .group {
+    gap: 4px;
+  }
+}
+
+@container (min-width: 780px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .columns > :last-child {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .week {
+    grid-template-columns: 56px minmax(0, 1fr) 64px 190px;
+    min-height: 22px;
+  }
+
+  .weekDetail {
+    grid-column: auto;
   }
 }

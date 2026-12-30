@@ -84,7 +84,7 @@ export async function dismissFixedFindings(
  * the checks group uses, over one finding or a whole chunk's, then watches for that
  * task's own outcome so the caller can show it. A `done` outcome removes every finding
  * in the list the way `promoteNightFinding` removes one on the idea path (IDEA-271). */
-export const useFindingFixTask = (findings: NightSuggestionEntry[]) => {
+export const useFindingFixTask = (findings: NightSuggestionEntry[], { stay = false } = {}) => {
   const issueId = findingsIssueId(findings);
   const agentStatus = useAppStore((s) => s.agentStatus);
   const taskLog = useAppStore((s) => s.taskLog);
@@ -116,10 +116,10 @@ export const useFindingFixTask = (findings: NightSuggestionEntry[]) => {
       dismiss: dismissNightFinding,
       toast,
       goHome: () => {
-        if (findings.length === 1) navigate({ to: '/' });
+        if (findings.length === 1 && !stay) navigate({ to: '/' });
       },
     });
-  }, [outcome, dismissNightFinding, findings, navigate, toast]);
+  }, [outcome, dismissNightFinding, findings, navigate, toast, stay]);
 
   const launchFix = async () => {
     setLaunching(true);
